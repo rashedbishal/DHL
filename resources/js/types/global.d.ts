@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { SiteData } from '@/types/site';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -11,6 +12,8 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            site: SiteData;
+            admin: { unread_inquiries: number } | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

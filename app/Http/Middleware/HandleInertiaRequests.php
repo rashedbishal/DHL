@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Inquiry;
+use App\Support\SiteData;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,12 +37,18 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $isAdminArea = $request->user() !== null && ($request->is('admin', 'admin/*') || $request->is('settings', 'settings/*'));
+
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
+            'name' => fn (): string => (string) app(SiteData::class)->get()['name'],
             'auth' => [
-                'user' => $request->user(),
+                'user' => $request->user()?->only(['id', 'name', 'email', 'email_verified_at', 'is_mother_admin', 'created_at', 'updated_at']),
             ],
+            'site' => fn (): array => app(SiteData::class)->get(),
+            'admin' => $isAdminArea ? fn (): array => [
+                'unread_inquiries' => Inquiry::query()->whereNull('read_at')->count(),
+            ] : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

@@ -11,6 +11,14 @@ class ProfileDeleteRequest extends FormRequest
     use PasswordValidationRules;
 
     /**
+     * The Mother Admin account cannot be deleted through the CMS.
+     */
+    public function authorize(): bool
+    {
+        return ! $this->user()->is_mother_admin;
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>

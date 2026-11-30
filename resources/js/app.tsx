@@ -1,19 +1,54 @@
 import { createInertiaApp } from '@inertiajs/react';
+import type { ComponentType } from 'react';
+import { lazy, Suspense } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
-import AppLayout from '@/layouts/app-layout';
-import AuthLayout from '@/layouts/auth-layout';
-import SettingsLayout from '@/layouts/settings/layout';
+import PublicLayout from '@/layouts/public-layout';
+
+/**
+ * Admin and auth layouts are code-split so public visitors never download the
+ * admin shell. These areas are client-rendered (SSR is disabled for them
+ * server-side), which makes lazy loading safe.
+ */
+// Layout props vary per layout (breadcrumbs, title, …), so they are passed through untyped.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyLayout = ComponentType<any>;
+
+function lazyLayout(loader: () => Promise<{ default: AnyLayout }>): AnyLayout {
+    const Component = lazy(loader);
+
+    return function LazyLayout(props: Record<string, unknown>) {
+        return (
+            <Suspense fallback={null}>
+                <Component {...props} />
+            </Suspense>
+        );
+    };
+}
+
+const AppLayout = lazyLayout(() => import('@/layouts/app-layout'));
+const AuthLayout = lazyLayout(() => import('@/layouts/auth-layout'));
+const SettingsLayout = lazyLayout(() => import('@/layouts/settings/layout'));
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    // Public pages supply complete, CMS-controlled SEO titles; admin pages get a suffix.
+    title: (title, page) => {
+        if (page?.component?.startsWith('public/')) {
+            return title;
+        }
+
+        const name =
+            (page?.props as { name?: string } | undefined)?.name ?? appName;
+
+        return title ? `${title} · ${name} Admin` : `${name} Admin`;
+    },
     layout: (name) => {
         switch (true) {
-            case name === 'welcome':
-                return null;
+            case name.startsWith('public/'):
+                return PublicLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
@@ -32,9 +67,9 @@ void createInertiaApp({
         );
     },
     progress: {
-        color: '#4B5563',
+        color: '#a67c45',
     },
 });
 
-// This will set light / dark mode on load...
+// This will set light / dark mode on load (admin area only; the public site is always light).
 initializeTheme();
