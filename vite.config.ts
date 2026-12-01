@@ -7,6 +7,12 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
+// Vitest loads this config like a dev server; the Laravel plugin would
+// otherwise refuse to run in CI. Bypass its check only during tests.
+if (process.env.VITEST) {
+    process.env.LARAVEL_BYPASS_ENV_CHECK ??= '1';
+}
+
 const lanHost =
     process.env.VITE_DEV_SERVER_HOST ??
     Object.values(networkInterfaces())
