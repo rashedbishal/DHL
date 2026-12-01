@@ -147,3 +147,55 @@ test('the picker browse endpoint filters by type and search', function () {
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.original_name', 'kitchen.jpg');
 });
+
+test('documents and videos are stored without image variants', function (string $name, string $mime, string $type, string $extension) {
+    $this->actingAs($this->admin)
+        ->postJson(route('admin.media.store'), ['file' => UploadedFile::fake()->create($name, 50, $mime)])
+        ->assertCreated()
+        ->assertJsonPath('data.original_name', $name);
+
+    $media = Media::query()->sole();
+
+    expect($media->type->value)->toBe($type)
+        ->and($media->mime_type)->toBe($mime)
+        ->and($media->extension)->toBe($extension)
+        ->and($media->path)->toEndWith('.'.$extension)
+        ->and($media->variants)->toBeNull()
+        ->and($media->width)->toBeNull()
+        ->and($media->height)->toBeNull();
+
+    Storage::disk('public')->assertExists($media->path);
+})->with([
+    'pdf document' => ['brochure.pdf', 'application/pdf', 'document', 'pdf'],
+    'mp4 video' => ['tour.mp4', 'video/mp4', 'video', 'mp4'],
+]);
+
+test('the media library page lists files, folders and upload limits', function () {
+    Media::factory()->create(['folder' => 'Villas']);
+    Media::factory()->create(['folder' => 'Apartments']);
+    Media::factory()->create();
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.media.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/media/index')
+            ->has('media.data', 3)
+            ->where('media.meta.total', 3)
+            ->where('folders', ['Apartments', 'Villas'])
+            ->where('limits', config('media.max_kilobytes')));
+});
+
+test('the media library can be filtered by folder', function () {
+    $villa = Media::factory()->create(['folder' => 'Villas']);
+    Media::factory()->create(['folder' => 'Apartments']);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.media.index', ['folder' => 'Villas']))
+        ->assertInertia(fn ($page) => $page->has('media.data', 1)->where('media.data.0.id', $villa->id));
+
+    $this->actingAs($this->admin)
+        ->getJson(route('admin.media.browse', ['folder' => 'Villas']))
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $villa->id);
+});

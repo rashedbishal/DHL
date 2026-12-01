@@ -21,6 +21,7 @@ class ErrorPage
 
         if (! in_array($status, self::STATUSES, true)
             || $request->expectsJson()
+            || $request->is('api/*')
             || ($status >= 500 && config('app.debug'))) {
             return $response;
         }

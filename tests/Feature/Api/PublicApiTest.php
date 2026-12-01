@@ -74,3 +74,12 @@ test('the public api is rate limited', function () {
 
     $this->getJson(route('api.v1.property-types.index'))->assertTooManyRequests();
 });
+
+test('missing api resources return json 404s', function () {
+    $this->getJson('/api/v1/properties/does-not-exist')->assertNotFound()->assertJsonStructure(['message']);
+    $this->getJson('/api/v1/nothing-here')->assertNotFound()->assertHeader('Content-Type', 'application/json');
+
+    // Clients that do not send an Accept header (e.g. curl) must also get JSON, never the HTML error page.
+    $this->get('/api/v1/properties/does-not-exist')->assertNotFound()->assertHeader('Content-Type', 'application/json');
+    $this->get('/api/v1/nothing-here')->assertNotFound()->assertHeader('Content-Type', 'application/json');
+});

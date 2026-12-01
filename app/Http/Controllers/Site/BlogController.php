@@ -92,7 +92,7 @@ class BlogController extends Controller
         return Inertia::render('public/blog/index', [
             'heading' => $title,
             'category' => $category ? ['name' => $category->name, 'description' => $category->description] : null,
-            'categories' => BlogCategory::query()->whereHas('posts', fn ($query) => $query->published())->orderBy('name')->get(['name', 'slug'])
+            'categories' => BlogCategory::query()->whereHas('posts', fn ($query) => $query->published())->orderBy('name')->get(['id', 'name', 'slug'])
                 ->map(fn (BlogCategory $item): array => ['name' => $item->name, 'url' => $item->publicPath(), 'active' => $item->is($category)])->all(),
             'posts' => [
                 'data' => PostCardResource::collection($paginator->items())->resolve(),

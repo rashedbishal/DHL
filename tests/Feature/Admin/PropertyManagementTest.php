@@ -158,3 +158,11 @@ test('a property type in use cannot be deleted', function () {
 
     expect($this->type->fresh())->not->toBeNull();
 });
+
+test('an unknown rent period is a validation error, not a server error', function () {
+    $this->actingAs($this->admin)
+        ->post(route('admin.properties.store'), validPropertyPayload(['listing_type' => 'rent', 'price_period' => 'fortnight']))
+        ->assertSessionHasErrors('price_period');
+
+    expect(Property::query()->count())->toBe(0);
+});

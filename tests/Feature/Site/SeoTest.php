@@ -6,6 +6,7 @@ use App\Models\Post;
 use App\Models\Property;
 use App\Models\Redirect;
 use App\Models\SeoMeta;
+use App\Models\User;
 use App\Support\Settings\SettingsRepository;
 
 test('property pages render meta tags, canonical url and listing structured data in the html', function () {
@@ -123,4 +124,33 @@ test('redirect chains are flattened when a slug changes twice', function () {
 
     expect(Redirect::query()->where('from_path', '/properties/first')->exists())->toBeFalse();
     $this->get('/properties/first')->assertOk();
+});
+
+test('extra robots.txt rules from settings are included', function () {
+    app(SettingsRepository::class)->save(['robots_txt_extra' => "User-agent: GPTBot\nDisallow: /"]);
+
+    $this->get('/robots.txt')->assertOk()->assertSee("User-agent: GPTBot\nDisallow: /", false);
+});
+
+test('cms redirects keep the query string and support external targets', function () {
+    Redirect::factory()->create(['from_path' => '/old-search', 'to_path' => '/properties', 'status_code' => 302]);
+    Redirect::factory()->create(['from_path' => '/partner', 'to_path' => 'https://partner.example.com/offers?ref=site', 'status_code' => 301]);
+
+    $this->get('/old-search?beds=2')->assertStatus(302)->assertRedirect(url('/properties').'?beds=2');
+
+    // A target that already has a query string is used as-is.
+    $this->get('/partner?utm=x')->assertStatus(301)->assertRedirect('https://partner.example.com/offers?ref=site');
+});
+
+test('cms redirects never override existing pages or non-GET requests', function () {
+    $existing = Redirect::factory()->create(['from_path' => '/properties', 'to_path' => '/rent']);
+
+    $this->get('/properties')->assertOk();
+
+    $missing = Redirect::factory()->create(['from_path' => '/admin/inquiries/999999', 'to_path' => '/']);
+
+    $this->actingAs(User::factory()->create())->delete('/admin/inquiries/999999')->assertNotFound();
+
+    expect($existing->fresh()->hits)->toBe(0)
+        ->and($missing->fresh()->hits)->toBe(0);
 });

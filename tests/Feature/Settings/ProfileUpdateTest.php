@@ -124,3 +124,9 @@ test('correct password must be provided to delete account', function () {
 
     expect($user->fresh())->not->toBeNull();
 });
+
+test('the settings root redirects to the profile page', function () {
+    $this->actingAs(User::factory()->create())
+        ->get('/settings')
+        ->assertRedirect('/settings/profile');
+});

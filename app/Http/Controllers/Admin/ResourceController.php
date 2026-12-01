@@ -337,7 +337,9 @@ abstract class ResourceController extends Controller
         $fields = $this->fields($model->exists ? $model : null);
 
         $rules = collect($fields)->flatMap(fn (Field $field): array => $field->rules(''))->all();
-        $rules = [...$rules, ...$this->extraRules($model->exists ? $model : null)];
+        foreach ($this->extraRules($model->exists ? $model : null) as $key => $extra) {
+            $rules[$key] = [...($rules[$key] ?? []), ...$extra];
+        }
 
         $attributes = collect($fields)->flatMap(fn (Field $field): array => $field->attributes(''))->all();
 

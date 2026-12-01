@@ -131,3 +131,49 @@ test('the shared auth payload exposes the mother admin flag but never secrets', 
             ->missing('auth.user.password')
             ->missing('auth.user.remember_token'));
 });
+
+test('the mother admin can open the administrator screens', function () {
+    $this->actingAs($this->mother)
+        ->get(route('admin.admins.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/resource/index')
+            ->has('rows.data', 2)
+            ->where('rows.data.0.id', $this->mother->id)
+            ->where('rows.data.0.role', 'Mother Admin')
+            ->where('rows.data.0.can_edit', false)
+            ->where('rows.data.0.can_delete', false)
+            ->where('rows.data.1.id', $this->admin->id)
+            ->where('rows.data.1.role', 'Admin')
+            ->where('rows.data.1.can_edit', true)
+            ->where('rows.data.1.can_delete', true));
+
+    $this->actingAs($this->mother)->get(route('admin.admins.create'))->assertOk();
+
+    $this->actingAs($this->mother)
+        ->get(route('admin.admins.edit', $this->admin->id))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('values.email', $this->admin->email)
+            ->where('values.password', '')
+            ->where('values.password_confirmation', ''));
+});
+
+test('the mother admin can change an administrator password', function () {
+    $originalToken = $this->admin->remember_token;
+
+    $this->actingAs($this->mother)
+        ->put(route('admin.admins.update', $this->admin->id), [
+            'name' => $this->admin->name,
+            'email' => $this->admin->email,
+            'password' => 'password-456',
+            'password_confirmation' => 'password-456',
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
+
+    $admin = $this->admin->fresh();
+
+    expect(Hash::check('password-456', $admin->password))->toBeTrue()
+        ->and($admin->remember_token)->not->toBe($originalToken);
+});

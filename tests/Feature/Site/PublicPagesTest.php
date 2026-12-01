@@ -2,13 +2,20 @@
 
 use App\Models\BlogCategory;
 use App\Models\Location;
+use App\Models\Media;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Property;
+use App\Models\PropertyType;
 use App\Models\Service;
+use App\Models\SocialLink;
+use App\Models\User;
+use App\Support\ErrorPage;
 use Database\Seeders\CmsSeeder;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 test('the seeded homepage renders its enabled sections in order', function () {
     $this->seed(CmsSeeder::class);
@@ -110,4 +117,76 @@ test('unknown urls render the branded 404 page', function () {
     $this->get('/this/does/not/exist')
         ->assertNotFound()
         ->assertInertia(fn ($page) => $page->component('public/error')->where('status', 404)->where('seo.robots', 'noindex,follow'));
+});
+
+test('the homepage renders without sections when no published homepage exists', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('public/page')->has('sections', 0)->where('page.overlay_header', false));
+
+    $home = Page::factory()->homepage()->create(['is_published' => false]);
+    PageSection::factory()->for($home)->create(['type' => 'rich_text']);
+
+    $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->has('sections', 0));
+});
+
+test('project pages list only published linked properties and expose the video and brochure', function () {
+    $brochure = Media::factory()->document()->create();
+    $project = Project::factory()->create(['video_url' => 'https://youtu.be/dQw4w9WgXcQ', 'brochure_id' => $brochure->id]);
+    $listed = Property::factory()->create(['project_id' => $project->id]);
+    Property::factory()->draft()->create(['project_id' => $project->id]);
+    Property::factory()->create();
+
+    $this->get($project->publicPath())
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('public/projects/show')
+            ->has('properties', 1)
+            ->where('properties.0.id', $listed->id)
+            ->where('project.video.url', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
+            ->where('project.brochure_url', $brochure->url()));
+});
+
+test('a property type page only lists properties of that type', function () {
+    $villa = PropertyType::factory()->create();
+    $match = Property::factory()->create(['property_type_id' => $villa->id]);
+    Property::factory()->create();
+
+    $this->get($villa->publicPath())
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('public/properties/index')
+            ->where('heading', $villa->name)
+            ->where('lockedFilters', ['type'])
+            ->has('properties.data', 1)
+            ->where('properties.data.0.id', $match->id));
+});
+
+test('unknown property types and blog categories return 404', function () {
+    $this->get('/properties/type/does-not-exist')->assertNotFound();
+    $this->get('/blog/category/does-not-exist')->assertNotFound();
+});
+
+test('forbidden pages render the branded error page', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.admins.index'))
+        ->assertForbidden()
+        ->assertInertia(fn ($page) => $page->component('public/error')->where('status', 403)->where('seo.robots', 'noindex,follow'));
+});
+
+test('an expired session sends the visitor back with a message instead of an error page', function () {
+    $response = ErrorPage::render(new Response('', 419), Request::create('/contact', 'POST'));
+
+    expect($response->isRedirect())->toBeTrue()
+        ->and(session('status'))->toBe('Your session expired. Please try again.');
+});
+
+test('only active social links are shared with the site', function () {
+    SocialLink::factory()->create(['platform' => 'instagram', 'url' => 'https://instagram.com/agency']);
+    SocialLink::factory()->create(['platform' => 'facebook', 'url' => 'https://facebook.com/agency', 'is_active' => false]);
+
+    $this->get('/')->assertInertia(fn ($page) => $page
+        ->has('site.social', 1)
+        ->where('site.social.0.platform', 'instagram')
+        ->where('site.social.0.label', 'Instagram'));
 });

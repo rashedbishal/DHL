@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Vite;
 
 test('public registration is not available', function () {
     $this->get('/register')->assertNotFound();
@@ -40,4 +41,31 @@ test('responses include security headers', function () {
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+});
+
+test('unverified users cannot reach the admin area', function () {
+    $this->actingAs(User::factory()->unverified()->create())
+        ->get(route('admin.properties.index'))
+        ->assertRedirect(route('verification.notice'));
+});
+
+test('responses include a nonce-based content security policy and browser permission headers', function () {
+    // Point Vite at a hot file that never exists so a running dev server cannot switch the CSP off.
+    Vite::useHotFile(storage_path('framework/testing/no-hot-file'));
+
+    $response = $this->get('/')
+        ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()')
+        ->assertHeader('Cross-Origin-Opener-Policy', 'same-origin');
+
+    expect($response->headers->get('Content-Security-Policy'))
+        ->toContain("default-src 'self'")
+        ->toMatch("/script-src 'self' 'nonce-[^']+'/")
+        ->toContain("object-src 'none'")
+        ->toContain("frame-ancestors 'self'")
+        ->toContain('frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com');
+});
+
+test('strict transport security is only sent over https', function () {
+    $this->get('https://localhost/')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    $this->get('http://localhost/')->assertHeaderMissing('Strict-Transport-Security');
 });

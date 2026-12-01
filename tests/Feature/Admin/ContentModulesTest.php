@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\MediaType;
 use App\Models\BlogCategory;
 use App\Models\Faq;
 use App\Models\Gallery;
@@ -14,6 +15,7 @@ use App\Models\Testimonial;
 use App\Models\User;
 use App\Models\Video;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->admin = User::factory()->create();
@@ -115,4 +117,137 @@ test('menu links reject script urls and unknown menu locations', function () {
         ->assertSessionHasErrors('items.0.url');
 
     $this->actingAs($this->admin)->get(route('admin.menus.edit', 'sidebar'))->assertNotFound();
+});
+
+test('updating a gallery replaces its images and drops duplicates', function () {
+    [$a, $b, $c] = Media::factory()->count(3)->create();
+    $gallery = Gallery::factory()->create(['title' => 'Penthouse']);
+    $gallery->images()->attach($a->id, ['sort_order' => 0, 'caption' => 'Old']);
+
+    $this->actingAs($this->admin)->put(route('admin.galleries.update', $gallery->id), [
+        'title' => 'Penthouse',
+        'is_published' => true,
+        'items' => [['media_id' => $c->id, 'caption' => 'Lounge'], ['media_id' => $b->id, 'caption' => null], ['media_id' => $c->id, 'caption' => 'Duplicate']],
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $images = $gallery->fresh()->images;
+
+    expect($images->pluck('id')->all())->toBe([$c->id, $b->id])
+        ->and($images->first()->pivot->caption)->toBe('Lounge');
+
+    $this->actingAs($this->admin)->get(route('admin.galleries.edit', $gallery->id))
+        ->assertInertia(fn ($page) => $page->where('values.items', [['media_id' => $c->id, 'caption' => 'Lounge'], ['media_id' => $b->id, 'caption' => null]]));
+});
+
+test('deleting a gallery removes its image links but keeps the media', function () {
+    $media = Media::factory()->create();
+    $gallery = Gallery::factory()->create();
+    $gallery->images()->attach($media->id, ['sort_order' => 0]);
+
+    $this->actingAs($this->admin)->delete(route('admin.galleries.destroy', $gallery->id))->assertRedirect(route('admin.galleries.index'));
+
+    expect(Gallery::query()->count())->toBe(0)
+        ->and(DB::table('gallery_items')->count())->toBe(0)
+        ->and($media->fresh())->not->toBeNull();
+});
+
+test('videos require a valid embed url or an uploaded video depending on the source', function () {
+    $this->actingAs($this->admin)
+        ->post(route('admin.videos.store'), ['title' => 'Tour', 'source' => 'youtube'])
+        ->assertSessionHasErrors('external_url');
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.videos.store'), ['title' => 'Tour', 'source' => 'youtube', 'external_url' => 'https://evil.example.com/watch?v=dQw4w9WgXcQ'])
+        ->assertSessionHasErrors(['external_url' => 'Enter a valid YouTube or Vimeo video URL.']);
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.videos.store'), ['title' => 'Tour', 'source' => 'upload'])
+        ->assertSessionHasErrors('media_id');
+
+    $image = Media::factory()->create();
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.videos.store'), ['title' => 'Tour', 'source' => 'upload', 'media_id' => $image->id])
+        ->assertSessionHasErrors('media_id');
+
+    expect(Video::query()->count())->toBe(0);
+
+    $file = Media::factory()->create(['type' => MediaType::Video, 'mime_type' => 'video/mp4', 'extension' => 'mp4', 'width' => null, 'height' => null]);
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.videos.store'), ['title' => 'Tour', 'source' => 'upload', 'media_id' => $file->id, 'is_published' => true])
+        ->assertSessionHasNoErrors();
+
+    expect(Video::query()->sole()->media_id)->toBe($file->id);
+});
+
+test('projects validate video links, normalise the currency and keep gallery order', function () {
+    $this->actingAs($this->admin)
+        ->post(route('admin.projects.store'), ['title' => 'Lake Towers', 'status' => 'upcoming', 'currency' => 'USD', 'video_url' => 'https://evil.example.com/video'])
+        ->assertSessionHasErrors(['video_url' => 'Enter a valid YouTube or Vimeo video URL.']);
+
+    expect(Project::query()->count())->toBe(0);
+
+    [$a, $b] = Media::factory()->count(2)->create();
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.projects.store'), [
+            'title' => 'Lake Towers',
+            'status' => 'upcoming',
+            'currency' => 'eur',
+            'images' => [$b->id, $a->id],
+            'video_url' => 'https://vimeo.com/76979871',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $project = Project::query()->sole();
+
+    expect($project->currency)->toBe('EUR')
+        ->and($project->images->pluck('id')->all())->toBe([$b->id, $a->id]);
+});
+
+test('the menus index lists every menu location with its link count', function () {
+    $this->actingAs($this->admin)->put(route('admin.menus.update', 'header'), [
+        'items' => [
+            ['label' => 'Buy', 'url' => '/buy', 'new_tab' => false, 'children' => [['label' => 'Villas', 'url' => '/properties/type/villa', 'new_tab' => false]]],
+            ['label' => 'Rent', 'url' => '/rent', 'new_tab' => false, 'children' => []],
+        ],
+    ])->assertRedirect();
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.menus.index'))
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/resource/index')
+            ->where('rows.data', [
+                ['id' => 'header', 'view_url' => null, 'can_delete' => false, 'name' => 'Header navigation', 'items' => 3],
+                ['id' => 'footer_primary', 'view_url' => null, 'can_delete' => false, 'name' => 'Footer column 1', 'items' => 0],
+                ['id' => 'footer_secondary', 'view_url' => null, 'can_delete' => false, 'name' => 'Footer column 2', 'items' => 0],
+                ['id' => 'footer_legal', 'view_url' => null, 'can_delete' => false, 'name' => 'Footer legal links', 'items' => 0],
+            ]));
+});
+
+test('the menu editor loads saved links and saving replaces them', function () {
+    $this->actingAs($this->admin)->put(route('admin.menus.update', 'footer_legal'), [
+        'items' => [['label' => 'Privacy', 'url' => '/privacy', 'new_tab' => false, 'children' => [['label' => 'Cookies', 'url' => '/cookies', 'new_tab' => true]]]],
+    ])->assertRedirect();
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.menus.edit', 'footer_legal'))
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/resource/form')
+            ->where('item.title', 'Footer legal links')
+            ->where('values.items', [[
+                'label' => 'Privacy',
+                'url' => '/privacy',
+                'new_tab' => false,
+                'children' => [['label' => 'Cookies', 'url' => '/cookies', 'new_tab' => true]],
+            ]]));
+
+    $this->actingAs($this->admin)->put(route('admin.menus.update', 'footer_legal'), [
+        'items' => [['label' => 'Terms', 'url' => '/terms', 'new_tab' => false, 'children' => []]],
+    ])->assertRedirect();
+
+    $this->get('/')->assertInertia(fn ($page) => $page
+        ->has('site.menus.footer_legal', 1)
+        ->where('site.menus.footer_legal.0.label', 'Terms'));
 });

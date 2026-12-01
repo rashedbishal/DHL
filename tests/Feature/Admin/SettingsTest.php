@@ -3,6 +3,7 @@
 use App\Models\Media;
 use App\Models\MediaUsage;
 use App\Models\User;
+use App\Support\Settings\SettingsRepository;
 
 beforeEach(function () {
     $this->admin = User::factory()->create();
@@ -46,4 +47,22 @@ test('chat widgets build safe links from settings', function () {
 
 test('unknown settings groups return 404', function () {
     $this->actingAs($this->admin)->get(route('admin.settings.edit', 'secrets'))->assertNotFound();
+});
+
+test('the settings screen shows a group with its saved values', function () {
+    app(SettingsRepository::class)->save(['contact_email' => 'hello@example.com']);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.settings.edit', 'contact'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/settings')
+            ->where('group.key', 'contact')
+            ->where('group.label', 'Contact')
+            ->where('values.contact_email', 'hello@example.com')
+            ->where('groups', fn ($groups) => collect($groups)->pluck('key')->all() === ['general', 'contact', 'header', 'footer', 'theme', 'listings', 'seo', 'widgets']));
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.settings.edit'))
+        ->assertInertia(fn ($page) => $page->where('group.key', 'general'));
 });
