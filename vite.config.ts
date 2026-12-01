@@ -1,3 +1,4 @@
+import { networkInterfaces } from 'node:os';
 import inertia from '@inertiajs/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
@@ -5,6 +6,24 @@ import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
+
+const lanHost =
+    process.env.VITE_DEV_SERVER_HOST ??
+    Object.values(networkInterfaces())
+        .flatMap((interfaces) => interfaces ?? [])
+        .find(
+            ({ address, family, internal }) =>
+                family === 'IPv4' && !internal && isPrivateIPv4(address),
+        )?.address ??
+    'localhost';
+
+function isPrivateIPv4(address: string): boolean {
+    return (
+        /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(address) ||
+        /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(address) ||
+        /^192\.168\.\d{1,3}\.\d{1,3}$/.test(address)
+    );
+}
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
@@ -29,6 +48,19 @@ export default defineConfig({
         }),
     ]),
     server: {
+        host: '0.0.0.0',
+        hmr: {
+            host: lanHost,
+        },
+        cors: {
+            origin: [
+                /^https?:\/\/localhost(:\d+)?$/,
+                /^https?:\/\/127\.0\.0\.1(:\d+)?$/,
+                /^https?:\/\/10\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?$/,
+                /^https?:\/\/172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}(:\d+)?$/,
+                /^https?:\/\/192\.168\.\d{1,3}\.\d{1,3}(:\d+)?$/,
+            ],
+        },
         watch: {
             ignored: [
                 '**/.agents/**',
