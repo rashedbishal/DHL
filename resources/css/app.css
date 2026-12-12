@@ -1680,13 +1680,6 @@ html:has(.public-editorial-shell) {
     filter: none;
     transition: none;
 }
-.public-site-footer {
-    border-top: 1px solid var(--practice-line);
-}
-.public-site-footer .container-site {
-    max-width: 90rem;
-    padding-block: clamp(4rem, 8vw, 8rem);
-}
 .public-editorial-shell main header.border-b {
     padding-block: clamp(3rem, 7vw, 7rem);
 }

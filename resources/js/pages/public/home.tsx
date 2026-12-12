@@ -5,7 +5,6 @@ import { Display, Label, Pill } from '@/components/site/practice-ui';
 import { SiteClosing } from '@/components/site/site-closing';
 import { SmartLink } from '@/components/site/smart-link';
 import { ThemeSelect } from '@/components/site/theme-select';
-import type { Slide } from '@/components/site/hero-carousel';
 import type { MediaItem, ProjectCard, SiteData } from '@/types';
 import heroReference from '@/assets/practice/hero-exterior.png';
 import livingReference from '@/assets/practice/living-room.png';
@@ -15,6 +14,14 @@ import interiorReference from '@/assets/practice/interior-composite.png';
 const HERO_INTERVAL_MS = 6000;
 /** Final zoom of a hero slide's slow push-in (starts at 1). */
 const HERO_ZOOM_TO = 1.08;
+
+type Slide = {
+    id: number;
+    title: string;
+    description: string;
+    image: MediaItem | null;
+    url: string | null;
+};
 
 type SearchData = {
     locations: { id: number; name: string }[];
