@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { PageHeader } from '@/components/site/page-header';
+import { Label } from '@/components/site/practice-ui';
 import { Prose } from '@/components/site/prose';
 import type { SeoData } from '@/types';
 
@@ -22,7 +23,10 @@ export default function Legal({
                 breadcrumbs={seo.breadcrumbs}
             />
             <div className="container-site py-16">
-                <Prose html={content} className="max-w-3xl" />
+                <Label number="01" className="mb-12 md:mb-16">
+                    Legal
+                </Label>
+                <Prose html={content} className="practice-reveal max-w-3xl" />
             </div>
         </>
     );

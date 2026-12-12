@@ -1837,11 +1837,13 @@ html:has(.public-editorial-shell) {
     }
 
     & h2 {
-        font-size: 1.9rem;
+        font-size: 2.3rem;
+        letter-spacing: -0.04em;
     }
 
     & h3 {
-        font-size: 1.45rem;
+        font-size: 1.6rem;
+        letter-spacing: -0.03em;
     }
 
     & a {

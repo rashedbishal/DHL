@@ -28,10 +28,10 @@ export default function ErrorPage({ status }: { status: number }) {
 
     return (
         <section className="container-site flex min-h-[70vh] flex-col items-start justify-center py-24">
-            <p className="font-display text-[7rem] leading-none text-brass/80 italic md:text-[10rem]">
+            <p className="practice-reveal font-display text-[clamp(8rem,22vw,20rem)] leading-[0.8] tracking-[-0.07em] text-ivory/80 italic">
                 {status}
             </p>
-            <h1 className="mt-4 font-display text-5xl text-ink md:text-6xl">
+            <h1 className="practice-section-title mt-8 font-display text-ink">
                 {message.title}
             </h1>
             <p className="mt-5 max-w-lg text-lg text-stone">{message.body}</p>
