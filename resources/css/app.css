@@ -1161,20 +1161,21 @@
     .practice-stat strong {
         font-size: clamp(5.5rem, 20vw, 9rem);
     }
+    /* One column on phones: two stats side by side collide at this width. */
     .practice-stat-1 {
-        top: 25%;
+        top: 8%;
         left: 6%;
     }
     .practice-stat-2 {
-        top: 48%;
+        top: 30%;
         left: 6%;
     }
     .practice-stat-3 {
-        top: 48%;
-        right: 6%;
+        top: 52%;
+        left: 6%;
     }
     .practice-stat-4 {
-        top: 70%;
+        top: 74%;
         left: 6%;
     }
     .practice-residence-heading {
@@ -1712,13 +1713,20 @@ html:has(.public-editorial-shell) {
         padding-inline: 1.15rem;
     }
     .practice-stats-field {
-        height: 650px;
+        height: 800px;
         min-height: 0;
     }
     .practice-project-slider {
         margin-top: 3rem;
     }
-    .practice-project-slide {
+    /* One slide per view: no centre/side scaling, and no gap, because the
+       slider's step maths (useCarouselMetrics) assumes none on phones. */
+    .practice-project-track {
+        gap: 0;
+    }
+    .practice-project-slide,
+    .practice-project-slide.is-center,
+    .practice-project-slide.is-side {
         flex-basis: 100%;
         min-height: 620px;
         transform: none;

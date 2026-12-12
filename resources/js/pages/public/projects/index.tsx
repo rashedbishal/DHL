@@ -66,7 +66,10 @@ export default function Projects({ tab, projects, locations }: Props) {
                     Browse projects
                 </Label>
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <nav aria-label="Project type" className="flex gap-2">
+                    <nav
+                        aria-label="Project type"
+                        className="flex flex-wrap gap-2"
+                    >
                         {TABS.map((item) => (
                             <Link
                                 key={item.key}

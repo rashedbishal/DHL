@@ -31,7 +31,7 @@ export function SiteLogo({
                 <span
                     className={cn(
                         'font-display text-[1.65rem] leading-none tracking-tight',
-                        inverse ? 'text-paper' : 'text-ink',
+                        inverse ? 'text-ivory' : 'text-ink',
                     )}
                 >
                     {site.name}
