@@ -13,6 +13,14 @@ import interiorReference from '@/assets/practice/interior-composite.png';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * Parallax drift, as a percentage of the image's own height. The image frames
+ * in app.css are oversized by 20% of the frame height top and bottom
+ * (20 / 140 of the image), so this travel never exposes an edge.
+ */
+const PARALLAX_TRAVEL = 14.29;
+const HERO_INTERVAL_MS = 6000;
+
 type SearchData = {
     locations: { id: number; name: string }[];
     types: { key: string; name: string }[];
@@ -114,6 +122,7 @@ function useCarouselMetrics(
 
 function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
     const [active, setActive] = useState(0);
+    const [paused, setPaused] = useState(false);
     const heroRef = useRef<HTMLElement>(null);
     const current = slides[active];
     const practiceImages = [
@@ -122,14 +131,6 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
         wellnessReference,
         interiorReference,
     ];
-    useEffect(() => {
-        if (slides.length < 2) return;
-        const timer = window.setInterval(
-            () => setActive((value) => (value + 1) % slides.length),
-            6000,
-        );
-        return () => window.clearInterval(timer);
-    }, [slides.length]);
     useEffect(() => {
         if (
             !heroRef.current ||
@@ -143,7 +144,7 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
             '.practice-hero-image.is-active',
         );
         if (!activeImage) return;
-        gsap.killTweensOf(images);
+        gsap.killTweensOf(images, 'opacity,scale');
         gsap.set(images, { clearProps: 'opacity,scale' });
         gsap.set(images, { opacity: 0, scale: 1.04 });
         const tween = gsap.to(activeImage, {
@@ -154,12 +155,17 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
         });
         return () => {
             tween.kill();
-            gsap.killTweensOf(images);
+            gsap.killTweensOf(images, 'opacity,scale');
             gsap.set(images, { clearProps: 'opacity,scale' });
         };
     }, [active]);
     return (
-        <section ref={heroRef} className="practice-hero practice-dark">
+        <section
+            ref={heroRef}
+            className="practice-hero practice-dark"
+            onPointerEnter={(event) => setPaused(event.pointerType === 'mouse')}
+            onPointerLeave={() => setPaused(false)}
+        >
             <div className="practice-hero-images" aria-hidden="true">
                 {practiceImages.map((image, index) => (
                     <div
@@ -188,7 +194,15 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
                 Scroll to explore
             </div>
             {slides.length > 1 && (
-                <div className="practice-hero-dots">
+                <div
+                    className="practice-hero-dots"
+                    data-paused={paused}
+                    style={
+                        {
+                            '--hero-interval': `${HERO_INTERVAL_MS}ms`,
+                        } as React.CSSProperties
+                    }
+                >
                     {slides.map((slide, index) => (
                         <button
                             key={slide.id}
@@ -197,7 +211,16 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
                             aria-current={active === index}
                             onClick={() => setActive(index)}
                         >
-                            <i />
+                            <i
+                                className={index < active ? 'is-done' : ''}
+                                onAnimationEnd={() => {
+                                    if (index === active)
+                                        setActive(
+                                            (value) =>
+                                                (value + 1) % slides.length,
+                                        );
+                                }}
+                            />
                         </button>
                     ))}
                 </div>
@@ -332,81 +355,124 @@ function ProjectsSlider({ projects }: { projects: ProjectCard[] }) {
     );
 }
 
+const TESTIMONIAL_INTERVAL_MS = 6500;
+/** Cards rendered either side of the centre; the outer ones sit hidden. */
+const TESTIMONIAL_REACH = 3;
+
 function TestimonialsSlider({
     testimonials,
 }: {
     testimonials: Props['testimonials'];
 }) {
-    const [active, setActive] = useState(0);
-    const viewportRef = useRef<HTMLDivElement>(null);
-    const { visible, step } = useCarouselMetrics(viewportRef);
-    const max = Math.max(0, testimonials.length - visible);
+    // `position` only ever counts up or down; the card at the centre is
+    // testimonials[position mod n]. That keeps the loop endless, because the
+    // card leaving on one side is a fresh element re-entering on the other.
+    const [position, setPosition] = useState(0);
+    const [paused, setPaused] = useState(false);
+    const count = testimonials.length;
+    const loops = count >= 3;
 
     useEffect(() => {
-        if (testimonials.length <= visible) return;
-        const timer = window.setInterval(
-            () => setActive((value) => (value >= max ? 0 : value + 1)),
-            6500,
+        if (
+            !loops ||
+            paused ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        )
+            return;
+        const timer = window.setTimeout(
+            () => setPosition((value) => value + 1),
+            TESTIMONIAL_INTERVAL_MS,
         );
-        return () => window.clearInterval(timer);
-    }, [max, testimonials.length, visible]);
+        return () => window.clearTimeout(timer);
+    }, [loops, paused, position]);
 
-    useEffect(() => {
-        setActive((value) => Math.min(value, max));
-    }, [max]);
+    if (!count) return null;
 
-    if (!testimonials.length) return null;
+    const card = (testimonial: Props['testimonials'][number]) => (
+        <>
+            <blockquote>“{testimonial.quote}”</blockquote>
+            <figcaption>
+                <strong>{testimonial.author_name}</strong>
+                {testimonial.author_title && (
+                    <span>{testimonial.author_title}</span>
+                )}
+            </figcaption>
+        </>
+    );
+    const center = ((position % count) + count) % count;
 
     return (
-        <section className="practice-testimonial">
+        <section
+            className="practice-testimonial"
+            onPointerEnter={(event) => setPaused(event.pointerType === 'mouse')}
+            onPointerLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={() => setPaused(false)}
+        >
             <div className="practice-shell">
                 <p className="practice-eyebrow">What our clients say</p>
-                <div
-                    className="practice-testimonial-viewport"
-                    ref={viewportRef}
-                >
-                    <div
-                        className="practice-testimonial-track"
-                        style={{
-                            transform: `translate3d(${-active * step}px, 0, 0)`,
-                        }}
-                    >
+                {loops ? (
+                    <div className="practice-testimonial-viewport">
+                        <div className="practice-testimonial-track">
+                            {Array.from(
+                                { length: TESTIMONIAL_REACH * 2 + 1 },
+                                (_, slot) => {
+                                    const offset = slot - TESTIMONIAL_REACH;
+                                    const index = position + offset;
+                                    const testimonial =
+                                        testimonials[
+                                            ((index % count) + count) % count
+                                        ];
+                                    return (
+                                        <figure
+                                            className="practice-testimonial-card"
+                                            key={index}
+                                            data-offset={Math.min(
+                                                Math.abs(offset),
+                                                2,
+                                            )}
+                                            aria-hidden={offset !== 0}
+                                            style={
+                                                {
+                                                    '--offset': offset,
+                                                } as React.CSSProperties
+                                            }
+                                        >
+                                            {card(testimonial)}
+                                        </figure>
+                                    );
+                                },
+                            )}
+                        </div>
+                    </div>
+                ) : (
+                    <div className="practice-testimonial-static">
                         {testimonials.map((testimonial) => (
                             <figure
                                 className="practice-testimonial-card"
                                 key={testimonial.id}
                             >
-                                <blockquote>“{testimonial.quote}”</blockquote>
-                                <figcaption>
-                                    <strong>{testimonial.author_name}</strong>
-                                    {testimonial.author_title && (
-                                        <span>{testimonial.author_title}</span>
-                                    )}
-                                </figcaption>
+                                {card(testimonial)}
                             </figure>
                         ))}
                     </div>
-                </div>
-                {testimonials.length > visible && (
+                )}
+                {loops && (
                     <div className="practice-testimonial-controls">
                         <button
                             type="button"
-                            onClick={() =>
-                                setActive((value) => Math.max(0, value - 1))
-                            }
+                            onClick={() => setPosition((value) => value - 1)}
                             aria-label="Previous testimonial"
                         >
                             ←
                         </button>
                         <span>
-                            {String(active + 1).padStart(2, '0')} /{' '}
-                            {String(max + 1).padStart(2, '0')}
+                            {String(center + 1).padStart(2, '0')} /{' '}
+                            {String(count).padStart(2, '0')}
                         </span>
                         <button
                             type="button"
-                            onClick={() =>
-                                setActive((value) => Math.min(max, value + 1))
-                            }
+                            onClick={() => setPosition((value) => value + 1)}
                             aria-label="Next testimonial"
                         >
                             →
@@ -599,19 +665,27 @@ export default function Home({
                 .toArray<HTMLElement>(
                     '.practice-parallax, .practice-vision-stage .practice-media',
                 )
-                .forEach((image) =>
-                    gsap.to(image, {
-                        yPercent: -18,
-                        ease: 'none',
-                        scrollTrigger: {
-                            trigger: image.closest('section'),
-                            start: 'top bottom',
-                            end: 'bottom top',
-                            scrub: true,
-                            invalidateOnRefresh: true,
+                .forEach((image) => {
+                    // The hero is already on screen at scroll 0, so it starts
+                    // centred and only travels up; other images travel both
+                    // ways around their centre while their section crosses.
+                    const inHero = Boolean(image.closest('.practice-hero'));
+                    gsap.fromTo(
+                        image,
+                        { yPercent: inHero ? 0 : PARALLAX_TRAVEL },
+                        {
+                            yPercent: -PARALLAX_TRAVEL,
+                            ease: 'none',
+                            scrollTrigger: {
+                                trigger: image.closest('section'),
+                                start: inHero ? 'top top' : 'top bottom',
+                                end: 'bottom top',
+                                scrub: true,
+                                invalidateOnRefresh: true,
+                            },
                         },
-                    }),
-                );
+                    );
+                });
             gsap.utils
                 .toArray<HTMLElement>('.practice-count')
                 .forEach((counter) => {
