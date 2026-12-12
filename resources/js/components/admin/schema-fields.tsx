@@ -1,11 +1,14 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { createContext, useContext, useState } from 'react';
+import { ImageInput } from '@/components/admin/image-input';
+import RichTextEditor from '@/components/admin/rich-text-editor';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { IMAGE_SPECS } from '@/lib/image-specs';
 import { cn } from '@/lib/utils';
 import type {
     FieldDefinition,
@@ -77,20 +80,36 @@ export function SchemaFields({
 }) {
     return (
         <div className={cn('grid gap-5 md:grid-cols-2', className)}>
-            {fields.map((field) => (
-                <FieldInput
-                    key={field.name}
-                    field={field}
-                    value={values?.[field.name]}
-                    onChange={(value) => onChange(field.name, value)}
-                    errorKey={path ? `${path}.${field.name}` : field.name}
-                />
-            ))}
+            {fields
+                .filter((field) =>
+                    Object.entries(field.show_if ?? {}).every(
+                        ([name, expected]) =>
+                            `${values?.[name] as string}` === expected,
+                    ),
+                )
+                .map((field) => (
+                    <FieldInput
+                        key={`${field.name}-${field.type}`}
+                        field={field}
+                        value={values?.[field.name]}
+                        onChange={(value) => onChange(field.name, value)}
+                        errorKey={path ? `${path}.${field.name}` : field.name}
+                    />
+                ))}
         </div>
     );
 }
 
-const WIDE_TYPES = ['textarea', 'markdown', 'images', 'repeater', 'checkboxes'];
+const WIDE_TYPES = [
+    'textarea',
+    'markdown',
+    'richtext',
+    'image',
+    'video',
+    'images',
+    'repeater',
+    'checkboxes',
+];
 
 export function FieldInput({
     field,
@@ -112,9 +131,7 @@ export function FieldInput({
                   key.startsWith(`${errorKey}.`),
               )?.[1]
             : undefined);
-    const wide =
-        WIDE_TYPES.includes(field.type) ||
-        (field.type === 'image' && field.name.includes('background'));
+    const wide = WIDE_TYPES.includes(field.type);
 
     if (field.type === 'boolean') {
         return (
@@ -137,6 +154,18 @@ export function FieldInput({
                     <InputError message={error} />
                 </div>
             </div>
+        );
+    }
+
+    if (field.type === 'image' || field.type === 'video') {
+        return (
+            <UploadField
+                field={field}
+                id={id}
+                value={value}
+                onChange={onChange}
+                error={error}
+            />
         );
     }
 
@@ -402,6 +431,8 @@ function Control({
                     onChange={(event) => onChange(event.target.value)}
                 />
             );
+        case 'richtext':
+            return <RichTextEditor id={id} value={text} onChange={onChange} />;
         case 'repeater':
             return (
                 <Repeater
@@ -422,6 +453,77 @@ function Control({
                 />
             );
     }
+}
+
+function UploadField({
+    field,
+    id,
+    value,
+    onChange,
+    error,
+}: {
+    field: FieldDefinition;
+    id: string;
+    value: unknown;
+    onChange: (value: unknown) => void;
+    error?: string;
+}) {
+    const [refused, setRefused] = useState<string>();
+    const file = value instanceof File ? value : null;
+    const maxKb = field.max_kb ?? 300;
+
+    return (
+        <div className="grid gap-3 md:col-span-2">
+            {field.current && (
+                <img
+                    src={field.current}
+                    alt={`Current: ${field.label}`}
+                    className="h-28 w-fit max-w-full rounded-md border object-cover"
+                />
+            )}
+            {field.type === 'image' ? (
+                <ImageInput
+                    id={id}
+                    label={field.label}
+                    spec={IMAGE_SPECS[field.spec as keyof typeof IMAGE_SPECS]}
+                    maxKb={maxKb}
+                    accept={field.accept}
+                    files={file ? [file] : []}
+                    onChange={(files) => onChange(files[0] ?? null)}
+                    error={error}
+                />
+            ) : (
+                <div className="grid gap-2">
+                    <Label htmlFor={id}>{field.label}</Label>
+                    <Input
+                        id={id}
+                        type="file"
+                        accept={field.accept}
+                        onChange={(event) => {
+                            const picked = event.target.files?.[0] ?? null;
+                            const tooBig =
+                                picked !== null && picked.size > maxKb * 1024;
+                            setRefused(
+                                tooBig
+                                    ? `The limit is ${Math.round(maxKb / 1024)} MB.`
+                                    : undefined,
+                            );
+
+                            if (tooBig) {
+                                event.target.value = '';
+                            }
+
+                            onChange(tooBig ? null : picked);
+                        }}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                        Max {Math.round(maxKb / 1024)} MB
+                    </p>
+                    <InputError message={refused ?? error} />
+                </div>
+            )}
+        </div>
+    );
 }
 
 function emptyRow(fields: FieldDefinition[]): Values {
@@ -470,9 +572,11 @@ function Repeater({
         <fieldset className="grid gap-3">
             <legend className="mb-2 text-sm font-medium">
                 {field.label}
-                <span className="ml-2 font-normal text-muted-foreground">
-                    {value.length}/{max}
-                </span>
+                {!field.fixed && (
+                    <span className="ml-2 font-normal text-muted-foreground">
+                        {value.length}/{max}
+                    </span>
+                )}
             </legend>
             {field.help && (
                 <p className="-mt-1 text-xs text-muted-foreground">
@@ -485,7 +589,12 @@ function Repeater({
                         <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                             {field.label} #{index + 1}
                         </span>
-                        <div className="flex gap-1">
+                        <div
+                            className={cn(
+                                'flex gap-1',
+                                field.fixed && 'hidden',
+                            )}
+                        >
                             <Button
                                 type="button"
                                 variant="ghost"
@@ -536,7 +645,7 @@ function Repeater({
                     />
                 </div>
             ))}
-            {value.length < max && (
+            {!field.fixed && value.length < max && (
                 <div>
                     <Button
                         type="button"

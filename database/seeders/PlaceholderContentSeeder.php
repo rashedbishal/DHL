@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Career\CareerSetting;
+use App\Models\Config\Director;
 use App\Models\Config\LegalPage;
 use App\Models\Config\PageContent;
 use App\Models\Config\SiteSetting;
@@ -24,6 +25,7 @@ class PlaceholderContentSeeder extends Seeder
         $this->pageContents();
         $this->legalPages();
         $this->testimonials();
+        $this->servicesAndDirectors();
 
         if (! Popup::query()->exists()) {
             Popup::forceCreate(['id' => 1, 'isEnabled' => false]);
@@ -148,6 +150,44 @@ class PlaceholderContentSeeder extends Seeder
             LegalPage::firstOrCreate(['slug' => $slug], [
                 'title' => $title,
                 'content' => "<p>[Placeholder] Write your {$title} here from the CMS before launch.</p>",
+            ]);
+        }
+    }
+
+    private function servicesAndDirectors(): void
+    {
+        $text = '[Placeholder] Replace this text from the CMS.';
+        $service = fn (string $title, string $icon): array => ['icon' => $icon, 'title' => $title, 'description' => $text];
+
+        PageContent::firstOrCreate(['key' => 'services_page'], ['content' => [
+            'headline' => 'Our services',
+            'intro' => $text,
+            'main_services' => array_map(fn (int $number): array => [
+                ...$service("Main service {$number}", 'building'),
+                'features' => "First feature\nSecond feature",
+            ], range(1, 3)),
+            'additional_heading' => 'Additional services',
+            'additional_intro' => $text,
+            'additional_services' => array_map(fn (int $number): array => $service("Service {$number}", 'sparkles'), range(1, 6)),
+            'process_heading' => 'How we work',
+            'process_intro' => $text,
+            'process' => array_map(fn (int $number): array => ['title' => "Step {$number}", 'description' => $text], range(1, 4)),
+            'cta_heading' => 'Ready to get started?',
+            'cta_text' => $text,
+        ]]);
+
+        PageContent::firstOrCreate(['key' => 'directors_page'], ['content' => ['headline' => 'Our directors', 'intro' => $text]]);
+
+        if (Director::query()->exists()) {
+            return;
+        }
+
+        foreach (range(1, 3) as $number) {
+            Director::create([
+                'name' => "Placeholder director {$number}",
+                'position' => 'Director',
+                'bio' => '[Placeholder] One line about this director.',
+                'sort_order' => $number,
             ]);
         }
     }

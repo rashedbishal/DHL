@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { AdminPage, selectClass } from '@/components/admin/admin-page';
 import { AdminPagination } from '@/components/admin/admin-pagination';
 import { ConfirmDelete } from '@/components/admin/confirm-delete';
+import { ExportRange } from '@/components/admin/export-range';
 import { CmsIcon } from '@/components/site/icon';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,7 @@ type Row = {
     view_url: string | null;
     can_delete: boolean;
     can_edit?: boolean;
+    action?: { label: string; url: string };
     [key: string]: unknown;
 };
 
@@ -42,6 +44,7 @@ type Props = {
     }[];
     query: Record<string, string>;
     rows: Paginated<Row>;
+    exportUrl?: string;
 };
 
 const asText = (value: unknown): string =>
@@ -111,6 +114,7 @@ export default function ResourceIndex({
     filters,
     query,
     rows,
+    exportUrl,
 }: Props) {
     const [search, setSearch] = useState(query.search ?? '');
 
@@ -159,6 +163,8 @@ export default function ResourceIndex({
             }
         >
             <Head title={resource.title} />
+
+            {exportUrl && <ExportRange url={exportUrl} />}
 
             {(rows.meta !== null || filters.length > 0) && (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -300,6 +306,24 @@ export default function ResourceIndex({
                                         </td>
                                     ))}
                                     <td className="px-4 py-2 text-right whitespace-nowrap">
+                                        {row.action && (
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="mr-2"
+                                                onClick={() =>
+                                                    router.post(
+                                                        row.action!.url,
+                                                        {},
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
+                                                    )
+                                                }
+                                            >
+                                                {row.action.label}
+                                            </Button>
+                                        )}
                                         {row.view_url && (
                                             <Button
                                                 asChild

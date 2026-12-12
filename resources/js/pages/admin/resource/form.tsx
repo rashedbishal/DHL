@@ -7,25 +7,26 @@ export default function ResourceFormPage(props: ResourceFormProps) {
     const { resource, item } = props;
     const title = item ? item.title : `New ${resource.singular.toLowerCase()}`;
 
+    const here = item
+        ? `${resource.routes.base}/${item.id}/edit`
+        : (resource.routes.create ?? resource.routes.index);
+
+    // Single screens (no list behind them) have one breadcrumb.
     setLayoutProps({
-        breadcrumbs: [
-            { title: resource.title, href: resource.routes.index },
-            {
-                title,
-                href: item
-                    ? `${resource.routes.base}/${item.id}/edit`
-                    : (resource.routes.create ?? resource.routes.index),
-            },
-        ],
+        breadcrumbs: resource.routes.index
+            ? [
+                  { title: resource.title, href: resource.routes.index },
+                  { title, href: here ?? resource.routes.index },
+              ]
+            : [{ title, href: '#' }],
     });
 
     return (
         <AdminPage
             title={title}
             description={
-                item
-                    ? `Edit ${resource.singular.toLowerCase()}`
-                    : resource.description
+                resource.description ||
+                (item ? `Edit ${resource.singular.toLowerCase()}` : undefined)
             }
         >
             <Head title={title} />

@@ -1,6 +1,7 @@
 import { Link, useForm } from '@inertiajs/react';
 import { ExternalLink, Loader2 } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
+import { useState } from 'react';
 import { ConfirmDelete } from '@/components/admin/confirm-delete';
 import {
     SchemaFields,
@@ -35,6 +36,8 @@ export type ResourceFormProps = {
     seoFields?: FieldDefinition[] | null;
     sources?: OptionSources;
     media?: MediaMap;
+    /** Where the form is sent, when it is not `base` or `base/{id}`. */
+    submitUrl?: string | null;
 };
 
 // Field definitions come from the server, so form values are intentionally loosely typed.
@@ -53,6 +56,7 @@ export function ResourceForm({
     seoFields,
     sources = {},
     media: initialMedia,
+    submitUrl,
     extraData = {},
     children,
 }: ResourceFormProps & {
@@ -67,16 +71,44 @@ export function ResourceForm({
     });
     const errors = form.errors as Record<string, string>;
 
+    const uploads = groups
+        .flatMap((group) => group.fields)
+        .filter((field) => field.type === 'image' || field.type === 'video');
+    // Changing the key empties the file inputs after a successful save.
+    const [version, setVersion] = useState(0);
+
     function submit(event: FormEvent) {
         event.preventDefault();
 
-        if (item) {
-            form.put(`${resource.routes.base}/${item.id}`, {
-                preserveScroll: true,
-            });
-        } else {
-            form.post(resource.routes.base, { preserveScroll: true });
-        }
+        const url =
+            submitUrl ??
+            (item ? `${resource.routes.base}/${item.id}` : null) ??
+            resource.routes.base;
+
+        // Files cannot be sent with PUT, so updates are posted with a method field.
+        form.transform((data: FormData) =>
+            item ? { ...data, _method: 'put' } : data,
+        );
+        form.post(url as string, {
+            preserveScroll: true,
+            forceFormData: uploads.length > 0,
+            onSuccess: (page) => {
+                const toast = page.flash?.toast as { type: string } | undefined;
+
+                if (toast?.type === 'error' || uploads.length === 0) {
+                    return;
+                }
+
+                // Without this the chosen files would be uploaded again next time.
+                form.setData((data: FormData) => ({
+                    ...data,
+                    ...Object.fromEntries(
+                        uploads.map((field) => [field.name, null]),
+                    ),
+                }));
+                setVersion((current) => current + 1);
+            },
+        });
     }
 
     const errorCount = Object.keys(errors).length;
@@ -103,7 +135,7 @@ export function ResourceForm({
                     )}
                     {groups.map((group) => (
                         <section
-                            key={group.title}
+                            key={`${group.title}-${version}`}
                             className="rounded-xl border bg-card p-5 md:p-6"
                         >
                             <h2 className="text-base font-semibold">
@@ -212,11 +244,13 @@ export function ResourceForm({
                                 </a>
                             </Button>
                         )}
-                        <Button asChild variant="ghost" className="w-full">
-                            <Link href={resource.routes.index}>
-                                Back to {resource.title.toLowerCase()}
-                            </Link>
-                        </Button>
+                        {resource.routes.index && (
+                            <Button asChild variant="ghost" className="w-full">
+                                <Link href={resource.routes.index}>
+                                    Back to {resource.title.toLowerCase()}
+                                </Link>
+                            </Button>
+                        )}
                         {item &&
                             item.can_delete &&
                             resource.capabilities.delete && (

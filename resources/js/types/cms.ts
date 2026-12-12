@@ -21,6 +21,7 @@ export type FieldDefinition = {
         | 'images'
         | 'video'
         | 'document'
+        | 'richtext'
         | 'repeater';
     name: string;
     label: string;
@@ -36,6 +37,15 @@ export type FieldDefinition = {
     fields?: FieldDefinition[];
     max_items?: number;
     absolute?: boolean;
+    /** Upload fields: key of IMAGE_SPECS, size limit, current file, formats. */
+    spec?: string;
+    max_kb?: number;
+    current?: string;
+    accept?: string;
+    /** Only shown while these sibling values match. */
+    show_if?: Record<string, string>;
+    /** A repeater whose rows cannot be added, removed or moved. */
+    fixed?: boolean;
 };
 
 export type FieldGroup = {

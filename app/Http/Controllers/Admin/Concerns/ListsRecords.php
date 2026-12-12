@@ -29,8 +29,10 @@ trait ListsRecords
      * @param  array<int, array{key: string, label: string, type?: string}>  $columns
      * @param  callable(TModel): array<string, mixed>  $row
      * @param  array<int, array<string, mixed>>  $filters
+     * @param  array{create?: bool, delete?: bool, row_link?: 'edit'|'show'}  $capabilities
+     * @param  array<string, mixed>  $extra  further page props
      */
-    private function listing(Request $request, LengthAwarePaginator $paginator, array $meta, array $columns, callable $row, array $filters = []): Response|RedirectResponse
+    private function listing(Request $request, LengthAwarePaginator $paginator, array $meta, array $columns, callable $row, array $filters = [], array $capabilities = [], array $extra = []): Response|RedirectResponse
     {
         // A page past the end (e.g. after deleting its last row) goes to the last page with rows.
         if ($paginator->isEmpty() && $paginator->currentPage() > 1 && $paginator->total() > 0) {
@@ -38,7 +40,8 @@ trait ListsRecords
         }
 
         return Inertia::render('admin/resource/index', [
-            'resource' => $this->resourceMeta($meta),
+            'resource' => $this->resourceMeta($meta, $capabilities),
+            ...$extra,
             'columns' => $columns,
             'filters' => $filters,
             'query' => $request->only(['search', ...array_column($filters, 'name')]),
@@ -63,20 +66,22 @@ trait ListsRecords
 
     /**
      * @param  array{title: string, singular: string, description: string, route: string}  $meta
+     * @param  array{create?: bool, delete?: bool, row_link?: 'edit'|'show'}  $capabilities
      * @return array<string, mixed>
      */
-    private function resourceMeta(array $meta): array
+    private function resourceMeta(array $meta, array $capabilities = []): array
     {
+        $capabilities = [...['create' => true, 'delete' => true, 'row_link' => 'edit'], ...$capabilities];
         $index = route($meta['route'].'.index', absolute: false);
 
         return [
             'title' => $meta['title'],
             'singular' => $meta['singular'],
             'description' => $meta['description'],
-            'capabilities' => ['create' => true, 'delete' => true, 'row_link' => 'edit'],
+            'capabilities' => $capabilities,
             'routes' => [
                 'index' => $index,
-                'create' => route($meta['route'].'.create', absolute: false),
+                'create' => $capabilities['create'] ? route($meta['route'].'.create', absolute: false) : null,
                 'base' => $index,
             ],
         ];

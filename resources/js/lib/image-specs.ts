@@ -71,6 +71,11 @@ export const IMAGE_SPECS = {
         fit: 'cover',
         where: 'as the Career page background',
     },
+    director: {
+        shapes: [{ name: '1:1 square', width: 800, height: 800 }],
+        fit: 'cover',
+        where: 'on the directors pages',
+    },
     testimonial: {
         shapes: [{ name: '1:1 square', width: 400, height: 400 }],
         fit: 'cover',

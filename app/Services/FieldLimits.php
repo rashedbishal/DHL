@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Support\Seo;
+
 /**
  * Maximum lengths (in characters) of every free-text form field, CMS and public.
  *
@@ -78,8 +80,21 @@ class FieldLimits
         'page.md_message_heading' => 120,
         'page.md_message_body' => 6000,
         'page.md_message_signoff' => 60,
-        'page.seo_title' => 60,
-        'page.seo_description' => 160,
+        'page.seo_title' => Seo::TITLE_MAX,
+        'page.seo_description' => Seo::DESCRIPTION_MAX,
+
+        // Services and Directors pages
+        'services.heading' => 120,
+        'services.text' => 500,
+        'services.title' => 80,
+        'services.list' => 1000, // feature bullets, one per line
+        'director.name' => 80,
+        'director.position' => 80,
+        'director.bio' => 160,
+        'director.full_bio' => 3000,
+        'director.list' => 2000, // education, experience and achievements, one per line
+        'director.phone' => 30,
+        'director.link' => 255,
 
         // Public: contact form (contacts.message is varchar(255))
         'contact.name' => 100,
