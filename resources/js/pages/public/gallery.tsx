@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { EmptyState, PageHeader } from '@/components/site/page-header';
+import { Label } from '@/components/site/practice-ui';
 import { ImageGallery } from '@/components/site/sections/gallery';
 import { cn } from '@/lib/utils';
 import type { MediaItem, SeoData } from '@/types';
@@ -30,6 +31,9 @@ export default function GalleryPage({ galleries }: { galleries: Gallery[] }) {
         <>
             <PageHeader title="Gallery" breadcrumbs={seo.breadcrumbs} />
             <div className="container-site py-16">
+                <Label number="01" className="mb-10 md:mb-14">
+                    Our work
+                </Label>
                 <div className="flex flex-wrap gap-2">
                     {(['images', 'videos'] as const).map((value) => (
                         <button
@@ -80,7 +84,7 @@ export default function GalleryPage({ galleries }: { galleries: Gallery[] }) {
                                         preload="metadata"
                                         src={video.url}
                                         aria-label={video.title}
-                                        className="aspect-video w-full rounded-md bg-ink"
+                                        className="aspect-video w-full bg-night"
                                     />
                                     <p className="mt-2 text-sm text-stone">
                                         {video.title}

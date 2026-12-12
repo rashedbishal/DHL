@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
 import { EmptyState, PageHeader } from '@/components/site/page-header';
+import { Label } from '@/components/site/practice-ui';
 import { ResponsiveImage } from '@/components/site/responsive-image';
 import { cn } from '@/lib/utils';
 import type { MediaItem, SeoData } from '@/types';
@@ -25,15 +26,14 @@ function ArticleCard({
     return (
         <article
             className={cn(
-                'group relative',
+                'practice-reveal group relative',
                 large && 'grid items-center gap-8 md:grid-cols-2',
             )}
-            data-reveal
         >
             <ResponsiveImage
                 media={article.image}
                 placeholderLabel={article.title}
-                className="aspect-[1.91/1] w-full rounded-md"
+                className="practice-image-reveal aspect-[1.91/1] w-full rounded-md"
             />
             <div className={large ? '' : 'mt-4'}>
                 <p className="eyebrow text-stone">
@@ -41,8 +41,8 @@ function ArticleCard({
                 </p>
                 <h2
                     className={cn(
-                        'mt-3 font-display text-ink',
-                        large ? 'text-4xl' : 'text-2xl',
+                        'mt-3 font-display leading-none tracking-[-0.04em] text-ink',
+                        large ? 'text-5xl md:text-6xl' : 'text-3xl',
                     )}
                 >
                     <a
@@ -76,6 +76,9 @@ export default function Media({ articles }: { articles: Article[] }) {
                 breadcrumbs={seo.breadcrumbs}
             />
             <div className="container-site py-16 md:py-24">
+                <Label number="01" className="mb-12 md:mb-20">
+                    In the press
+                </Label>
                 {!featured ? (
                     <EmptyState title="No coverage yet" />
                 ) : (
