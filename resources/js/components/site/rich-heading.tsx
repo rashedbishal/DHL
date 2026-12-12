@@ -83,14 +83,14 @@ export function SectionIntro({
                     text={heading}
                     className={cn(
                         'text-4xl md:text-5xl',
-                        tone === 'light' ? 'text-paper' : 'text-ink',
+                        tone === 'light' ? 'text-ivory' : 'text-ink',
                     )}
                 />
                 {subheading && (
                     <p
                         className={cn(
                             'mt-5 text-base leading-relaxed md:text-lg',
-                            tone === 'light' ? 'text-paper/75' : 'text-stone',
+                            tone === 'light' ? 'text-ivory/75' : 'text-stone',
                         )}
                     >
                         {subheading}

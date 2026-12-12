@@ -32,7 +32,7 @@ function Field({
                 htmlFor={id}
                 className={cn(
                     'eyebrow text-[0.65rem]',
-                    tone === 'dark' ? 'text-paper/60' : 'text-stone',
+                    tone === 'dark' ? 'text-ivory/60' : 'text-stone',
                 )}
             >
                 {label}
@@ -77,7 +77,7 @@ export function InquiryForm({
     const inputClass = cn(
         'h-12 w-full rounded-none border-0 border-b bg-transparent text-[0.95rem] transition-colors outline-none',
         tone === 'dark'
-            ? 'border-paper/25 text-paper [color-scheme:dark] placeholder:text-paper/40 focus:border-paper'
+            ? 'border-ivory/25 text-ivory [color-scheme:dark] placeholder:text-ivory/40 focus:border-ivory'
             : 'border-line text-ink placeholder:text-stone/60 focus:border-ink',
     );
 
@@ -98,12 +98,12 @@ export function InquiryForm({
                 <p
                     className={cn(
                         'font-display text-3xl',
-                        tone === 'dark' ? 'text-paper' : 'text-ink',
+                        tone === 'dark' ? 'text-ivory' : 'text-ink',
                     )}
                 >
                     Thank you.
                 </p>
-                <p className={tone === 'dark' ? 'text-paper/70' : 'text-stone'}>
+                <p className={tone === 'dark' ? 'text-ivory/70' : 'text-stone'}>
                     Your message has been received. We will be in touch shortly.
                 </p>
                 <button
@@ -217,7 +217,7 @@ export function InquiryForm({
                 <p
                     className={cn(
                         'mt-1 text-right text-xs tabular-nums',
-                        tone === 'dark' ? 'text-paper/50' : 'text-stone',
+                        tone === 'dark' ? 'text-ivory/50' : 'text-stone',
                     )}
                 >
                     {form.data.message.length}/255
@@ -245,7 +245,7 @@ export function InquiryForm({
                 <p
                     className={cn(
                         'text-xs',
-                        tone === 'dark' ? 'text-paper/50' : 'text-stone',
+                        tone === 'dark' ? 'text-ivory/50' : 'text-stone',
                     )}
                 >
                     We only use your details to respond to this enquiry.
@@ -256,7 +256,7 @@ export function InquiryForm({
                     className={cn(
                         'inline-flex h-12 items-center justify-center rounded-full px-8 text-xs font-semibold tracking-[0.14em] uppercase transition-colors disabled:opacity-60',
                         tone === 'dark'
-                            ? 'bg-paper text-ink hover:bg-sand'
+                            ? 'bg-ivory text-night hover:bg-ivory/85'
                             : 'bg-ink text-paper hover:bg-[color-mix(in_oklab,var(--color-ink)_86%,white)]',
                     )}
                 >

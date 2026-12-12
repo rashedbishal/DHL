@@ -48,7 +48,7 @@ export default function Services({ content }: Props) {
                         {content.main_services!.map((service, index) => (
                             <article
                                 key={index}
-                                className="rounded-md bg-paper p-8 ring-1 ring-line"
+                                className="rounded-md bg-band p-8 ring-1 ring-line"
                                 data-reveal
                             >
                                 <Icon name={service.icon} />

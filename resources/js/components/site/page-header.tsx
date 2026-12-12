@@ -26,17 +26,21 @@ export function PageHeader({
             )}
         >
             <div className="container-site">
-                <SiteBreadcrumbs items={breadcrumbs} className="mb-8" />
-                <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-                    <div className="max-w-3xl motion-safe:animate-fade-up">
-                        {eyebrow && <p className="mb-4 eyebrow">{eyebrow}</p>}
+                <div className="practice-page-header-top">
+                    <SiteBreadcrumbs items={breadcrumbs} />
+                    {eyebrow && (
+                        <p className="practice-page-header-label">{eyebrow}</p>
+                    )}
+                </div>
+                <div className="mt-10 flex flex-col gap-8 md:mt-16 md:flex-row md:items-end md:justify-between">
+                    <div className="max-w-6xl motion-safe:animate-fade-up">
                         <RichHeading
                             as="h1"
                             text={title}
-                            className="text-5xl text-ink md:text-6xl lg:text-7xl"
+                            className="practice-page-title text-ink"
                         />
                         {intro && (
-                            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-stone">
+                            <p className="mt-8 max-w-xl text-base leading-relaxed text-stone">
                                 {intro}
                             </p>
                         )}
@@ -58,7 +62,7 @@ export function EmptyState({
     children?: ReactNode;
 }) {
     return (
-        <div className="flex flex-col items-center rounded-md border border-dashed border-ink/20 px-6 py-20 text-center">
+        <div className="flex flex-col items-center border border-dashed border-ivory/25 px-6 py-20 text-center">
             <p className="font-display text-3xl text-ink">{title}</p>
             {body && <p className="mt-3 max-w-md text-stone">{body}</p>}
             {children && <div className="mt-8">{children}</div>}

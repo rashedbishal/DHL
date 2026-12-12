@@ -118,17 +118,17 @@ export function ImageGallery({
                                 className="max-h-[86vh] w-full rounded-md object-contain"
                             />
                             {(current.caption || current.alt) && (
-                                <figcaption className="mt-3 text-center text-sm text-paper/80">
+                                <figcaption className="mt-3 text-center text-sm text-ivory/80">
                                     {current.caption || current.alt}
                                 </figcaption>
                             )}
                         </figure>
                     )}
-                    <div className="mt-2 flex items-center justify-center gap-3 text-paper">
+                    <div className="mt-2 flex items-center justify-center gap-3 text-ivory">
                         <button
                             type="button"
                             onClick={() => step(-1)}
-                            className="inline-flex size-11 items-center justify-center rounded-full bg-paper/10 hover:bg-paper/20"
+                            className="inline-flex size-11 items-center justify-center rounded-full bg-ivory/10 hover:bg-ivory/20"
                             aria-label="Previous image"
                         >
                             <ChevronLeft className="size-5" />
@@ -139,13 +139,13 @@ export function ImageGallery({
                         <button
                             type="button"
                             onClick={() => step(1)}
-                            className="inline-flex size-11 items-center justify-center rounded-full bg-paper/10 hover:bg-paper/20"
+                            className="inline-flex size-11 items-center justify-center rounded-full bg-ivory/10 hover:bg-ivory/20"
                             aria-label="Next image"
                         >
                             <ChevronRight className="size-5" />
                         </button>
                         <DialogClose
-                            className="ml-4 inline-flex size-11 items-center justify-center rounded-full bg-paper/10 hover:bg-paper/20"
+                            className="ml-4 inline-flex size-11 items-center justify-center rounded-full bg-ivory/10 hover:bg-ivory/20"
                             aria-label="Close gallery"
                         >
                             <X className="size-5" />

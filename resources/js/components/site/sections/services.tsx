@@ -57,7 +57,7 @@ export function ServiceGrid({ items }: { items: Data['items'] }) {
             {items.map((service) => (
                 <article
                     key={service.id}
-                    className="group relative flex flex-col border-r border-b border-line p-8 transition-colors duration-500 hover:bg-paper"
+                    className="group relative flex flex-col border-r border-b border-line p-8 transition-colors duration-500 hover:bg-band"
                     data-reveal
                 >
                     <span className="inline-flex size-12 items-center justify-center rounded-full border border-brass/40 text-brass">

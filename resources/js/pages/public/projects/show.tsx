@@ -67,7 +67,7 @@ export default function ProjectShow({ project }: Props) {
 
     return (
         <article>
-            <header className="relative isolate overflow-hidden bg-ink text-paper">
+            <header className="relative isolate overflow-hidden bg-night text-ivory">
                 <div className="absolute inset-0 -z-10 opacity-60">
                     <ResponsiveImage
                         media={project.cover_image}
@@ -84,14 +84,14 @@ export default function ProjectShow({ project }: Props) {
                         tone="light"
                         className="mb-8"
                     />
-                    <p className="eyebrow text-paper/80">{project.status}</p>
+                    <p className="eyebrow text-ivory/80">{project.status}</p>
                     <RichHeading
                         as="h1"
                         text={project.title}
-                        className="mt-4 max-w-4xl text-5xl text-paper md:text-7xl"
+                        className="mt-4 max-w-4xl text-5xl text-ivory md:text-7xl"
                     />
                     {project.address && (
-                        <p className="mt-5 max-w-2xl text-lg text-paper/80">
+                        <p className="mt-5 max-w-2xl text-lg text-ivory/80">
                             {project.address}
                         </p>
                     )}
@@ -169,7 +169,7 @@ export default function ProjectShow({ project }: Props) {
                 </div>
 
                 <aside>
-                    <div className="sticky top-28 rounded-md bg-paper p-7 ring-1 ring-line">
+                    <div className="sticky top-28 rounded-md bg-band p-7 ring-1 ring-line">
                         <h2 className="mb-6 font-display text-3xl text-ink">
                             Enquire about this project
                         </h2>

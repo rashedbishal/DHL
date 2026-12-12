@@ -5,18 +5,18 @@ import { cn } from '@/lib/utils';
 import { SmartLink } from './smart-link';
 
 export const siteButton = cva(
-    'group/btn inline-flex items-center justify-center gap-2.5 rounded-full text-[0.8rem] font-medium tracking-[0.08em] uppercase transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brass disabled:pointer-events-none disabled:opacity-60',
+    'group/btn inline-flex items-center justify-center gap-4 rounded-full text-[0.68rem] font-medium tracking-[0.06em] uppercase transition-[background-color,color,border-color,transform] duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ivory disabled:pointer-events-none disabled:opacity-60',
     {
         variants: {
             variant: {
-                solid: 'bg-ink text-paper hover:bg-[color-mix(in_oklab,var(--color-ink)_86%,white)]',
-                accent: 'bg-brass text-paper hover:bg-[color-mix(in_oklab,var(--color-brass)_85%,black)]',
-                light: 'bg-paper text-ink hover:bg-sand',
+                solid: 'bg-ivory text-night hover:-translate-y-0.5 hover:bg-[#c5c7bc]',
+                accent: 'bg-ivory text-night hover:-translate-y-0.5 hover:bg-[#c5c7bc]',
+                light: 'bg-ivory text-night hover:-translate-y-0.5 hover:bg-[#c5c7bc]',
                 outline:
-                    'border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-paper',
+                    'border border-ivory/30 text-ivory hover:border-ivory hover:bg-ivory hover:text-night',
                 'outline-light':
-                    'border border-paper/40 text-paper hover:border-paper hover:bg-paper hover:text-ink',
-                link: 'h-auto rounded-none px-0 text-ink underline decoration-brass/60 underline-offset-[6px] hover:decoration-brass',
+                    'border border-ivory/40 text-ivory hover:border-ivory hover:bg-ivory hover:text-night',
+                link: 'h-auto rounded-none px-0 text-ivory underline decoration-ivory/40 underline-offset-[6px] hover:decoration-ivory',
             },
             size: {
                 md: 'h-11 px-6',
@@ -27,6 +27,9 @@ export const siteButton = cva(
         defaultVariants: { variant: 'solid', size: 'md' },
     },
 );
+
+/** Filled buttons carry the practice arrow, like the home page's pills. */
+const ARROW_VARIANTS = new Set(['solid', 'accent', 'light']);
 
 type Props = VariantProps<typeof siteButton> & {
     href: string;
@@ -47,6 +50,14 @@ export function SiteButton({
             className={cn(siteButton({ variant, size }), className)}
         >
             {children}
+            {ARROW_VARIANTS.has(variant ?? 'solid') && (
+                <span
+                    aria-hidden="true"
+                    className="text-base leading-none transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                >
+                    ↗
+                </span>
+            )}
         </SmartLink>
     );
 }

@@ -184,10 +184,10 @@ function MobileMenu({
             </SheetTrigger>
             <SheetContent
                 side="right"
-                className="w-full border-none bg-ink p-0 text-paper sm:max-w-md [&>button]:hidden"
+                className="w-full border-none bg-night p-0 text-ivory sm:max-w-md [&>button]:hidden"
             >
                 <div className="flex h-18 items-center justify-between px-6">
-                    <SheetTitle className="font-display text-2xl font-normal text-paper">
+                    <SheetTitle className="font-display text-2xl font-normal text-ivory">
                         {site.name}
                     </SheetTitle>
                     <SheetClose
@@ -201,7 +201,7 @@ function MobileMenu({
                     aria-label="Mobile"
                     className="flex-1 overflow-y-auto px-6 pb-10"
                 >
-                    <ul className="flex flex-col divide-y divide-paper/10 border-y border-paper/10">
+                    <ul className="flex flex-col divide-y divide-ivory/10 border-y border-ivory/10">
                         {links.map((link) => (
                             <li key={link.id} className="py-1">
                                 <SheetClose asChild>
@@ -212,7 +212,7 @@ function MobileMenu({
                                             'block py-3 font-display text-3xl',
                                             isActive(currentUrl, link.url)
                                                 ? 'text-brass'
-                                                : 'text-paper',
+                                                : 'text-ivory',
                                         )}
                                     >
                                         {link.label}
@@ -226,7 +226,7 @@ function MobileMenu({
                                                     <SmartLink
                                                         href={child.url}
                                                         newTab={child.new_tab}
-                                                        className="block py-1.5 text-paper/70"
+                                                        className="block py-1.5 text-ivory/70"
                                                     >
                                                         {child.label}
                                                     </SmartLink>
@@ -238,7 +238,7 @@ function MobileMenu({
                             </li>
                         ))}
                     </ul>
-                    <div className="mt-8 flex flex-col gap-3 text-sm text-paper/75">
+                    <div className="mt-8 flex flex-col gap-3 text-sm text-ivory/75">
                         {site.contact.phone && (
                             <a
                                 href={`tel:${site.contact.phone.replace(/[^\d+]/g, '')}`}

@@ -203,7 +203,7 @@ export default function Career({ settings, jobs, limits }: Props) {
                 )}
             </section>
             <section className="bg-sand py-16" ref={formRef}>
-                <div className="container-site max-w-3xl rounded-md bg-paper p-8 ring-1 ring-line md:p-12">
+                <div className="container-site max-w-3xl rounded-md bg-band p-8 ring-1 ring-line md:p-12">
                     <h2 className="mb-8 font-display text-4xl text-ink">
                         Apply
                     </h2>

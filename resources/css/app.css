@@ -21,6 +21,12 @@
     --color-brass: var(--site-accent, #a67c45);
     --color-sand: var(--site-surface, #f6f2ec);
     --color-paper: #fdfbf8;
+
+    /* Fixed practice colours for the public site: unlike ink/paper/sand they
+     * are never remapped, so "always light on dark" stays that way. */
+    --color-ivory: #f1efe7;
+    --color-night: #0c0f0e;
+    --color-band: #131816;
     --color-stone: color-mix(in oklab, var(--site-ink, #1d2a26) 64%, #ffffff);
     --color-line: color-mix(
         in oklab,
@@ -1576,6 +1582,42 @@ html:has(.public-editorial-shell) {
     max-width: 90rem;
     padding-inline: clamp(1.15rem, 5vw, 5.5rem);
 }
+.public-editorial-shell .eyebrow {
+    color: var(--practice-muted);
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+}
+.practice-page-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--practice-line);
+    padding-bottom: 1.4rem;
+    color: var(--practice-muted);
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+.practice-page-header-top nav ol {
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+.practice-page-header-label {
+    margin: 0;
+    text-align: right;
+}
+.practice-page-title {
+    font-size: clamp(3.6rem, 9.5vw, 10rem);
+    font-weight: 400;
+    letter-spacing: -0.065em;
+    line-height: 0.9;
+}
+.practice-page-title em {
+    font-style: italic;
+}
 .public-editorial-shell .practice-page-header {
     background: var(--practice-ink);
     border-color: var(--practice-line);
@@ -1593,6 +1635,11 @@ html:has(.public-editorial-shell) {
 }
 .public-editorial-shell .practice-page-header a:hover {
     color: var(--practice-ivory);
+}
+/* An explicit width on a container (the Career form card) must survive the
+ * wider site-wide container above. */
+.public-editorial-shell .container-site.max-w-3xl {
+    max-width: 48rem;
 }
 .public-editorial-shell main > .container-site,
 .public-editorial-shell main > section > .container-site {

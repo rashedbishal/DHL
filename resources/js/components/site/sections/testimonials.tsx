@@ -21,7 +21,7 @@ export function TestimonialsSection({ data, headingAs }: SectionProps<Data>) {
     }
 
     return (
-        <section className="overflow-hidden bg-ink py-20 text-paper md:py-28">
+        <section className="overflow-hidden bg-band py-20 text-ivory md:py-28">
             <div className="container-site">
                 <SectionIntro
                     eyebrow={data.eyebrow}
@@ -41,14 +41,14 @@ export function TestimonialsSection({ data, headingAs }: SectionProps<Data>) {
                         key={testimonial.id}
                         className="w-[85%] shrink-0 snap-start sm:w-[60%] lg:w-[38%]"
                     >
-                        <figure className="flex h-full flex-col border-t border-paper/20 pt-8">
+                        <figure className="flex h-full flex-col border-t border-ivory/20 pt-8">
                             <span
                                 aria-hidden="true"
                                 className="font-display text-6xl leading-none text-brass"
                             >
                                 &ldquo;
                             </span>
-                            <blockquote className="mt-2 font-display text-2xl leading-snug text-paper/95 md:text-[1.7rem]">
+                            <blockquote className="mt-2 font-display text-2xl leading-snug text-ivory/95 md:text-[1.7rem]">
                                 {testimonial.quote}
                             </blockquote>
                             <figcaption className="mt-auto flex items-center gap-4 pt-10">
@@ -64,7 +64,7 @@ export function TestimonialsSection({ data, headingAs }: SectionProps<Data>) {
                                         {testimonial.author_name}
                                     </span>
                                     {testimonial.author_title && (
-                                        <span className="block text-sm text-paper/60">
+                                        <span className="block text-sm text-ivory/60">
                                             {testimonial.author_title}
                                         </span>
                                     )}

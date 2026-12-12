@@ -22,7 +22,7 @@ export function ProjectsSection({ data, headingAs }: SectionProps<Data>) {
     const [first, ...rest] = data.items;
 
     return (
-        <section className="bg-paper py-20 md:py-28">
+        <section className="bg-band py-20 md:py-28">
             <div className="container-site">
                 <SectionIntro
                     eyebrow={data.eyebrow}

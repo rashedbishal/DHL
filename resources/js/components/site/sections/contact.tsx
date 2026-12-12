@@ -128,7 +128,7 @@ export function ContactSection({ data, headingAs }: SectionProps<Data>) {
                 </div>
 
                 {data.show_form && (
-                    <div className="rounded-md bg-paper p-8 ring-1 ring-line md:p-12 lg:col-span-7">
+                    <div className="rounded-md bg-band p-8 ring-1 ring-line md:p-12 lg:col-span-7">
                         <InquiryForm />
                     </div>
                 )}

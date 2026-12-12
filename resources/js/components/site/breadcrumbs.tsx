@@ -19,7 +19,7 @@ export function SiteBreadcrumbs({
             <ol
                 className={cn(
                     'flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tracking-wide',
-                    tone === 'light' ? 'text-paper/70' : 'text-stone',
+                    tone === 'light' ? 'text-ivory/70' : 'text-stone',
                 )}
             >
                 {items.map((item, index) => {
@@ -33,7 +33,7 @@ export function SiteBreadcrumbs({
                                     className={cn(
                                         'line-clamp-1',
                                         tone === 'light'
-                                            ? 'text-paper'
+                                            ? 'text-ivory'
                                             : 'text-ink',
                                     )}
                                 >

@@ -95,7 +95,7 @@ export default function Projects({ tab, projects, locations }: Props) {
                     <button
                         type="button"
                         onClick={() => setLocation('')}
-                        className="mt-6 inline-flex items-center gap-2 rounded-full bg-paper px-4 py-2 text-sm ring-1 ring-line"
+                        className="mt-6 inline-flex items-center gap-2 rounded-full bg-band px-4 py-2 text-sm ring-1 ring-line"
                     >
                         Location: {chosen.name}
                         <X className="size-4" aria-label="Clear location" />

@@ -16,7 +16,7 @@ type Data = {
 
 export function CtaSection({ data, headingAs }: SectionProps<Data>) {
     return (
-        <section className="relative isolate overflow-hidden bg-ink py-24 text-paper md:py-36">
+        <section className="relative isolate overflow-hidden bg-band py-24 text-ivory md:py-36">
             {data.background_image && (
                 <div className="absolute inset-0 -z-10 opacity-35">
                     <ResponsiveImage
@@ -37,7 +37,7 @@ export function CtaSection({ data, headingAs }: SectionProps<Data>) {
                     className="max-w-4xl text-4xl md:text-6xl [&_em]:text-[color-mix(in_oklab,var(--color-brass)_60%,white)]"
                 />
                 {data.body && (
-                    <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper/75">
+                    <p className="mt-6 max-w-xl text-lg leading-relaxed text-ivory/75">
                         {data.body}
                     </p>
                 )}

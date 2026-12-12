@@ -19,7 +19,7 @@ export function ProjectCard({
     return (
         <article
             className={cn(
-                'group relative overflow-hidden rounded-md bg-ink text-paper',
+                'group relative overflow-hidden bg-night text-ivory',
                 className,
             )}
         >
@@ -45,11 +45,11 @@ export function ProjectCard({
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 md:p-8">
                 <div>
-                    <p className="eyebrow text-paper/80">
+                    <p className="eyebrow text-ivory/80">
                         {project.status.label}
                         {project.location ? ` · ${project.location}` : ''}
                     </p>
-                    <h3 className="mt-3 font-display text-3xl leading-tight md:text-4xl">
+                    <h3 className="mt-3 font-display text-3xl leading-[0.95] tracking-[-0.04em] md:text-5xl">
                         <Link
                             href={project.url}
                             prefetch
@@ -59,7 +59,7 @@ export function ProjectCard({
                         </Link>
                     </h3>
                 </div>
-                <span className="hidden size-12 shrink-0 items-center justify-center rounded-full border border-paper/40 transition-colors duration-300 group-hover:bg-paper group-hover:text-ink sm:inline-flex">
+                <span className="hidden size-12 shrink-0 items-center justify-center rounded-full border border-ivory/40 transition-colors duration-300 group-hover:bg-ivory group-hover:text-night sm:inline-flex">
                     <ArrowUpRight
                         className="size-5"
                         aria-hidden="true"
