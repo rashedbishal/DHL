@@ -1,26 +1,14 @@
 import { Link, useForm } from '@inertiajs/react';
 import { ExternalLink, Loader2 } from 'lucide-react';
-import type { FormEvent, ReactNode } from 'react';
+import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { ConfirmDelete } from '@/components/admin/confirm-delete';
 import {
     SchemaFields,
     SchemaFormProvider,
-    useMediaMap,
 } from '@/components/admin/schema-fields';
 import { Button } from '@/components/ui/button';
-import {
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleTrigger,
-} from '@/components/ui/collapsible';
-import type {
-    FieldDefinition,
-    FieldGroup,
-    MediaMap,
-    OptionSources,
-    ResourceMeta,
-} from '@/types';
+import type { FieldGroup, ResourceMeta } from '@/types';
 
 export type ResourceFormProps = {
     resource: ResourceMeta;
@@ -32,10 +20,6 @@ export type ResourceFormProps = {
     } | null;
     groups: FieldGroup[];
     values: Record<string, unknown>;
-    seo?: Record<string, unknown> | null;
-    seoFields?: FieldDefinition[] | null;
-    sources?: OptionSources;
-    media?: MediaMap;
     /** Where the form is sent, when it is not `base` or `base/{id}`. */
     submitUrl?: string | null;
 };
@@ -52,23 +36,9 @@ export function ResourceForm({
     item,
     groups,
     values,
-    seo,
-    seoFields,
-    sources = {},
-    media: initialMedia,
     submitUrl,
-    extraData = {},
-    children,
-}: ResourceFormProps & {
-    extraData?: FormData;
-    children?: (form: ReturnType<typeof useForm<FormData>>) => ReactNode;
-}) {
-    const { media, registerMedia } = useMediaMap(initialMedia);
-    const form = useForm<FormData>({
-        ...values,
-        ...(seo ? { seo } : {}),
-        ...extraData,
-    });
+}: ResourceFormProps) {
+    const form = useForm<FormData>(values);
     const errors = form.errors as Record<string, string>;
 
     const uploads = groups
@@ -114,7 +84,7 @@ export function ResourceForm({
     const errorCount = Object.keys(errors).length;
 
     return (
-        <SchemaFormProvider value={{ errors, sources, media, registerMedia }}>
+        <SchemaFormProvider value={errors}>
             <form
                 onSubmit={submit}
                 className="grid gap-6 xl:grid-cols-[1fr_20rem]"
@@ -156,53 +126,6 @@ export function ResourceForm({
                             />
                         </section>
                     ))}
-
-                    {children?.(form)}
-
-                    {seoFields && (
-                        <Collapsible className="rounded-xl border bg-card">
-                            <CollapsibleTrigger className="flex w-full items-center justify-between p-5 text-left md:p-6">
-                                <span>
-                                    <span className="block text-base font-semibold">
-                                        Search engine & social sharing
-                                    </span>
-                                    <span className="block text-sm text-muted-foreground">
-                                        Optional overrides for this page’s
-                                        title, description, canonical URL and
-                                        indexing.
-                                    </span>
-                                </span>
-                                <span className="text-sm text-muted-foreground">
-                                    {Object.keys(errors).some((key) =>
-                                        key.startsWith('seo.'),
-                                    )
-                                        ? 'Has errors'
-                                        : 'Edit'}
-                                </span>
-                            </CollapsibleTrigger>
-                            <CollapsibleContent className="border-t p-5 md:p-6">
-                                <SchemaFields
-                                    fields={seoFields}
-                                    values={
-                                        (form.data.seo as Record<
-                                            string,
-                                            unknown
-                                        >) ?? {}
-                                    }
-                                    path="seo"
-                                    onChange={(name, value) =>
-                                        form.setData('seo', {
-                                            ...(form.data.seo as Record<
-                                                string,
-                                                unknown
-                                            >),
-                                            [name]: value,
-                                        })
-                                    }
-                                />
-                            </CollapsibleContent>
-                        </Collapsible>
-                    )}
                 </div>
 
                 <aside className="order-first xl:order-last">

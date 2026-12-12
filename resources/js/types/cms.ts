@@ -1,5 +1,3 @@
-import type { MediaItem } from './site';
-
 export type FieldOption = { value: string | number; label: string };
 
 export type FieldDefinition = {
@@ -7,20 +5,13 @@ export type FieldDefinition = {
         | 'text'
         | 'email'
         | 'textarea'
-        | 'markdown'
         | 'url'
         | 'number'
         | 'boolean'
-        | 'color'
         | 'select'
-        | 'checkboxes'
         | 'date'
-        | 'datetime'
-        | 'password'
         | 'image'
-        | 'images'
         | 'video'
-        | 'document'
         | 'richtext'
         | 'repeater';
     name: string;
@@ -33,7 +24,6 @@ export type FieldDefinition = {
     help?: string;
     placeholder?: string;
     options?: FieldOption[];
-    source?: string;
     fields?: FieldDefinition[];
     max_items?: number;
     absolute?: boolean;
@@ -54,10 +44,6 @@ export type FieldGroup = {
     fields: FieldDefinition[];
 };
 
-export type OptionSources = Record<string, FieldOption[]>;
-
-export type MediaMap = Record<number, MediaItem>;
-
 export type ResourceMeta = {
     title: string;
     singular: string;
@@ -68,12 +54,4 @@ export type ResourceMeta = {
         row_link: 'edit' | 'show';
     };
     routes: { index: string; create: string | null; base: string };
-};
-
-export type SectionDefinition = {
-    type: string;
-    label: string;
-    description: string;
-    fields: FieldDefinition[];
-    defaults: Record<string, unknown>;
 };

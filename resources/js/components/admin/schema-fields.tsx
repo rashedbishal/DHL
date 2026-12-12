@@ -10,60 +10,14 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { IMAGE_SPECS } from '@/lib/image-specs';
 import { cn } from '@/lib/utils';
-import type {
-    FieldDefinition,
-    MediaItem,
-    MediaMap,
-    OptionSources,
-} from '@/types';
+import type { FieldDefinition } from '@/types';
 import { selectClass } from './admin-page';
 
 type Values = Record<string, unknown>;
 
-type FormContextValue = {
-    errors: Record<string, string>;
-    sources: OptionSources;
-    media: MediaMap;
-    registerMedia: (items: MediaItem[]) => void;
-};
+const SchemaFormContext = createContext<Record<string, string>>({});
 
-const SchemaFormContext = createContext<FormContextValue>({
-    errors: {},
-    sources: {},
-    media: {},
-    registerMedia: () => undefined,
-});
-
-export function SchemaFormProvider({
-    value,
-    children,
-}: {
-    value: FormContextValue;
-    children: React.ReactNode;
-}) {
-    return (
-        <SchemaFormContext.Provider value={value}>
-            {children}
-        </SchemaFormContext.Provider>
-    );
-}
-
-/** Keeps a growing map of media payloads so previews survive picker selections. */
-export function useMediaMap(initial: MediaMap | MediaItem[] | undefined) {
-    const [media, setMedia] = useState<MediaMap>(() =>
-        Array.isArray(initial)
-            ? Object.fromEntries(initial.map((item) => [item.id, item]))
-            : { ...initial },
-    );
-
-    const registerMedia = (items: MediaItem[]) =>
-        setMedia((current) => ({
-            ...current,
-            ...Object.fromEntries(items.map((item) => [item.id, item])),
-        }));
-
-    return { media, registerMedia };
-}
+export const SchemaFormProvider = SchemaFormContext.Provider;
 
 export function SchemaFields({
     fields,
@@ -100,16 +54,7 @@ export function SchemaFields({
     );
 }
 
-const WIDE_TYPES = [
-    'textarea',
-    'markdown',
-    'richtext',
-    'image',
-    'video',
-    'images',
-    'repeater',
-    'checkboxes',
-];
+const WIDE_TYPES = ['textarea', 'richtext', 'image', 'video', 'repeater'];
 
 export function FieldInput({
     field,
@@ -122,15 +67,9 @@ export function FieldInput({
     onChange: (value: unknown) => void;
     errorKey: string;
 }) {
-    const { errors } = useContext(SchemaFormContext);
+    const errors = useContext(SchemaFormContext);
     const id = `field-${errorKey.replace(/\./g, '-')}`;
-    const error =
-        errors[errorKey] ??
-        (field.type === 'images' || field.type === 'checkboxes'
-            ? Object.entries(errors).find(([key]) =>
-                  key.startsWith(`${errorKey}.`),
-              )?.[1]
-            : undefined);
+    const error = errors[errorKey];
     const wide = WIDE_TYPES.includes(field.type);
 
     if (field.type === 'boolean') {
@@ -221,7 +160,6 @@ function Control({
     errorKey: string;
     invalid: boolean;
 }) {
-    const { sources } = useContext(SchemaFormContext);
     const text =
         typeof value === 'string' || typeof value === 'number'
             ? String(value)
@@ -239,25 +177,6 @@ function Control({
                     placeholder={field.placeholder}
                     onChange={(event) => onChange(event.target.value)}
                 />
-            );
-        case 'markdown':
-            return (
-                <>
-                    <Textarea
-                        {...common}
-                        value={text}
-                        maxLength={field.max}
-                        rows={10}
-                        className="min-h-48 font-mono text-[0.83rem] leading-relaxed"
-                        onChange={(event) => onChange(event.target.value)}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                        Formatting: <code>## Heading</code>,{' '}
-                        <code>**bold**</code>, <code>*italic*</code>,{' '}
-                        <code>[link](/page)</code>, <code>- list item</code>.
-                        HTML is not allowed.
-                    </p>
-                </>
             );
         case 'number':
             return (
@@ -277,29 +196,8 @@ function Control({
                     }
                 />
             );
-        case 'color':
-            return (
-                <div className="flex items-center gap-3">
-                    <input
-                        type="color"
-                        value={text || '#000000'}
-                        onChange={(event) => onChange(event.target.value)}
-                        className="h-9 w-14 cursor-pointer rounded border bg-transparent"
-                        aria-label={`${field.label} picker`}
-                    />
-                    <Input
-                        {...common}
-                        value={text}
-                        onChange={(event) => onChange(event.target.value)}
-                        maxLength={7}
-                        className="max-w-32 font-mono"
-                    />
-                </div>
-            );
         case 'select': {
-            const options = field.source
-                ? (sources[field.source] ?? [])
-                : (field.options ?? []);
+            const options = field.options ?? [];
 
             return (
                 <select
@@ -325,58 +223,6 @@ function Control({
                 </select>
             );
         }
-        case 'checkboxes': {
-            const options = field.source
-                ? (sources[field.source] ?? [])
-                : (field.options ?? []);
-            const selected = new Set(
-                ((value as (string | number)[] | undefined) ?? []).map(String),
-            );
-
-            return (
-                <div className="grid gap-2 rounded-md border p-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {options.length === 0 && (
-                        <p className="text-sm text-muted-foreground">
-                            No options yet.
-                        </p>
-                    )}
-                    {options.map((option) => {
-                        const optionId = `${id}-${option.value}`;
-
-                        return (
-                            <label
-                                key={option.value}
-                                htmlFor={optionId}
-                                className="flex items-center gap-2 text-sm"
-                            >
-                                <Checkbox
-                                    id={optionId}
-                                    checked={selected.has(String(option.value))}
-                                    onCheckedChange={(checked) => {
-                                        const next = new Set(selected);
-                                        if (checked === true) {
-                                            next.add(String(option.value));
-                                        } else {
-                                            next.delete(String(option.value));
-                                        }
-                                        onChange(
-                                            options
-                                                .filter((item) =>
-                                                    next.has(
-                                                        String(item.value),
-                                                    ),
-                                                )
-                                                .map((item) => item.value),
-                                        );
-                                    }}
-                                />
-                                {option.label}
-                            </label>
-                        );
-                    })}
-                </div>
-            );
-        }
         case 'date':
             return (
                 <Input
@@ -384,25 +230,6 @@ function Control({
                     type="date"
                     value={text.slice(0, 10)}
                     onChange={(event) => onChange(event.target.value || null)}
-                />
-            );
-        case 'datetime':
-            return (
-                <Input
-                    {...common}
-                    type="datetime-local"
-                    value={text.slice(0, 16)}
-                    onChange={(event) => onChange(event.target.value || null)}
-                />
-            );
-        case 'password':
-            return (
-                <Input
-                    {...common}
-                    type="password"
-                    value={text}
-                    autoComplete="new-password"
-                    onChange={(event) => onChange(event.target.value)}
                 />
             );
         case 'email':
@@ -531,7 +358,7 @@ function emptyRow(fields: FieldDefinition[]): Values {
         fields.map((field) => [
             field.name,
             field.default ??
-                (['images', 'repeater', 'checkboxes'].includes(field.type)
+                (field.type === 'repeater'
                     ? []
                     : field.type === 'boolean'
                       ? false
