@@ -194,6 +194,790 @@
     }
 }
 
+/* Practice editorial home theme. The page keeps the CMS data contracts above,
+ * while this layer supplies the visual language and choreography from the
+ * reference build. */
+.practice-page {
+    --practice-ink: #0c0f0e;
+    --practice-ink-2: #131816;
+    --practice-ivory: #f1efe7;
+    --practice-muted: #a9aaa3;
+    --practice-line: rgb(241 239 231 / 22%);
+    --practice-serif: 'Instrument Serif', Georgia, serif;
+    --practice-sans: 'Instrument Sans', Arial, sans-serif;
+    background: var(--practice-ink);
+    color: var(--practice-ivory);
+    font-family: var(--practice-sans);
+    overflow: hidden;
+}
+.practice-site-header {
+    border-color: transparent !important;
+    background: transparent !important;
+    color: var(--practice-ivory) !important;
+}
+.practice-site-header-scrolled {
+    border-color: var(--practice-line) !important;
+    background: rgb(12 15 14 / 92%) !important;
+    backdrop-filter: blur(10px);
+}
+.practice-site-header .container-site {
+    max-width: none;
+    padding-inline: clamp(1.15rem, 4.7vw, 5.5rem);
+}
+.practice-site-header .site-logo img {
+    max-height: 2rem;
+}
+.practice-dark {
+    position: relative;
+    overflow: hidden;
+    background: var(--practice-ink);
+}
+.practice-shell {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: clamp(1.15rem, 5vw, 5.5rem);
+}
+.practice-section {
+    position: relative;
+    overflow: hidden;
+    background: var(--practice-ink);
+    padding-block: clamp(5rem, 10vw, 10rem);
+}
+.practice-label {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--practice-line);
+    padding-bottom: 1.4rem;
+    color: var(--practice-muted);
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+.practice-label span:first-child {
+    color: var(--practice-ivory);
+}
+.practice-eyebrow {
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+.practice-display {
+    margin: 0;
+    color: var(--practice-ivory);
+    font-family: var(--practice-serif);
+    font-size: clamp(3.3rem, 6.8vw, 8.8rem);
+    font-weight: 400;
+    letter-spacing: -0.075em;
+    line-height: 0.87;
+}
+.practice-display em {
+    font-style: italic;
+}
+.practice-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.4rem;
+    border-radius: 999px;
+    background: var(--practice-ivory);
+    padding: 0.72rem 1rem 0.72rem 1.1rem;
+    color: var(--practice-ink);
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition:
+        background 0.35s ease,
+        transform 0.35s ease;
+}
+.practice-pill:hover {
+    background: #c5c7bc;
+    transform: translateY(-2px);
+}
+.practice-pill span {
+    font-size: 1rem;
+    line-height: 0.7;
+}
+.practice-progress {
+    position: fixed;
+    z-index: 60;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+}
+.practice-progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--practice-ivory);
+    transition: width 0.1s linear;
+}
+.practice-hero {
+    position: relative;
+    display: flex;
+    min-height: 100svh;
+    align-items: flex-end;
+    overflow: hidden;
+    background: var(--practice-ink);
+}
+.practice-hero-image,
+.practice-closing-image {
+    position: absolute;
+    inset: -5%;
+    background-position: center;
+    background-size: cover;
+    filter: saturate(0.72) contrast(0.95);
+}
+.practice-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgb(4 6 5 / 56%),
+        rgb(4 6 5 / 12%) 42%,
+        rgb(4 6 5 / 82%)
+    );
+}
+.practice-chrome {
+    position: absolute;
+    z-index: 2;
+    top: 2.1rem;
+    left: clamp(1.15rem, 4.7vw, 5.5rem);
+    right: clamp(1.15rem, 4.7vw, 5.5rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.practice-menu {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid rgb(241 239 231 / 32%);
+    border-radius: 999px;
+    background: rgb(12 15 14 / 36%);
+    padding: 0.67rem 0.8rem;
+    color: inherit;
+    cursor: pointer;
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+.practice-menu i {
+    display: block;
+    width: 12px;
+    height: 1px;
+    background: var(--practice-ivory);
+}
+.practice-menu i:nth-child(2) {
+    margin-left: -17px;
+    transform: translateY(4px);
+}
+.practice-menu span {
+    margin-left: 0.25rem;
+}
+.practice-hero-copy {
+    position: relative;
+    z-index: 2;
+    width: min(92%, 1320px);
+    margin: 0 auto 5.3rem;
+}
+.practice-hero-copy p {
+    width: 14rem;
+    margin: 0 0 0.8rem auto;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+.practice-hero-copy p em {
+    font-family: var(--practice-serif);
+    font-size: 1.15rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.practice-hero-copy h1 {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--practice-serif);
+    font-size: clamp(6rem, 17vw, 18rem);
+    font-weight: 400;
+    letter-spacing: -0.09em;
+    line-height: 0.72;
+    overflow-wrap: anywhere;
+}
+.practice-hero-copy > div {
+    display: flex;
+    justify-content: flex-end;
+    gap: 2.2rem;
+    margin: 1.1rem 2.5rem 0 0;
+    color: var(--practice-muted);
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+.practice-hero-bottom {
+    position: absolute;
+    z-index: 2;
+    right: 2rem;
+    bottom: 1.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--practice-muted);
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+.practice-scroll-line {
+    display: block;
+    width: 3rem;
+    height: 1px;
+    background: var(--practice-muted);
+}
+.practice-hero-dots {
+    position: absolute;
+    z-index: 3;
+    bottom: 1.7rem;
+    left: clamp(1.15rem, 5vw, 5.5rem);
+    display: flex;
+    gap: 0.35rem;
+}
+.practice-hero-dots button {
+    width: 2rem;
+    height: 1px;
+    border: 0;
+    background: var(--practice-muted);
+    opacity: 0.5;
+    cursor: pointer;
+}
+.practice-hero-dots button[aria-current='true'] {
+    background: var(--practice-ivory);
+    opacity: 1;
+}
+.practice-search {
+    background: var(--practice-ink-2);
+    padding-block: 4rem;
+}
+.practice-search form {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 2rem;
+    align-items: end;
+    padding-top: 2.5rem;
+}
+.practice-search label {
+    display: block;
+}
+.practice-search label span {
+    display: block;
+    margin-bottom: 0.7rem;
+    color: var(--practice-muted);
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+.practice-search select {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--practice-line);
+    background: transparent;
+    padding: 0.65rem 0;
+    color: var(--practice-ivory);
+    outline: 0;
+}
+.practice-search option {
+    color: var(--practice-ink);
+}
+.practice-search button {
+    border: 0;
+    border-radius: 999px;
+    background: var(--practice-ivory);
+    padding: 0.9rem 1.3rem;
+    color: var(--practice-ink);
+    cursor: pointer;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.practice-search button span {
+    margin-left: 1rem;
+    font-size: 1rem;
+}
+.practice-statement {
+    min-height: 105svh;
+}
+.practice-statement-grid {
+    display: grid;
+    grid-template-columns: 1.04fr 0.78fr 0.58fr;
+    gap: clamp(1.5rem, 4vw, 5rem);
+    align-items: center;
+    min-height: 70vh;
+    padding-top: clamp(4rem, 8vw, 8rem);
+}
+.practice-media {
+    overflow: hidden;
+    background: #1d2420;
+}
+.practice-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.72) contrast(0.92);
+    transition:
+        transform 1.4s cubic-bezier(0.22, 0.7, 0.18, 1),
+        filter 1.2s ease;
+}
+.practice-statement-grid > .practice-media {
+    grid-column: 2;
+    height: min(53vw, 590px);
+}
+.practice-note {
+    align-self: end;
+    max-width: 16rem;
+    margin-bottom: 5rem;
+}
+.practice-note p,
+.practice-vision-copy p,
+.practice-wellness-copy p {
+    margin: 0 0 1.7rem;
+    color: var(--practice-muted);
+    font-size: 0.74rem;
+    line-height: 1.55;
+}
+.practice-stats {
+    min-height: 820px;
+    height: 112svh;
+}
+.practice-stats-field {
+    position: relative;
+    height: calc(100% - 2rem);
+}
+.practice-stat {
+    position: absolute;
+    display: flex;
+    align-items: flex-end;
+    gap: 1.2rem;
+}
+.practice-stat strong {
+    font-family: var(--practice-serif);
+    font-size: clamp(7rem, 11.5vw, 14rem);
+    font-weight: 400;
+    letter-spacing: -0.08em;
+    line-height: 0.68;
+}
+.practice-stat small {
+    max-width: 8rem;
+    padding-bottom: 0.15rem;
+    color: var(--practice-muted);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+.practice-stat-1 {
+    top: 25%;
+    left: 5%;
+}
+.practice-stat-2 {
+    top: 16%;
+    left: 52%;
+}
+.practice-stat-3 {
+    top: 16%;
+    right: 5%;
+}
+.practice-stat-4 {
+    top: 65%;
+    left: 35%;
+}
+.practice-residence-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2rem;
+    margin: clamp(3rem, 6vw, 6rem) 0 2.5rem;
+}
+.practice-residence-heading > span {
+    color: var(--practice-muted);
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+.practice-residence-heading .practice-display {
+    font-size: clamp(3rem, 5.2vw, 7rem);
+    text-align: right;
+}
+.practice-residence-stage {
+    position: relative;
+    height: min(57vw, 700px);
+    min-height: 500px;
+}
+.practice-residence-side {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    width: 25%;
+    height: 72%;
+}
+.practice-residence-left {
+    left: 0;
+}
+.practice-residence-right {
+    top: 18%;
+    right: 0;
+}
+.practice-residence-center {
+    position: absolute;
+    z-index: 2;
+    top: 12%;
+    left: 37.5%;
+    width: 25%;
+    height: 72%;
+}
+.practice-residence-center .practice-media {
+    height: 100%;
+}
+.practice-residence-link {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid rgb(241 239 231 / 35%);
+    padding-bottom: 0.6rem;
+    color: var(--practice-ivory);
+    font-size: 0.65rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+.practice-vision-grid,
+.practice-wellness-grid {
+    display: grid;
+    min-height: 70vh;
+    margin-top: clamp(4rem, 8vw, 8rem);
+}
+.practice-vision-grid {
+    grid-template-columns: 1.08fr 0.92fr;
+}
+.practice-vision-grid > .practice-media {
+    min-height: 600px;
+}
+.practice-vision-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--practice-ink-2);
+    padding: clamp(2rem, 7vw, 8rem);
+}
+.practice-vision-copy .practice-display {
+    margin-bottom: 2.8rem;
+}
+.practice-wellness-grid {
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: clamp(2rem, 8vw, 9rem);
+    align-items: end;
+}
+.practice-wellness-copy {
+    padding-bottom: 4rem;
+}
+.practice-wellness-copy .practice-display {
+    margin-bottom: 2.5rem;
+}
+.practice-wellness-grid > .practice-media {
+    height: min(55vw, 670px);
+}
+.practice-mosaic-stage {
+    position: relative;
+    height: min(65vw, 780px);
+    margin-top: clamp(4rem, 8vw, 8rem);
+    overflow: hidden;
+}
+.practice-mosaic-stage > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.58) brightness(0.72);
+}
+.practice-mosaic-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgb(12 15 14 / 18%);
+}
+.practice-mosaic-card {
+    position: absolute;
+    width: 19%;
+    min-height: 30%;
+    padding: 1.4rem;
+    border: 1px solid rgb(241 239 231 / 16%);
+    background: rgb(14 18 16 / 73%);
+    backdrop-filter: blur(2px);
+}
+.practice-mosaic-card b {
+    color: var(--practice-muted);
+    font-size: 0.62rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+}
+.practice-mosaic-card h3 {
+    margin: 3rem 0 1rem;
+    font-family: var(--practice-serif);
+    font-size: clamp(1.45rem, 2.2vw, 2.9rem);
+    font-weight: 400;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+}
+.practice-mosaic-card p {
+    margin: 0;
+    color: var(--practice-muted);
+    font-size: 0.62rem;
+    line-height: 1.4;
+}
+.practice-card-1 {
+    top: 10%;
+    left: 8%;
+}
+.practice-card-2 {
+    top: 7%;
+    right: 10%;
+}
+.practice-card-3 {
+    bottom: 8%;
+    left: 24%;
+}
+.practice-card-4 {
+    right: 24%;
+    bottom: 4%;
+}
+.practice-testimonial {
+    background: var(--practice-ink-2);
+    padding-block: clamp(5rem, 10vw, 10rem);
+}
+.practice-testimonial .practice-display {
+    max-width: 1100px;
+    margin-top: 2rem;
+    font-size: clamp(3rem, 6vw, 7rem);
+}
+.practice-testimonial-author {
+    margin: 2rem 0 0;
+    color: var(--practice-muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+.practice-closing {
+    position: relative;
+    display: flex;
+    min-height: 100svh;
+    align-items: center;
+    padding: clamp(1.15rem, 9vw, 11rem);
+}
+.practice-closing-copy {
+    position: relative;
+    z-index: 2;
+}
+.practice-closing-copy .practice-eyebrow {
+    display: block;
+    margin-bottom: 2rem;
+}
+.practice-closing-copy .practice-display {
+    margin-bottom: 3rem;
+    font-size: clamp(4.5rem, 9vw, 12rem);
+}
+@media (max-width: 800px) {
+    .practice-hero {
+        min-height: 680px;
+    }
+    .practice-hero-copy {
+        width: calc(100% - 2.3rem);
+        margin-bottom: 5.8rem;
+    }
+    .practice-hero-copy p {
+        width: 10rem;
+    }
+    .practice-hero-copy h1 {
+        font-size: clamp(5.5rem, 22vw, 10rem);
+        line-height: 0.75;
+    }
+    .practice-hero-copy > div {
+        justify-content: space-between;
+        margin: 1.4rem 0 0;
+        font-size: 0.56rem;
+    }
+    .practice-hero-bottom {
+        right: auto;
+        bottom: 1.4rem;
+        left: 1.15rem;
+    }
+    .practice-hero-dots {
+        bottom: 3.7rem;
+        left: auto;
+        right: 1.15rem;
+    }
+    .practice-search form {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    .practice-section {
+        padding-block: 5rem;
+    }
+    .practice-statement-grid {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2.5rem;
+        min-height: 0;
+        padding-top: 4rem;
+    }
+    .practice-statement-grid > .practice-media {
+        order: 2;
+        height: 82vw;
+    }
+    .practice-note {
+        order: 3;
+        margin: 0;
+    }
+    .practice-statement .practice-display {
+        font-size: clamp(3.8rem, 15vw, 6.2rem);
+    }
+    .practice-stats {
+        height: 820px;
+        min-height: 0;
+    }
+    .practice-stat strong {
+        font-size: clamp(5.5rem, 20vw, 9rem);
+    }
+    .practice-stat-1 {
+        top: 25%;
+        left: 6%;
+    }
+    .practice-stat-2 {
+        top: 48%;
+        left: 6%;
+    }
+    .practice-stat-3 {
+        top: 48%;
+        right: 6%;
+    }
+    .practice-stat-4 {
+        top: 70%;
+        left: 6%;
+    }
+    .practice-residence-heading {
+        display: block;
+        margin: 3rem 0 2rem;
+    }
+    .practice-residence-heading > span {
+        display: block;
+        margin-bottom: 1.2rem;
+    }
+    .practice-residence-heading .practice-display {
+        text-align: left;
+        font-size: clamp(2.8rem, 11vw, 5rem);
+        line-height: 0.92;
+    }
+    .practice-residence-stage {
+        height: 620px;
+        min-height: 0;
+    }
+    .practice-residence-side {
+        width: 42%;
+        height: 40%;
+    }
+    .practice-residence-right {
+        top: auto;
+        bottom: 0;
+    }
+    .practice-residence-center {
+        top: 30%;
+        left: 29%;
+        width: 42%;
+        height: 40%;
+    }
+    .practice-vision-grid,
+    .practice-wellness-grid {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        margin-top: 4rem;
+    }
+    .practice-vision-grid > .practice-media {
+        min-height: 82vw;
+    }
+    .practice-vision-copy {
+        padding: 4.5rem 1.6rem 5rem;
+    }
+    .practice-vision-copy .practice-display,
+    .practice-wellness-copy .practice-display {
+        font-size: clamp(4rem, 15vw, 6.5rem);
+    }
+    .practice-wellness-grid {
+        gap: 3rem;
+    }
+    .practice-wellness-copy {
+        padding: 0;
+    }
+    .practice-wellness-grid > .practice-media {
+        height: 82vw;
+    }
+    .practice-mosaic-stage {
+        height: 125vw;
+        min-height: 450px;
+        margin-top: 4rem;
+    }
+    .practice-mosaic-card {
+        width: 41%;
+        min-height: 25%;
+        padding: 0.8rem;
+    }
+    .practice-mosaic-card h3 {
+        margin: 1rem 0 0.5rem;
+        font-size: 1.4rem;
+    }
+    .practice-mosaic-card p {
+        font-size: 0.52rem;
+    }
+    .practice-card-1 {
+        top: 4%;
+        left: 4%;
+    }
+    .practice-card-2 {
+        top: 18%;
+        right: 4%;
+    }
+    .practice-card-3 {
+        bottom: 14%;
+        left: 9%;
+    }
+    .practice-card-4 {
+        right: 7%;
+        bottom: 3%;
+    }
+    .practice-closing {
+        min-height: 680px;
+        padding: 0 1.15rem;
+    }
+    .practice-closing-copy .practice-display {
+        font-size: clamp(4.2rem, 16vw, 7rem);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .practice-progress span {
+        transition: none;
+    }
+    .practice-media img {
+        transition: none;
+    }
+    .practice-hero-image,
+    .practice-closing-image {
+        transform: none !important;
+    }
+}
+
 /* ---------------------------------------------------------------------------
  * Public website
  * ------------------------------------------------------------------------- */

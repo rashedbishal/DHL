@@ -49,6 +49,8 @@ export function SiteHeader({
         <header
             className={cn(
                 'fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,color] duration-500',
+                url === '/' && 'practice-site-header',
+                url === '/' && scrolled && 'practice-site-header-scrolled',
                 transparent
                     ? 'border-b border-transparent text-paper'
                     : 'border-b border-line bg-paper/95 text-ink backdrop-blur-sm supports-[backdrop-filter]:bg-paper/85',

@@ -1,20 +1,27 @@
+import { router } from '@inertiajs/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { SmartLink } from '@/components/site/smart-link';
 import type { Slide } from '@/components/site/hero-carousel';
-import { HeroCarousel } from '@/components/site/hero-carousel';
-import type { ProjectSearchData } from '@/components/site/project-search';
-import { ProjectSearch } from '@/components/site/project-search';
-import { CtaSection } from '@/components/site/sections/cta';
-import { FeaturesSection } from '@/components/site/sections/features';
-import { ImageTextSection } from '@/components/site/sections/image-text';
-import { ProjectsSection } from '@/components/site/sections/projects';
-import { ServiceGrid } from '@/components/site/sections/services';
-import { StatsSection } from '@/components/site/sections/stats';
-import { TestimonialsSection } from '@/components/site/sections/testimonials';
 import type { MediaItem, ProjectCard } from '@/types';
+import heroReference from '@/assets/practice/hero-exterior.png';
+import livingReference from '@/assets/practice/living-room.png';
+import wellnessReference from '@/assets/practice/wellness.png';
+import interiorReference from '@/assets/practice/interior-composite.png';
 
+gsap.registerPlugin(ScrollTrigger);
+
+type SearchData = {
+    locations: { id: number; name: string }[];
+    types: { key: string; name: string }[];
+    stats: { value: string; label: string }[];
+};
 type Props = {
     headline: string;
     slides: Slide[];
-    search: ProjectSearchData;
+    search: SearchData;
     featured: ProjectCard[];
     about: {
         heading?: string;
@@ -36,12 +43,157 @@ type Props = {
     }[];
 };
 
-const escape = (text: string) =>
-    text.replace(
-        /[&<>"]/g,
-        (c) =>
-            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c,
+function Label({ number, children }: { number: string; children: string }) {
+    return (
+        <div className="practice-label">
+            <span>{number}</span>
+            <span>{children}</span>
+        </div>
     );
+}
+function Display({
+    children,
+    className = '',
+}: {
+    children: React.ReactNode;
+    className?: string;
+}) {
+    return <h2 className={`practice-display ${className}`}>{children}</h2>;
+}
+function Pill({ href, children }: { href: string; children: React.ReactNode }) {
+    return (
+        <SmartLink href={href} className="practice-pill">
+            {children}
+            <span>↗</span>
+        </SmartLink>
+    );
+}
+function Image({
+    media,
+    fallback,
+    alt,
+    className = '',
+}: {
+    media?: MediaItem | null;
+    fallback: string;
+    alt: string;
+    className?: string;
+}) {
+    return (
+        <div className={`practice-media ${className}`}>
+            <img src={media?.url ?? fallback} alt={media?.alt ?? alt} />
+        </div>
+    );
+}
+
+function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
+    const [active, setActive] = useState(0);
+    const current = slides[active];
+    const practiceImages = [
+        heroReference,
+        livingReference,
+        wellnessReference,
+        interiorReference,
+    ];
+    useLayoutEffect(() => {
+        if (slides.length < 2) return;
+        const timer = window.setInterval(
+            () => setActive((value) => (value + 1) % slides.length),
+            6000,
+        );
+        return () => window.clearInterval(timer);
+    }, [slides.length]);
+    return (
+        <section className="practice-hero practice-dark">
+            <div
+                className="practice-hero-image"
+                style={{
+                    backgroundImage: `url(${practiceImages[active % practiceImages.length]})`,
+                }}
+            />
+            <div className="practice-shade" />
+            <div className="practice-hero-copy practice-hero-reveal">
+                <p>
+                    Places for <em>modern</em> living
+                </p>
+                <h1>{headline || 'Homes built to last'}</h1>
+                <div>
+                    <span>
+                        {current?.description ??
+                            'Thoughtfully designed residences'}
+                    </span>
+                    <span>Properties / Bangladesh</span>
+                </div>
+            </div>
+            <div className="practice-hero-bottom">
+                <span className="practice-scroll-line" />
+                Scroll to explore
+            </div>
+            {slides.length > 1 && (
+                <div className="practice-hero-dots">
+                    {slides.map((slide, index) => (
+                        <button
+                            key={slide.id}
+                            type="button"
+                            aria-label={`Show ${slide.title}`}
+                            aria-current={active === index}
+                            onClick={() => setActive(index)}
+                        />
+                    ))}
+                </div>
+            )}
+        </section>
+    );
+}
+
+function Search({ search }: { search: SearchData }) {
+    function submit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const typeValue = form.get('type');
+        const locationValue = form.get('location');
+        const type = typeof typeValue === 'string' ? typeValue : '';
+        const location = typeof locationValue === 'string' ? locationValue : '';
+        router.get(
+            type ? `/${type}` : '/properties',
+            location ? { location } : {},
+        );
+    }
+    return (
+        <section className="practice-search">
+            <div className="practice-shell">
+                <Label number="02">Find your next place</Label>
+                <form onSubmit={submit}>
+                    <label>
+                        <span>Location</span>
+                        <select name="location">
+                            <option value="">Any location</option>
+                            {search.locations.map((item) => (
+                                <option key={item.id} value={item.id}>
+                                    {item.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <label>
+                        <span>Project type</span>
+                        <select name="type">
+                            <option value="">Any type</option>
+                            {search.types.map((item) => (
+                                <option key={item.key} value={item.key}>
+                                    {item.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <button type="submit">
+                        Search <span>↗</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+    );
+}
 
 export default function Home({
     headline,
@@ -52,94 +204,376 @@ export default function Home({
     stats,
     testimonials,
 }: Props) {
+    const root = useRef<HTMLDivElement>(null);
+    const [first] = featured;
+    useLayoutEffect(() => {
+        const lenis = new Lenis({
+            duration: 1.15,
+            smoothWheel: true,
+            syncTouch: false,
+            lerp: 0.08,
+        });
+        const onScroll = () => {
+            ScrollTrigger.update();
+            const max =
+                document.documentElement.scrollHeight - window.innerHeight;
+            const progress = document.querySelector<HTMLElement>(
+                '.practice-progress span',
+            );
+            if (progress)
+                progress.style.width = `${max ? (window.scrollY / max) * 100 : 0}%`;
+        };
+        lenis.on('scroll', onScroll);
+        const raf = (time: number) => lenis.raf(time * 1000);
+        gsap.ticker.add(raf);
+        const context = gsap.context(() => {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+                return;
+            gsap.fromTo(
+                '.practice-hero-image',
+                { scale: 1.13 },
+                { scale: 1.02, duration: 2.5, ease: 'power3.out' },
+            );
+            gsap.fromTo(
+                '.practice-hero-reveal > *',
+                { y: 35, opacity: 0 },
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 1.2,
+                    stagger: 0.12,
+                    ease: 'power3.out',
+                    delay: 0.25,
+                },
+            );
+            gsap.utils
+                .toArray<HTMLElement>('.practice-reveal')
+                .forEach((element) =>
+                    gsap.fromTo(
+                        element,
+                        { y: 34, opacity: 0 },
+                        {
+                            y: 0,
+                            opacity: 1,
+                            duration: 1.05,
+                            ease: 'power3.out',
+                            scrollTrigger: {
+                                trigger: element,
+                                start: 'top 82%',
+                                once: true,
+                            },
+                        },
+                    ),
+                );
+            gsap.utils
+                .toArray<HTMLElement>('.practice-image-reveal')
+                .forEach((frame) =>
+                    gsap.fromTo(
+                        frame,
+                        { clipPath: 'inset(100% 0 0 0)' },
+                        {
+                            clipPath: 'inset(0% 0 0 0)',
+                            duration: 1.35,
+                            ease: 'power4.inOut',
+                            scrollTrigger: {
+                                trigger: frame,
+                                start: 'top 82%',
+                                once: true,
+                            },
+                        },
+                    ),
+                );
+            gsap.utils
+                .toArray<HTMLElement>('.practice-parallax')
+                .forEach((image) =>
+                    gsap.to(image, {
+                        yPercent: -8,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: image.closest('section'),
+                            start: 'top bottom',
+                            end: 'bottom top',
+                            scrub: true,
+                        },
+                    }),
+                );
+            gsap.utils
+                .toArray<HTMLElement>('.practice-count')
+                .forEach((counter) => {
+                    const target = Number(counter.dataset.target);
+                    if (!Number.isFinite(target)) return;
+                    const state = { value: 0 };
+                    gsap.to(state, {
+                        value: target,
+                        duration: 1.8,
+                        snap: { value: 1 },
+                        scrollTrigger: {
+                            trigger: counter,
+                            start: 'top 72%',
+                            once: true,
+                        },
+                        onUpdate: () => {
+                            counter.textContent = String(
+                                Math.round(state.value),
+                            );
+                        },
+                    });
+                });
+        }, root);
+        return () => {
+            context.revert();
+            lenis.off('scroll', onScroll);
+            gsap.ticker.remove(raf);
+            lenis.destroy();
+        };
+    }, []);
+    const statItems = stats.length ? stats : search.stats;
+    const featureItems = about.features?.slice(0, 4) ?? [
+        {
+            stat: '01',
+            title: 'Thoughtful design',
+            description: 'Homes shaped around real life.',
+        },
+        {
+            stat: '02',
+            title: 'Quality materials',
+            description: 'Made to last beautifully.',
+        },
+        {
+            stat: '03',
+            title: 'Connected places',
+            description: 'A stronger sense of belonging.',
+        },
+        {
+            stat: '04',
+            title: 'Everyday ease',
+            description: 'Luxury measured in how a day feels.',
+        },
+    ];
     return (
-        <>
-            <HeroCarousel
-                headline={headline || 'Homes built to last'}
-                slides={slides}
-            />
-            <ProjectSearch search={search} />
-            <ProjectsSection
-                headingAs="h2"
-                isFirst={false}
-                data={{
-                    eyebrow: null,
-                    heading: 'Featured projects',
-                    subheading: null,
-                    cta_label: 'Explore all properties',
-                    cta_url: '/properties',
-                    items: featured,
-                }}
-            />
-            {about.heading && (
-                <ImageTextSection
-                    headingAs="h2"
-                    isFirst={false}
-                    data={{
-                        eyebrow: null,
-                        heading: about.heading,
-                        body: `<p>${escape(about.intro ?? '')}</p>`,
-                        image: null,
-                        image_position: 'right',
-                        cta_label: 'More about us',
-                        cta_url: '/about',
-                    }}
-                />
-            )}
-            <StatsSection
-                headingAs="h2"
-                isFirst={false}
-                data={{ eyebrow: null, heading: null, items: stats }}
-            />
-            {(about.services?.length ?? 0) > 0 && (
-                <section className="pb-20 md:pb-28">
-                    <div className="container-site pt-20">
-                        <ServiceGrid
-                            items={about.services!.map((service, index) => ({
-                                id: index,
-                                title: service.title,
-                                summary: service.description,
-                                icon: null,
-                                url: '/services',
-                            }))}
+        <div ref={root} className="practice-page">
+            <div className="practice-progress">
+                <span />
+            </div>
+            <Hero headline={headline} slides={slides} />
+            <Search search={search} />
+            <section className="practice-section practice-statement">
+                <div className="practice-shell">
+                    <Label number="03">About us</Label>
+                    <div className="practice-statement-grid">
+                        <Display className="practice-reveal">
+                            {about.heading || 'Timeless'}
+                            <br />
+                            <em>design.</em>
+                            <br />
+                            Built for
+                            <br />
+                            living.
+                        </Display>
+                        <Image
+                            media={null}
+                            fallback={livingReference}
+                            alt="Contemporary residential interior"
+                            className="practice-image-reveal"
                         />
+                        <div className="practice-note practice-reveal">
+                            <p>
+                                {about.intro ||
+                                    'A considered approach to creating places that feel as good as they look.'}
+                            </p>
+                            <Pill href="/about">Discover more</Pill>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section className="practice-section practice-stats">
+                <div className="practice-shell">
+                    <Label number="04">By the numbers</Label>
+                    <div className="practice-stats-field">
+                        {statItems.slice(0, 4).map((item, index) => {
+                            const numeric = Number(
+                                item.value.replace(/[^0-9.]/g, ''),
+                            );
+                            return (
+                                <div
+                                    className={`practice-stat practice-stat-${index + 1} practice-reveal`}
+                                    key={`${item.value}-${item.label}`}
+                                >
+                                    <strong>
+                                        <span
+                                            className="practice-count"
+                                            data-target={numeric}
+                                        >
+                                            {numeric || item.value}
+                                        </span>
+                                    </strong>
+                                    <small>{item.label}</small>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            </section>
+            <section className="practice-section practice-residences">
+                <div className="practice-shell">
+                    <Label number="05">Featured projects</Label>
+                    <div className="practice-residence-heading practice-reveal">
+                        <span>Our collection</span>
+                        <Display>
+                            Spaces with
+                            <br />
+                            <em>point of view.</em>
+                        </Display>
+                    </div>
+                    <div className="practice-residence-stage">
+                        <Image
+                            media={null}
+                            fallback={interiorReference}
+                            alt="Featured project interior"
+                            className="practice-residence-side practice-residence-left"
+                        />
+                        <div className="practice-residence-center">
+                            <Image
+                                media={null}
+                                fallback={interiorReference}
+                                alt={first?.title ?? 'Featured residence'}
+                            />
+                            {first && (
+                                <SmartLink
+                                    href={first.url}
+                                    className="practice-residence-link"
+                                >
+                                    {first.title} <span>↗</span>
+                                </SmartLink>
+                            )}
+                        </div>
+                        <Image
+                            media={null}
+                            fallback={wellnessReference}
+                            alt="Featured project"
+                            className="practice-residence-side practice-residence-right"
+                        />
+                    </div>
+                </div>
+            </section>
+            <section className="practice-section practice-vision">
+                <div className="practice-shell">
+                    <Label number="06">A way of living</Label>
+                    <div className="practice-vision-grid">
+                        <Image
+                            media={null}
+                            fallback={livingReference}
+                            alt="Light-filled living space"
+                            className="practice-image-reveal"
+                        />
+                        <div className="practice-vision-copy practice-reveal">
+                            <Display>
+                                A vision of
+                                <br />
+                                <em>inspired</em>
+                                <br />
+                                living.
+                            </Display>
+                            <p>
+                                {about.why_text ||
+                                    'Every detail is composed to make room for what matters: light, movement, connection, and stillness.'}
+                            </p>
+                            <Pill href="/services">Explore our services</Pill>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section className="practice-section practice-wellness">
+                <div className="practice-shell">
+                    <Label number="07">Considered in every detail</Label>
+                    <div className="practice-wellness-grid">
+                        <div className="practice-wellness-copy practice-reveal">
+                            <Display>
+                                Designed
+                                <br />
+                                for your
+                                <br />
+                                <em>every day.</em>
+                            </Display>
+                            <p>
+                                {about.services?.[0]?.description ||
+                                    'A considered rhythm of spaces, materials, and service designed around the way you want to live.'}
+                            </p>
+                            <Pill href="/properties">Explore properties</Pill>
+                        </div>
+                        <Image
+                            media={null}
+                            fallback={wellnessReference}
+                            alt="Sculptural interior detail"
+                            className="practice-image-reveal"
+                        />
+                    </div>
+                </div>
+            </section>
+            <section className="practice-section practice-mosaic">
+                <div className="practice-shell">
+                    <Label number="08">The difference is in the detail</Label>
+                    <div className="practice-mosaic-stage">
+                        <img
+                            src={interiorReference}
+                            alt="Residential interior"
+                        />
+                        <div className="practice-mosaic-overlay" />
+                        {featureItems.map((item, index) => (
+                            <article
+                                className={`practice-mosaic-card practice-card-${index + 1} practice-reveal`}
+                                key={`${item.title}-${index}`}
+                            >
+                                <b>{item.stat || `0${index + 1}`}</b>
+                                <h3>{item.title}</h3>
+                                <p>{item.description}</p>
+                            </article>
+                        ))}
+                    </div>
+                </div>
+            </section>
+            {testimonials[0] && (
+                <section className="practice-testimonial">
+                    <div className="practice-shell">
+                        <p className="practice-eyebrow">What our clients say</p>
+                        <Display>“{testimonials[0].quote}”</Display>
+                        <p className="practice-testimonial-author">
+                            {testimonials[0].author_name}
+                            {testimonials[0].author_title
+                                ? ` · ${testimonials[0].author_title}`
+                                : ''}
+                        </p>
                     </div>
                 </section>
             )}
-            <FeaturesSection
-                headingAs="h2"
-                isFirst={false}
-                data={{
-                    eyebrow: null,
-                    heading: about.why_heading ?? null,
-                    subheading: about.why_text ?? null,
-                    items: about.features ?? [],
-                }}
-            />
-            <TestimonialsSection
-                headingAs="h2"
-                isFirst={false}
-                data={{
-                    eyebrow: null,
-                    heading: 'What our clients say',
-                    items: testimonials,
-                }}
-            />
-            {about.cta_heading && (
-                <CtaSection
-                    headingAs="h2"
-                    isFirst={false}
-                    data={{
-                        heading: about.cta_heading,
-                        body: about.cta_text ?? null,
-                        background_image: null,
-                        primary_cta_label: 'Contact us',
-                        primary_cta_url: '/contact',
-                        secondary_cta_label: 'View projects',
-                        secondary_cta_url: '/properties',
+            <section className="practice-closing practice-dark">
+                <div
+                    className="practice-closing-image practice-parallax"
+                    style={{
+                        backgroundImage: `url(${heroReference})`,
                     }}
                 />
-            )}
-        </>
+                <div className="practice-shade" />
+                <div className="practice-closing-copy practice-reveal">
+                    <span className="practice-eyebrow">
+                        {about.cta_heading
+                            ? 'Let’s work together'
+                            : 'Find your next place'}
+                    </span>
+                    <Display>
+                        {about.cta_heading || (
+                            <>
+                                Come home
+                                <br />
+                                <em>to something</em>
+                                <br />
+                                considered.
+                            </>
+                        )}
+                    </Display>
+                    <Pill href="/contact">Contact us</Pill>
+                </div>
+            </section>
+        </div>
     );
 }
