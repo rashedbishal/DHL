@@ -34,16 +34,6 @@ class UserFactory extends Factory
     }
 
     /**
-     * The single Mother Admin account.
-     */
-    public function motherAdmin(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'is_mother_admin' => true,
-        ]);
-    }
-
-    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

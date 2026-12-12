@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Services\Seo\SeoBuilder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,7 +20,6 @@ class ErrorPage
 
         if (! in_array($status, self::STATUSES, true)
             || $request->expectsJson()
-            || $request->is('api/*')
             || ($status >= 500 && config('app.debug'))) {
             return $response;
         }
@@ -34,7 +32,7 @@ class ErrorPage
             return Inertia::render('public/error', [
                 'status' => $status,
                 'site' => app(SiteData::class)->get(),
-                'seo' => SeoBuilder::make(self::title($status))->noindex()->canonical(null)->toArray(),
+                'seo' => Seo::basic(self::title($status), noindex: true),
             ])->toResponse($request)->setStatusCode($status);
         } catch (\Throwable) {
             return $response;

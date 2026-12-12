@@ -2,7 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { CheckCircle2 } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 import { useId, useState } from 'react';
-import { store } from '@/actions/App/Http/Controllers/Site/InquiryController';
+import { store } from '@/routes/contact';
 import { cn } from '@/lib/utils';
 
 type InquiryType = 'general' | 'property' | 'viewing';

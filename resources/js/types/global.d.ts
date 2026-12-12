@@ -13,7 +13,6 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             site: SiteData;
-            admin: { unread_inquiries: number } | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

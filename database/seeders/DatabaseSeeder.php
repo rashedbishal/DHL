@@ -7,13 +7,15 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
-     *
-     * Administrator accounts are never seeded. Create the Mother Admin with
-     * `php artisan app:create-mother-admin`.
+     * Administrator accounts are never seeded. Create the admin with
+     * `php artisan app:create-admin`.
      */
     public function run(): void
     {
-        $this->call(CmsSeeder::class);
+        $this->call([ReferenceSeeder::class, PlaceholderContentSeeder::class]);
+
+        if (! app()->isProduction()) {
+            $this->call(DemoProjectSeeder::class);
+        }
     }
 }

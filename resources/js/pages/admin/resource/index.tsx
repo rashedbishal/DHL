@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { AdminPage, selectClass } from '@/components/admin/admin-page';
 import { AdminPagination } from '@/components/admin/admin-pagination';
 import { ConfirmDelete } from '@/components/admin/confirm-delete';
-import { MediaThumb } from '@/components/admin/media-picker';
 import { CmsIcon } from '@/components/site/icon';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -53,7 +52,13 @@ function Cell({ column, value }: { column: Column; value: unknown }) {
         case 'image':
             return (
                 <div className="size-12 overflow-hidden rounded-md border bg-muted">
-                    {value ? <MediaThumb media={value as MediaItem} /> : null}
+                    {value ? (
+                        <img
+                            src={(value as MediaItem).url}
+                            alt=""
+                            className="h-full w-full object-cover"
+                        />
+                    ) : null}
                 </div>
             );
         case 'icon':

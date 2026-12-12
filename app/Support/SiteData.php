@@ -2,145 +2,149 @@
 
 namespace App\Support;
 
-use App\Models\Media;
-use App\Models\Menu;
-use App\Models\MenuItem;
-use App\Models\SocialLink;
-use App\Support\Settings\SettingsRepository;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
+use App\Models\Config\SiteSetting;
 
 /**
- * Site-wide data shared with every public page (brand, navigation, contact
- * details, widgets). Cached and flushed whenever the underlying content changes.
+ * Site-wide data shared with every page: brand, navigation, contact details and
+ * chat links. Contact and brand values come from the CMS site settings; the
+ * menus are fixed here.
  */
 class SiteData
 {
-    private const CACHE_KEY = 'cms.site';
+    private const HEADER_MENU = [
+        ['About Us', '/about'],
+        ['Properties', '/properties', [['Upcoming', '/upcoming'], ['Ongoing', '/ongoing'], ['Handover', '/handover']]],
+        ['Services', '/services'],
+        ['Directors', '/directors'],
+        ['Media & Gallery', '/media', [['Media', '/media'], ['Gallery', '/gallery']]],
+        ['Contact Us', '/contact', [['Career', '/career'], ['Customer Inquiry', '/contact']]],
+        ["MD's Message", '/managing-director'],
+    ];
 
-    public function __construct(private SettingsRepository $settings) {}
+    private const FOOTER_PRIMARY = [
+        ['Home', '/'], ['About Us', '/about'], ['Gallery', '/gallery'], ['Contact', '/contact'], ['Career', '/career'],
+    ];
+
+    private const FOOTER_SECONDARY = [
+        ['Handover', '/handover'], ['Ongoing', '/ongoing'], ['Upcoming', '/upcoming'], ['All Projects', '/properties'],
+    ];
+
+    private const FOOTER_LEGAL = [
+        ['Privacy Policy', '/privacy-policy'], ['Terms of Service', '/terms-of-service'], ['Refund Policy', '/refund-policy'],
+    ];
 
     /**
      * @return array<string, mixed>
      */
     public function get(): array
     {
-        $data = Cache::rememberForever(self::CACHE_KEY, fn (): array => $this->build());
-
-        $data['footer']['copyright'] = str_replace('{year}', (string) now()->year, (string) $data['footer']['copyright']);
-
-        return $data;
-    }
-
-    public static function flush(): void
-    {
-        Cache::forget(self::CACHE_KEY);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function build(): array
-    {
-        $s = $this->settings->all();
-        $media = Media::query()
-            ->whereIn('id', array_filter([$s['logo'], $s['logo_inverse'], $s['favicon']]))
-            ->get()
-            ->keyBy('id');
+        $settings = SiteSetting::query()->find(1) ?? new SiteSetting;
+        $name = (string) config('app.name');
 
         return [
-            'name' => $s['site_name'],
-            'tagline' => $s['tagline'],
-            'description' => $s['site_description'],
-            'logo' => $s['logo'] ? $media->get($s['logo'])?->toPayload($s['site_name']) : null,
-            'logo_inverse' => $s['logo_inverse'] ? $media->get($s['logo_inverse'])?->toPayload($s['site_name']) : null,
-            'favicon' => $s['favicon'] ? $media->get($s['favicon'])?->urlForWidth(192) : null,
+            'name' => $name,
+            'tagline' => null,
+            'description' => null,
+            'logo' => $this->image($settings->logo, $name),
+            'logo_inverse' => $this->image($settings->logo_inverse, $name),
+            'favicon' => null,
             'contact' => [
-                'email' => $s['contact_email'],
-                'phone' => $s['contact_phone'],
-                'phone_secondary' => $s['contact_phone_secondary'],
-                'address' => $s['office_address'],
-                'city' => $s['office_city'],
-                'country' => $s['office_country'],
-                'hours' => $s['office_hours'],
+                'email' => $settings->footer_email,
+                'phone' => $settings->header_phone,
+                'phone_secondary' => $settings->footer_phone,
+                'address' => $settings->office_address,
+                'city' => null,
+                'country' => null,
+                'hours' => $settings->office_hours,
             ],
-            'header' => [
-                'cta_label' => $s['header_cta_label'],
-                'cta_url' => $s['header_cta_url'],
-                'show_phone' => (bool) $s['header_show_phone'],
-            ],
+            'header' => ['cta_label' => 'Contact us', 'cta_url' => '/contact', 'show_phone' => true],
             'footer' => [
-                'about' => $s['footer_about'],
-                'primary_heading' => $s['footer_primary_heading'],
-                'secondary_heading' => $s['footer_secondary_heading'],
-                'show_social' => (bool) $s['footer_show_social'],
-                'copyright' => $s['copyright_text'],
+                'about' => $settings->footer_about,
+                'primary_heading' => 'Quick links',
+                'secondary_heading' => 'Properties',
+                'show_social' => true,
+                'copyright' => str_replace('{year}', (string) now()->year, (string) ($settings->copyright_text ?? '© {year} '.$name)),
             ],
-            'theme' => [
-                'primary' => $s['color_primary'],
-                'accent' => $s['color_accent'],
-                'surface' => $s['color_surface'],
+            'theme' => ['primary' => '#1d2a26', 'accent' => '#a67c45', 'surface' => '#f6f2ec'],
+            'menus' => [
+                'header' => $this->menu(self::HEADER_MENU),
+                'footer_primary' => $this->menu(self::FOOTER_PRIMARY),
+                'footer_secondary' => $this->menu(self::FOOTER_SECONDARY),
+                'footer_legal' => $this->menu(self::FOOTER_LEGAL),
             ],
-            'menus' => $this->menus(),
-            'social' => SocialLink::query()
-                ->where('is_active', true)
-                ->orderBy('sort_order')
-                ->get(['platform', 'url', 'label'])
-                ->map(fn (SocialLink $link): array => [
-                    'platform' => $link->platform,
-                    'url' => $link->url,
-                    'label' => $link->label ?: (SocialLink::PLATFORMS[$link->platform] ?? $link->platform),
-                ])
-                ->all(),
+            'social' => $this->social($settings),
             'widgets' => [
-                'whatsapp' => $s['whatsapp_enabled'] && $s['whatsapp_number'] ? [
-                    'url' => 'https://wa.me/'.preg_replace('/\D+/', '', (string) $s['whatsapp_number'])
-                        .($s['whatsapp_message'] ? '?text='.rawurlencode((string) $s['whatsapp_message']) : ''),
-                    'tooltip' => $s['whatsapp_tooltip'],
+                'whatsapp' => $settings->whatsapp_number ? [
+                    'url' => 'https://wa.me/'.preg_replace('/\D+/', '', $settings->whatsapp_number)
+                        .'?text='.rawurlencode('Hello! I would like to inquire about your properties.'),
+                    'tooltip' => 'Chat with us on WhatsApp',
                 ] : null,
-                'messenger' => $s['messenger_enabled'] && $s['messenger_url'] ? [
-                    'url' => $s['messenger_url'],
-                    'tooltip' => $s['messenger_tooltip'],
+                'messenger' => $settings->messenger_link ? [
+                    'url' => str_starts_with($settings->messenger_link, 'http') ? $settings->messenger_link : 'https://m.me/'.$settings->messenger_link,
+                    'tooltip' => 'Chat with us on Messenger',
                 ] : null,
-                'position' => $s['widget_position'],
-                'animate' => (bool) $s['widget_animate'],
-                'show_mobile' => (bool) $s['widget_show_mobile'],
-                'show_desktop' => (bool) $s['widget_show_desktop'],
+                'position' => 'right',
+                'animate' => true,
+                'show_mobile' => true,
+                'show_desktop' => true,
             ],
         ];
     }
 
     /**
-     * @return array<string, array<int, array<string, mixed>>>
+     * @return array<string, mixed>|null
      */
-    private function menus(): array
+    private function image(?string $file, string $alt): ?array
     {
-        $menus = Menu::query()->with('items')->get()->keyBy('location');
-
-        return collect(Menu::LOCATIONS)
-            ->mapWithKeys(fn (string $label, string $location): array => [
-                $location => $this->tree($menus->has($location) ? $menus[$location]->items : collect()),
-            ])
-            ->all();
+        return $file ? [
+            'id' => 0,
+            'type' => 'image',
+            'url' => asset('storage/branding/'.$file),
+            'srcset' => null,
+            'alt' => $alt,
+            'width' => null,
+            'height' => null,
+            'mime_type' => 'image/webp',
+            'name' => $file,
+        ] : null;
     }
 
     /**
-     * @param  Collection<int, MenuItem>  $items
+     * @param  array<int, array{0: string, 1: string, 2?: array<int, array{0: string, 1: string}>}>  $items
      * @return array<int, array<string, mixed>>
      */
-    private function tree(Collection $items, ?int $parentId = null): array
+    private function menu(array $items): array
     {
-        return $items
-            ->where('parent_id', $parentId)
-            ->sortBy('sort_order')
-            ->map(fn (MenuItem $item): array => [
-                'id' => $item->id,
-                'label' => $item->label,
-                'url' => $item->url,
-                'new_tab' => $item->open_in_new_tab,
-                'children' => $this->tree($items, $item->id),
-            ])
-            ->values()
-            ->all();
+        return array_map(fn (array $item): array => [
+            'id' => crc32($item[0].$item[1]),
+            'label' => $item[0],
+            'url' => $item[1],
+            'new_tab' => false,
+            'children' => $this->menu($item[2] ?? []),
+        ], $items);
+    }
+
+    /**
+     * @return array<int, array{platform: string, url: string, label: string}>
+     */
+    private function social(SiteSetting $settings): array
+    {
+        $links = [
+            'facebook' => ['Facebook', $settings->facebook_url],
+            'instagram' => ['Instagram', $settings->instagram_url],
+            'linkedin' => ['LinkedIn', $settings->linkedin_url],
+            'youtube' => ['YouTube', $settings->youtube_url],
+            'x' => ['X', $settings->x_url],
+        ];
+
+        $social = [];
+
+        foreach ($links as $platform => [$label, $url]) {
+            if ($url) {
+                $social[] = ['platform' => $platform, 'url' => $url, 'label' => $label];
+            }
+        }
+
+        return $social;
     }
 }

@@ -104,7 +104,7 @@ describe('InquiryForm', () => {
         const [route] = form.submit.mock.calls[0] as [
             { url: string; method: string },
         ];
-        expect(route).toMatchObject({ url: '/inquiries', method: 'post' });
+        expect(route).toMatchObject({ url: '/contact', method: 'post' });
     });
 
     it('shows server errors and links them to their fields', () => {

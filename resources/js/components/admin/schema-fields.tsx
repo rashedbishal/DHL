@@ -1,13 +1,4 @@
-import {
-    ArrowDown,
-    ArrowLeft,
-    ArrowRight,
-    ArrowUp,
-    ImagePlus,
-    Plus,
-    Trash2,
-    X,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { createContext, useContext, useState } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -23,7 +14,6 @@ import type {
     OptionSources,
 } from '@/types';
 import { selectClass } from './admin-page';
-import { MediaPicker, MediaThumb } from './media-picker';
 
 type Values = Record<string, unknown>;
 
@@ -403,23 +393,6 @@ function Control({
                     onChange={(event) => onChange(event.target.value)}
                 />
             );
-        case 'image':
-        case 'video':
-        case 'document':
-            return (
-                <SingleMedia
-                    type={field.type}
-                    value={(value as number | null) ?? null}
-                    onChange={onChange}
-                />
-            );
-        case 'images':
-            return (
-                <MultiMedia
-                    value={(value as number[] | undefined) ?? []}
-                    onChange={onChange}
-                />
-            );
         case 'repeater':
             return (
                 <Repeater
@@ -440,165 +413,6 @@ function Control({
                 />
             );
     }
-}
-
-function SingleMedia({
-    type,
-    value,
-    onChange,
-}: {
-    type: 'image' | 'video' | 'document';
-    value: number | null;
-    onChange: (value: unknown) => void;
-}) {
-    const { media, registerMedia } = useContext(SchemaFormContext);
-    const [open, setOpen] = useState(false);
-    const current = value ? media[value] : null;
-
-    return (
-        <div className="flex items-center gap-4">
-            <button
-                type="button"
-                onClick={() => setOpen(true)}
-                className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed bg-muted/40 hover:border-primary"
-                aria-label={current ? 'Change file' : 'Choose file'}
-            >
-                {current ? (
-                    <MediaThumb media={current} />
-                ) : (
-                    <ImagePlus className="size-6 text-muted-foreground" />
-                )}
-            </button>
-            <div className="flex flex-col gap-2">
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setOpen(true)}
-                >
-                    {current ? 'Change' : 'Choose'}
-                </Button>
-                {value && (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onChange(null)}
-                    >
-                        <X /> Remove
-                    </Button>
-                )}
-            </div>
-            <MediaPicker
-                open={open}
-                onOpenChange={setOpen}
-                type={type}
-                onSelect={(items) => {
-                    registerMedia(items);
-                    onChange(items[0]?.id ?? null);
-                }}
-            />
-        </div>
-    );
-}
-
-function MultiMedia({
-    value,
-    onChange,
-}: {
-    value: number[];
-    onChange: (value: unknown) => void;
-}) {
-    const { media, registerMedia } = useContext(SchemaFormContext);
-    const [open, setOpen] = useState(false);
-
-    const move = (index: number, delta: number) => {
-        const next = [...value];
-        const [item] = next.splice(index, 1);
-        next.splice(index + delta, 0, item);
-        onChange(next);
-    };
-
-    return (
-        <div className="grid gap-3">
-            {value.length > 0 && (
-                <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-                    {value.map((id, index) => (
-                        <li
-                            key={`${id}-${index}`}
-                            className="group relative aspect-square overflow-hidden rounded-md border"
-                        >
-                            {media[id] ? (
-                                <MediaThumb media={media[id]} />
-                            ) : (
-                                <div className="h-full w-full bg-muted" />
-                            )}
-                            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/55 p-1 opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100">
-                                <button
-                                    type="button"
-                                    className="rounded p-1 text-white disabled:opacity-30"
-                                    disabled={index === 0}
-                                    onClick={() => move(index, -1)}
-                                    aria-label="Move left"
-                                >
-                                    <ArrowLeft className="size-3.5" />
-                                </button>
-                                <button
-                                    type="button"
-                                    className="rounded p-1 text-white"
-                                    onClick={() =>
-                                        onChange(
-                                            value.filter(
-                                                (_, position) =>
-                                                    position !== index,
-                                            ),
-                                        )
-                                    }
-                                    aria-label="Remove"
-                                >
-                                    <Trash2 className="size-3.5" />
-                                </button>
-                                <button
-                                    type="button"
-                                    className="rounded p-1 text-white disabled:opacity-30"
-                                    disabled={index === value.length - 1}
-                                    onClick={() => move(index, 1)}
-                                    aria-label="Move right"
-                                >
-                                    <ArrowRight className="size-3.5" />
-                                </button>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            )}
-            <div>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setOpen(true)}
-                >
-                    <ImagePlus /> Add images
-                </Button>
-            </div>
-            <MediaPicker
-                open={open}
-                onOpenChange={setOpen}
-                type="image"
-                multiple
-                onSelect={(items) => {
-                    registerMedia(items);
-                    onChange([
-                        ...value,
-                        ...items
-                            .map((item) => item.id)
-                            .filter((id) => !value.includes(id)),
-                    ]);
-                }}
-            />
-        </div>
-    );
 }
 
 function emptyRow(fields: FieldDefinition[]): Values {
