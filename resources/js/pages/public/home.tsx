@@ -86,6 +86,32 @@ function Image({
     );
 }
 
+function useCarouselMetrics(
+    viewportRef: React.RefObject<HTMLDivElement | null>,
+) {
+    const [metrics, setMetrics] = useState({ visible: 3, step: 0 });
+
+    useEffect(() => {
+        const viewport = viewportRef.current;
+        if (!viewport) return;
+
+        const update = () => {
+            const visible = window.innerWidth < 800 ? 1 : 3;
+            const gap = window.innerWidth < 800 ? 0 : 16;
+            const cardWidth =
+                (viewport.clientWidth - gap * (visible - 1)) / visible;
+            setMetrics({ visible, step: cardWidth + gap });
+        };
+
+        update();
+        const observer = new ResizeObserver(update);
+        observer.observe(viewport);
+        return () => observer.disconnect();
+    }, [viewportRef]);
+
+    return metrics;
+}
+
 function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
     const [active, setActive] = useState(0);
     const heroRef = useRef<HTMLElement>(null);
@@ -110,23 +136,26 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
             window.matchMedia('(prefers-reduced-motion: reduce)').matches
         )
             return;
+        const images = heroRef.current.querySelectorAll<HTMLElement>(
+            '.practice-hero-image',
+        );
         const activeImage = heroRef.current.querySelector<HTMLElement>(
             '.practice-hero-image.is-active',
         );
         if (!activeImage) return;
-        const tween = gsap.fromTo(
-            activeImage,
-            { opacity: 0, scale: 1.08, filter: 'saturate(.4) blur(3px)' },
-            {
-                opacity: 1,
-                scale: 1.02,
-                filter: 'saturate(.72) blur(0px)',
-                duration: 1.4,
-                ease: 'power3.out',
-            },
-        );
+        gsap.killTweensOf(images);
+        gsap.set(images, { clearProps: 'opacity,scale' });
+        gsap.set(images, { opacity: 0, scale: 1.04 });
+        const tween = gsap.to(activeImage, {
+            opacity: 1,
+            scale: 1.02,
+            duration: 1.4,
+            ease: 'power3.out',
+        });
         return () => {
             tween.kill();
+            gsap.killTweensOf(images);
+            gsap.set(images, { clearProps: 'opacity,scale' });
         };
     }, [active]);
     return (
@@ -134,7 +163,7 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
             <div className="practice-hero-images" aria-hidden="true">
                 {practiceImages.map((image, index) => (
                     <div
-                        className={`practice-hero-image ${index === active % practiceImages.length ? 'is-active' : ''}`}
+                        className={`practice-hero-image practice-parallax ${index === active % practiceImages.length ? 'is-active' : ''}`}
                         key={image}
                         style={{ backgroundImage: `url(${image})` }}
                     />
@@ -167,7 +196,9 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
                             aria-label={`Show ${slide.title}`}
                             aria-current={active === index}
                             onClick={() => setActive(index)}
-                        />
+                        >
+                            <i />
+                        </button>
                     ))}
                 </div>
             )}
@@ -178,6 +209,8 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
 function ProjectsSlider({ projects }: { projects: ProjectCard[] }) {
     const [active, setActive] = useState(0);
     const pointerStart = useRef<number | null>(null);
+    const viewportRef = useRef<HTMLDivElement>(null);
+    const { visible, step } = useCarouselMetrics(viewportRef);
     const projectImages = [
         interiorReference,
         livingReference,
@@ -187,23 +220,32 @@ function ProjectsSlider({ projects }: { projects: ProjectCard[] }) {
     useEffect(() => {
         if (projects.length < 2) return;
         const timer = window.setInterval(
-            () => setActive((value) => (value + 1) % projects.length),
+            () =>
+                setActive((value) => {
+                    const max = Math.max(0, projects.length - visible);
+                    return value >= max ? 0 : value + 1;
+                }),
             5500,
         );
         return () => window.clearInterval(timer);
-    }, [projects.length]);
-    const move = (direction: number) =>
-        setActive(
-            (value) => (value + direction + projects.length) % projects.length,
+    }, [projects.length, visible]);
+    useEffect(() => {
+        setActive((value) =>
+            Math.min(value, Math.max(0, projects.length - visible)),
         );
+    }, [projects.length, visible]);
+    const move = (direction: number) =>
+        setActive((value) => {
+            const max = Math.max(0, projects.length - visible);
+            return Math.min(Math.max(value + direction, 0), max);
+        });
     const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
         if (pointerStart.current === null) return;
         const delta = event.clientX - pointerStart.current;
         if (Math.abs(delta) > 45) move(delta < 0 ? 1 : -1);
         pointerStart.current = null;
     };
-    const project = projects[active];
-    if (!project) return null;
+    if (!projects.length) return null;
     return (
         <div
             className="practice-project-slider"
@@ -216,24 +258,45 @@ function ProjectsSlider({ projects }: { projects: ProjectCard[] }) {
                 pointerStart.current = null;
             }}
         >
-            <div className="practice-project-slide" key={project.id}>
-                <div className="practice-project-image">
-                    <img
-                        src={projectImages[active % projectImages.length]}
-                        alt={project.title}
-                    />
-                </div>
-                <div className="practice-project-info">
-                    <span>{project.status.label}</span>
-                    <h3>{project.title}</h3>
-                    <p>
-                        {project.address ||
-                            project.location ||
-                            'Explore this residence'}
-                    </p>
-                    <SmartLink href={project.url} className="practice-pill">
-                        View project <span>↗</span>
-                    </SmartLink>
+            <div className="practice-project-viewport" ref={viewportRef}>
+                <div
+                    className="practice-project-track"
+                    style={{
+                        transform: `translate3d(${-active * step}px, 0, 0)`,
+                    }}
+                >
+                    {projects.map((item, index) => (
+                        <article
+                            className={`practice-project-slide ${index === active + 1 ? 'is-center' : 'is-side'}`}
+                            key={item.id}
+                        >
+                            <div className="practice-project-image">
+                                <img
+                                    src={
+                                        projectImages[
+                                            index % projectImages.length
+                                        ]
+                                    }
+                                    alt={item.title}
+                                />
+                            </div>
+                            <div className="practice-project-info">
+                                <span>{item.status.label}</span>
+                                <h3>{item.title}</h3>
+                                <p>
+                                    {item.address ||
+                                        item.location ||
+                                        'Explore this residence'}
+                                </p>
+                                <SmartLink
+                                    href={item.url}
+                                    className="practice-pill"
+                                >
+                                    View project <span>↗</span>
+                                </SmartLink>
+                            </div>
+                        </article>
+                    ))}
                 </div>
             </div>
             <div className="practice-project-controls">
@@ -253,7 +316,9 @@ function ProjectsSlider({ projects }: { projects: ProjectCard[] }) {
                 </span>
                 <span>
                     {String(active + 1).padStart(2, '0')} /{' '}
-                    {String(projects.length).padStart(2, '0')}
+                    {String(
+                        Math.max(1, projects.length - visible + 1),
+                    ).padStart(2, '0')}
                 </span>
                 <button
                     type="button"
@@ -264,6 +329,92 @@ function ProjectsSlider({ projects }: { projects: ProjectCard[] }) {
                 </button>
             </div>
         </div>
+    );
+}
+
+function TestimonialsSlider({
+    testimonials,
+}: {
+    testimonials: Props['testimonials'];
+}) {
+    const [active, setActive] = useState(0);
+    const viewportRef = useRef<HTMLDivElement>(null);
+    const { visible, step } = useCarouselMetrics(viewportRef);
+    const max = Math.max(0, testimonials.length - visible);
+
+    useEffect(() => {
+        if (testimonials.length <= visible) return;
+        const timer = window.setInterval(
+            () => setActive((value) => (value >= max ? 0 : value + 1)),
+            6500,
+        );
+        return () => window.clearInterval(timer);
+    }, [max, testimonials.length, visible]);
+
+    useEffect(() => {
+        setActive((value) => Math.min(value, max));
+    }, [max]);
+
+    if (!testimonials.length) return null;
+
+    return (
+        <section className="practice-testimonial">
+            <div className="practice-shell">
+                <p className="practice-eyebrow">What our clients say</p>
+                <div
+                    className="practice-testimonial-viewport"
+                    ref={viewportRef}
+                >
+                    <div
+                        className="practice-testimonial-track"
+                        style={{
+                            transform: `translate3d(${-active * step}px, 0, 0)`,
+                        }}
+                    >
+                        {testimonials.map((testimonial) => (
+                            <figure
+                                className="practice-testimonial-card"
+                                key={testimonial.id}
+                            >
+                                <blockquote>“{testimonial.quote}”</blockquote>
+                                <figcaption>
+                                    <strong>{testimonial.author_name}</strong>
+                                    {testimonial.author_title && (
+                                        <span>{testimonial.author_title}</span>
+                                    )}
+                                </figcaption>
+                            </figure>
+                        ))}
+                    </div>
+                </div>
+                {testimonials.length > visible && (
+                    <div className="practice-testimonial-controls">
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setActive((value) => Math.max(0, value - 1))
+                            }
+                            aria-label="Previous testimonial"
+                        >
+                            ←
+                        </button>
+                        <span>
+                            {String(active + 1).padStart(2, '0')} /{' '}
+                            {String(max + 1).padStart(2, '0')}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setActive((value) => Math.min(max, value + 1))
+                            }
+                            aria-label="Next testimonial"
+                        >
+                            →
+                        </button>
+                    </div>
+                )}
+            </div>
+        </section>
     );
 }
 
@@ -326,7 +477,26 @@ export default function Home({
     testimonials,
 }: Props) {
     const root = useRef<HTMLDivElement>(null);
+    const [introActive, setIntroActive] = useState(true);
     const { site } = usePage<{ site: SiteData }>().props;
+    useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setIntroActive(false);
+            return;
+        }
+
+        if (window.sessionStorage.getItem('practice-home-intro-seen')) {
+            setIntroActive(false);
+            return;
+        }
+
+        const timer = window.setTimeout(() => {
+            window.sessionStorage.setItem('practice-home-intro-seen', '1');
+            setIntroActive(false);
+        }, 1800);
+
+        return () => window.clearTimeout(timer);
+    }, []);
     useEffect(() => {
         if (typeof window === 'undefined' || !root.current) return;
         const lenis = new Lenis({
@@ -348,14 +518,11 @@ export default function Home({
         lenis.on('scroll', onScroll);
         const raf = (time: number) => lenis.raf(time * 1000);
         gsap.ticker.add(raf);
+        const reducedMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)',
+        ).matches;
         const context = gsap.context(() => {
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-                return;
-            gsap.fromTo(
-                '.practice-hero-image.is-active',
-                { scale: 1.13 },
-                { scale: 1.02, duration: 2.5, ease: 'power3.out' },
-            );
+            if (reducedMotion) return;
             gsap.fromTo(
                 '.practice-hero-reveal > *',
                 { y: 35, opacity: 0 },
@@ -379,9 +546,11 @@ export default function Home({
                             opacity: 1,
                             duration: 1.05,
                             ease: 'power3.out',
+                            immediateRender: false,
                             scrollTrigger: {
                                 trigger: element,
-                                start: 'top 82%',
+                                start: 'top 74%',
+                                toggleActions: 'play none none none',
                                 once: true,
                             },
                         },
@@ -392,10 +561,11 @@ export default function Home({
                 .forEach((frame) =>
                     gsap.fromTo(
                         frame,
-                        { clipPath: 'inset(0 8% 0 8% round 26px)' },
+                        { clipPath: 'inset(0 8% 0 8% round 0px)' },
                         {
                             clipPath: 'inset(0 0% 0 0% round 0px)',
                             ease: 'none',
+                            immediateRender: false,
                             scrollTrigger: {
                                 trigger: frame,
                                 start: 'top 90%',
@@ -415,25 +585,30 @@ export default function Home({
                             clipPath: 'inset(0% 0 0 0)',
                             duration: 1.35,
                             ease: 'power4.inOut',
+                            immediateRender: false,
                             scrollTrigger: {
                                 trigger: frame,
-                                start: 'top 82%',
+                                start: 'top 74%',
+                                toggleActions: 'play none none none',
                                 once: true,
                             },
                         },
                     ),
                 );
             gsap.utils
-                .toArray<HTMLElement>('.practice-parallax')
+                .toArray<HTMLElement>(
+                    '.practice-parallax, .practice-vision-stage .practice-media',
+                )
                 .forEach((image) =>
                     gsap.to(image, {
-                        yPercent: -8,
+                        yPercent: -18,
                         ease: 'none',
                         scrollTrigger: {
                             trigger: image.closest('section'),
                             start: 'top bottom',
                             end: 'bottom top',
                             scrub: true,
+                            invalidateOnRefresh: true,
                         },
                     }),
                 );
@@ -491,7 +666,13 @@ export default function Home({
         },
     ];
     return (
-        <div ref={root} className="practice-page">
+        <div
+            ref={root}
+            className={`practice-page practice-motion-ready ${introActive ? 'practice-intro-active' : 'practice-intro-done'}`}
+        >
+            {introActive && (
+                <div className="practice-intro-bars" aria-hidden="true" />
+            )}
             <div className="practice-progress">
                 <span />
             </div>
@@ -576,6 +757,7 @@ export default function Home({
                             media={null}
                             fallback={livingReference}
                             alt="Light-filled living space"
+                            className="practice-parallax"
                         />
                         <div className="practice-vision-copy practice-reveal">
                             <Display>
@@ -643,20 +825,7 @@ export default function Home({
                     </div>
                 </div>
             </section>
-            {testimonials[0] && (
-                <section className="practice-testimonial">
-                    <div className="practice-shell">
-                        <p className="practice-eyebrow">What our clients say</p>
-                        <Display>“{testimonials[0].quote}”</Display>
-                        <p className="practice-testimonial-author">
-                            {testimonials[0].author_name}
-                            {testimonials[0].author_title
-                                ? ` · ${testimonials[0].author_title}`
-                                : ''}
-                        </p>
-                    </div>
-                </section>
-            )}
+            <TestimonialsSlider testimonials={testimonials} />
             <section className="practice-closing practice-dark">
                 <div
                     className="practice-closing-image practice-parallax"
