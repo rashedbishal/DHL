@@ -49,8 +49,8 @@ export function SiteHeader({
         <header
             className={cn(
                 'fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,color] duration-500',
-                url === '/' && 'practice-site-header',
-                url === '/' && scrolled && 'practice-site-header-scrolled',
+                'practice-site-header',
+                scrolled && 'practice-site-header-scrolled',
                 transparent
                     ? 'border-b border-transparent text-paper'
                     : 'border-b border-line bg-paper/95 text-ink backdrop-blur-sm supports-[backdrop-filter]:bg-paper/85',
@@ -95,7 +95,10 @@ export function SiteHeader({
                         <SiteButton
                             href={site.header.cta_url}
                             variant={transparent ? 'outline-light' : 'outline'}
-                            className="hidden h-10 px-5 sm:inline-flex"
+                            className={cn(
+                                'hidden h-10 px-5 sm:inline-flex',
+                                transparent && 'border-transparent',
+                            )}
                         >
                             {site.header.cta_label}
                         </SiteButton>

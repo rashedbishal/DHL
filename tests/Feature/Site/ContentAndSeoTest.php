@@ -50,7 +50,7 @@ test('each project tab and legal page has its own title', function () {
 test('a project page describes the place and cannot break out of the schema script', function () {
     Project::where('project_id', 'DEMO-1')->sole()->forceFill(['description' => 'A </script><script>alert(1)</script> home'])->save();
 
-    $this->get('/demo-project-1')
+    $this->get('/meridian-court')
         ->assertDontSee('<script>alert(1)', false)
         ->assertInertia(fn (Assert $page) => $page->where('seo.json_ld', fn (string $json) => str_contains($json, 'ApartmentComplex')
             && str_contains($json, 'BreadcrumbList') && ! str_contains($json, '</script>')));
@@ -147,7 +147,7 @@ test('project dates are kept exactly as typed', function () {
     Project::where('project_id', 'DEMO-1')->sole()
         ->forceFill(['construction_start_date' => 'Late 2027', 'handover_date' => '06 Mar 2029'])->save();
 
-    $this->get('/demo-project-1')->assertInertia(fn (Assert $page) => $page
+    $this->get('/meridian-court')->assertInertia(fn (Assert $page) => $page
         ->where('project.construction_start_date', 'Late 2027')
         ->where('project.handover_date', '06 Mar 2029'));
 });

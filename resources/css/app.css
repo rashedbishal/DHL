@@ -197,7 +197,8 @@
 /* Practice editorial home theme. The page keeps the CMS data contracts above,
  * while this layer supplies the visual language and choreography from the
  * reference build. */
-.practice-page {
+.practice-page,
+.public-editorial-shell {
     --practice-ink: #0c0f0e;
     --practice-ink-2: #131816;
     --practice-ivory: #f1efe7;
@@ -210,11 +211,11 @@
     font-family: var(--practice-sans);
     overflow: hidden;
 }
-.practice-page.practice-motion-ready .practice-reveal {
+.practice-motion-ready .practice-reveal {
     opacity: 0;
     transform: translateY(34px);
 }
-.practice-page.practice-motion-ready .practice-image-reveal {
+.practice-motion-ready .practice-image-reveal {
     clip-path: inset(100% 0 0 0);
 }
 .practice-intro-bars {
@@ -277,6 +278,8 @@
         rgb(12 15 14 / 48%),
         transparent
     ) !important;
+    /* Without this the gradient tiles into the 0.8px border and draws a line. */
+    background-origin: border-box !important;
 }
 .practice-site-header:not(.practice-site-header-scrolled) nav a,
 .practice-site-header:not(.practice-site-header-scrolled) > div > div > a {
@@ -405,6 +408,13 @@
 .practice-hero-images .practice-hero-image {
     opacity: 0;
     transition: opacity 1.1s ease;
+}
+.practice-hero-zoom {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-size: cover;
+    scale: var(--zoom, 1);
 }
 .practice-hero-images .practice-hero-image.is-active {
     opacity: 1;
@@ -546,9 +556,6 @@
 .practice-hero-dots button[aria-current='true'] i {
     animation: practice-hero-progress var(--hero-interval, 6s) linear both;
 }
-.practice-hero-dots[data-paused='true'] button[aria-current='true'] i {
-    animation-play-state: paused;
-}
 @keyframes practice-hero-progress {
     to {
         transform: scaleX(1);
@@ -568,7 +575,7 @@
 .practice-search label {
     display: block;
 }
-.practice-search label span {
+.practice-search label > span {
     display: block;
     margin-bottom: 0.7rem;
     color: var(--practice-muted);
@@ -576,19 +583,113 @@
     letter-spacing: 0.13em;
     text-transform: uppercase;
 }
-.practice-search select {
+.practice-select-trigger {
+    display: flex;
     width: 100%;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     border: 0;
-    border-bottom: 1px solid var(--practice-line);
+    border-bottom: 1px solid rgb(241 239 231 / 22%);
     background: transparent;
     padding: 0.65rem 0;
-    color: var(--practice-ivory);
+    color: #f1efe7;
+    font: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
     outline: 0;
+    transition: border-color 0.35s ease;
 }
-.practice-search option {
-    color: var(--practice-ink);
+.practice-select-trigger[data-empty='true'] {
+    color: #a9aaa3;
 }
-.practice-search button {
+.practice-select-trigger:hover,
+.practice-select-trigger:focus-visible,
+.practice-select-trigger[data-state='open'] {
+    border-bottom-color: #f1efe7;
+}
+.practice-select-trigger svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    color: #a9aaa3;
+    transition: transform 0.4s cubic-bezier(0.22, 0.7, 0.18, 1);
+}
+.practice-select-trigger[data-state='open'] svg {
+    transform: rotate(180deg);
+}
+/* The panel is portalled to <body>, so it uses literal palette values. */
+.practice-select-content {
+    z-index: 80;
+    min-width: var(--radix-select-trigger-width);
+    max-height: min(22rem, var(--radix-select-content-available-height));
+    overflow: hidden;
+    border: 1px solid rgb(241 239 231 / 22%);
+    background: #131816;
+    box-shadow: 0 2rem 4rem -1.5rem rgb(0 0 0 / 80%);
+    color: #f1efe7;
+    font-family: 'Instrument Sans', Arial, sans-serif;
+    transform-origin: var(--radix-select-content-transform-origin);
+}
+.practice-select-content[data-state='open'] {
+    animation: practice-select-in 0.32s cubic-bezier(0.22, 0.7, 0.18, 1);
+}
+.practice-select-content[data-state='closed'] {
+    animation: practice-select-out 0.18s ease forwards;
+}
+.practice-select-content [data-radix-select-viewport] {
+    max-height: inherit;
+    padding: 0.4rem;
+}
+.practice-select-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.75rem 0.85rem;
+    color: #a9aaa3;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    outline: 0;
+    user-select: none;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+.practice-select-item[data-highlighted] {
+    background: rgb(241 239 231 / 8%);
+    color: #f1efe7;
+}
+.practice-select-item[data-state='checked'] {
+    color: #f1efe7;
+}
+.practice-select-item svg {
+    width: 0.9rem;
+    height: 0.9rem;
+}
+@keyframes practice-select-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scaleY(0.96);
+    }
+}
+@keyframes practice-select-out {
+    to {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .practice-select-content[data-state] {
+        animation: none;
+    }
+}
+.practice-search button[type='submit'] {
     border: 0;
     border-radius: 999px;
     background: var(--practice-ivory);
@@ -599,7 +700,7 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
-.practice-search button span {
+.practice-search button[type='submit'] span {
     margin-left: 1rem;
     font-size: 1rem;
 }
@@ -1179,11 +1280,11 @@
     .practice-closing-image {
         transform: none !important;
     }
-    .practice-page.practice-motion-ready .practice-reveal {
+    .practice-motion-ready .practice-reveal {
         opacity: 1;
         transform: none;
     }
-    .practice-page.practice-motion-ready .practice-image-reveal {
+    .practice-motion-ready .practice-image-reveal {
         clip-path: none;
     }
 }
@@ -1455,6 +1556,22 @@
     display: flex;
     gap: 1rem;
 }
+/* Public pages use the practice palette. The CMS Theme colors are not applied
+ * here; the existing utilities (text-ink, bg-sand, border-line ...) are
+ * remapped so every public component follows the dark theme. `body:has` also
+ * covers portalled content such as dialogs and the mobile menu. */
+body:has(.public-editorial-shell),
+.public-editorial-shell {
+    --color-ink: #f1efe7;
+    --color-paper: #0c0f0e;
+    --color-sand: #0c0f0e;
+    --color-stone: #a9aaa3;
+    --color-line: rgb(241 239 231 / 22%);
+    --color-brass: #f1efe7;
+}
+html:has(.public-editorial-shell) {
+    background-color: #0c0f0e;
+}
 .public-editorial-shell .container-site {
     max-width: 90rem;
     padding-inline: clamp(1.15rem, 5vw, 5.5rem);
@@ -1491,9 +1608,6 @@
 .public-site-footer .container-site {
     max-width: 90rem;
     padding-block: clamp(4rem, 8vw, 8rem);
-}
-.public-editorial-shell .border-line {
-    border-color: rgb(12 15 14 / 18%);
 }
 .public-editorial-shell main header.border-b {
     padding-block: clamp(3rem, 7vw, 7rem);

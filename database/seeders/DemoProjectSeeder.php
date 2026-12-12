@@ -34,11 +34,11 @@ class DemoProjectSeeder extends Seeder
 
             $project = new Project;
             $project->forceFill([
-                'name' => "Demo Project {$number}",
-                'address' => '[Placeholder] Road 1, Dhaka',
+                'name' => SampleContent::projects()[$number - 1]['name'],
+                'address' => SampleContent::projects()[$number - 1]['address'],
                 'floors' => 'G+9',
                 'size' => '5 Katha',
-                'description' => '[Placeholder] Demo project used to preview the design.',
+                'description' => SampleContent::projects()[$number - 1]['description'],
                 'handover_date' => '2028',
                 'isFeatured' => $number <= 4,
                 'project_id' => $code,

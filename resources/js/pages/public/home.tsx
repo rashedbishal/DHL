@@ -1,9 +1,10 @@
 import { router, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import { useEffect, useRef, useState } from 'react';
+import { Display, Label, Pill } from '@/components/site/practice-ui';
+import { SiteClosing } from '@/components/site/site-closing';
 import { SmartLink } from '@/components/site/smart-link';
+import { ThemeSelect } from '@/components/site/theme-select';
 import type { Slide } from '@/components/site/hero-carousel';
 import type { MediaItem, ProjectCard, SiteData } from '@/types';
 import heroReference from '@/assets/practice/hero-exterior.png';
@@ -11,15 +12,9 @@ import livingReference from '@/assets/practice/living-room.png';
 import wellnessReference from '@/assets/practice/wellness.png';
 import interiorReference from '@/assets/practice/interior-composite.png';
 
-gsap.registerPlugin(ScrollTrigger);
-
-/**
- * Parallax drift, as a percentage of the image's own height. The image frames
- * in app.css are oversized by 20% of the frame height top and bottom
- * (20 / 140 of the image), so this travel never exposes an edge.
- */
-const PARALLAX_TRAVEL = 14.29;
 const HERO_INTERVAL_MS = 6000;
+/** Final zoom of a hero slide's slow push-in (starts at 1). */
+const HERO_ZOOM_TO = 1.08;
 
 type SearchData = {
     locations: { id: number; name: string }[];
@@ -51,31 +46,6 @@ type Props = {
     }[];
 };
 
-function Label({ number, children }: { number: string; children: string }) {
-    return (
-        <div className="practice-label">
-            <span>{number}</span>
-            <span>{children}</span>
-        </div>
-    );
-}
-function Display({
-    children,
-    className = '',
-}: {
-    children: React.ReactNode;
-    className?: string;
-}) {
-    return <h2 className={`practice-display ${className}`}>{children}</h2>;
-}
-function Pill({ href, children }: { href: string; children: React.ReactNode }) {
-    return (
-        <SmartLink href={href} className="practice-pill">
-            {children}
-            <span>↗</span>
-        </SmartLink>
-    );
-}
 function Image({
     media,
     fallback,
@@ -122,7 +92,6 @@ function useCarouselMetrics(
 
 function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
     const [active, setActive] = useState(0);
-    const [paused, setPaused] = useState(false);
     const heroRef = useRef<HTMLElement>(null);
     const current = slides[active];
     const practiceImages = [
@@ -153,26 +122,39 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
             duration: 1.4,
             ease: 'power3.out',
         });
+        // A slow push-in over the slide's whole duration. It runs on an inner
+        // layer (via --zoom), so it stacks with the entrance scale and the
+        // parallax on the outer layer instead of fighting them. The leaving
+        // slide keeps its last zoom while it fades out.
+        const zoom = gsap.fromTo(
+            activeImage.firstElementChild,
+            { '--zoom': 1 },
+            {
+                '--zoom': HERO_ZOOM_TO,
+                duration: HERO_INTERVAL_MS / 1000,
+                ease: 'none',
+            },
+        );
         return () => {
             tween.kill();
+            zoom.kill();
             gsap.killTweensOf(images, 'opacity,scale');
             gsap.set(images, { clearProps: 'opacity,scale' });
         };
     }, [active]);
     return (
-        <section
-            ref={heroRef}
-            className="practice-hero practice-dark"
-            onPointerEnter={(event) => setPaused(event.pointerType === 'mouse')}
-            onPointerLeave={() => setPaused(false)}
-        >
+        <section ref={heroRef} className="practice-hero practice-dark">
             <div className="practice-hero-images" aria-hidden="true">
                 {practiceImages.map((image, index) => (
                     <div
                         className={`practice-hero-image practice-parallax ${index === active % practiceImages.length ? 'is-active' : ''}`}
                         key={image}
-                        style={{ backgroundImage: `url(${image})` }}
-                    />
+                    >
+                        <div
+                            className="practice-hero-zoom"
+                            style={{ backgroundImage: `url(${image})` }}
+                        />
+                    </div>
                 ))}
             </div>
             <div className="practice-shade" />
@@ -196,7 +178,6 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
             {slides.length > 1 && (
                 <div
                     className="practice-hero-dots"
-                    data-paused={paused}
                     style={
                         {
                             '--hero-interval': `${HERO_INTERVAL_MS}ms`,
@@ -504,25 +485,25 @@ function Search({ search }: { search: SearchData }) {
                 <form onSubmit={submit}>
                     <label>
                         <span>Location</span>
-                        <select name="location">
-                            <option value="">Any location</option>
-                            {search.locations.map((item) => (
-                                <option key={item.id} value={item.id}>
-                                    {item.name}
-                                </option>
-                            ))}
-                        </select>
+                        <ThemeSelect
+                            name="location"
+                            emptyLabel="Any location"
+                            options={search.locations.map((item) => ({
+                                value: String(item.id),
+                                label: item.name,
+                            }))}
+                        />
                     </label>
                     <label>
                         <span>Project type</span>
-                        <select name="type">
-                            <option value="">Any type</option>
-                            {search.types.map((item) => (
-                                <option key={item.key} value={item.key}>
-                                    {item.name}
-                                </option>
-                            ))}
-                        </select>
+                        <ThemeSelect
+                            name="type"
+                            emptyLabel="Any type"
+                            options={search.types.map((item) => ({
+                                value: item.key,
+                                label: item.name,
+                            }))}
+                        />
                     </label>
                     <button type="submit">
                         Search <span>↗</span>
@@ -542,7 +523,6 @@ export default function Home({
     stats,
     testimonials,
 }: Props) {
-    const root = useRef<HTMLDivElement>(null);
     const [introActive, setIntroActive] = useState(true);
     const { site } = usePage<{ site: SiteData }>().props;
     useEffect(() => {
@@ -562,159 +542,6 @@ export default function Home({
         }, 1800);
 
         return () => window.clearTimeout(timer);
-    }, []);
-    useEffect(() => {
-        if (typeof window === 'undefined' || !root.current) return;
-        const lenis = new Lenis({
-            duration: 1.15,
-            smoothWheel: true,
-            syncTouch: false,
-            lerp: 0.08,
-        });
-        const onScroll = () => {
-            ScrollTrigger.update();
-            const max =
-                document.documentElement.scrollHeight - window.innerHeight;
-            const progress = document.querySelector<HTMLElement>(
-                '.practice-progress span',
-            );
-            if (progress)
-                progress.style.width = `${max ? (window.scrollY / max) * 100 : 0}%`;
-        };
-        lenis.on('scroll', onScroll);
-        const raf = (time: number) => lenis.raf(time * 1000);
-        gsap.ticker.add(raf);
-        const reducedMotion = window.matchMedia(
-            '(prefers-reduced-motion: reduce)',
-        ).matches;
-        const context = gsap.context(() => {
-            if (reducedMotion) return;
-            gsap.fromTo(
-                '.practice-hero-reveal > *',
-                { y: 35, opacity: 0 },
-                {
-                    y: 0,
-                    opacity: 1,
-                    duration: 1.2,
-                    stagger: 0.12,
-                    ease: 'power3.out',
-                    delay: 0.25,
-                },
-            );
-            gsap.utils
-                .toArray<HTMLElement>('.practice-reveal')
-                .forEach((element) =>
-                    gsap.fromTo(
-                        element,
-                        { y: 34, opacity: 0 },
-                        {
-                            y: 0,
-                            opacity: 1,
-                            duration: 1.05,
-                            ease: 'power3.out',
-                            immediateRender: false,
-                            scrollTrigger: {
-                                trigger: element,
-                                start: 'top 74%',
-                                toggleActions: 'play none none none',
-                                once: true,
-                            },
-                        },
-                    ),
-                );
-            gsap.utils
-                .toArray<HTMLElement>('.practice-vision-expand')
-                .forEach((frame) =>
-                    gsap.fromTo(
-                        frame,
-                        { clipPath: 'inset(0 8% 0 8% round 0px)' },
-                        {
-                            clipPath: 'inset(0 0% 0 0% round 0px)',
-                            ease: 'none',
-                            immediateRender: false,
-                            scrollTrigger: {
-                                trigger: frame,
-                                start: 'top 90%',
-                                end: 'top 20%',
-                                scrub: true,
-                            },
-                        },
-                    ),
-                );
-            gsap.utils
-                .toArray<HTMLElement>('.practice-image-reveal')
-                .forEach((frame) =>
-                    gsap.fromTo(
-                        frame,
-                        { clipPath: 'inset(100% 0 0 0)' },
-                        {
-                            clipPath: 'inset(0% 0 0 0)',
-                            duration: 1.35,
-                            ease: 'power4.inOut',
-                            immediateRender: false,
-                            scrollTrigger: {
-                                trigger: frame,
-                                start: 'top 74%',
-                                toggleActions: 'play none none none',
-                                once: true,
-                            },
-                        },
-                    ),
-                );
-            gsap.utils
-                .toArray<HTMLElement>(
-                    '.practice-parallax, .practice-vision-stage .practice-media',
-                )
-                .forEach((image) => {
-                    // The hero is already on screen at scroll 0, so it starts
-                    // centred and only travels up; other images travel both
-                    // ways around their centre while their section crosses.
-                    const inHero = Boolean(image.closest('.practice-hero'));
-                    gsap.fromTo(
-                        image,
-                        { yPercent: inHero ? 0 : PARALLAX_TRAVEL },
-                        {
-                            yPercent: -PARALLAX_TRAVEL,
-                            ease: 'none',
-                            scrollTrigger: {
-                                trigger: image.closest('section'),
-                                start: inHero ? 'top top' : 'top bottom',
-                                end: 'bottom top',
-                                scrub: true,
-                                invalidateOnRefresh: true,
-                            },
-                        },
-                    );
-                });
-            gsap.utils
-                .toArray<HTMLElement>('.practice-count')
-                .forEach((counter) => {
-                    const target = Number(counter.dataset.target);
-                    if (!Number.isFinite(target)) return;
-                    const state = { value: 0 };
-                    gsap.to(state, {
-                        value: target,
-                        duration: 1.8,
-                        snap: { value: 1 },
-                        scrollTrigger: {
-                            trigger: counter,
-                            start: 'top 72%',
-                            once: true,
-                        },
-                        onUpdate: () => {
-                            counter.textContent = String(
-                                Math.round(state.value),
-                            );
-                        },
-                    });
-                });
-        }, root);
-        return () => {
-            context.revert();
-            lenis.off('scroll', onScroll);
-            gsap.ticker.remove(raf);
-            lenis.destroy();
-        };
     }, []);
     const statItems = stats.length ? stats : search.stats;
     const featureItems = about.features?.slice(0, 4) ?? [
@@ -741,15 +568,11 @@ export default function Home({
     ];
     return (
         <div
-            ref={root}
             className={`practice-page practice-motion-ready ${introActive ? 'practice-intro-active' : 'practice-intro-done'}`}
         >
             {introActive && (
                 <div className="practice-intro-bars" aria-hidden="true" />
             )}
-            <div className="practice-progress">
-                <span />
-            </div>
             <Hero headline={headline} slides={slides} />
             <Search search={search} />
             <section className="practice-section practice-statement">
@@ -900,88 +723,11 @@ export default function Home({
                 </div>
             </section>
             <TestimonialsSlider testimonials={testimonials} />
-            <section className="practice-closing practice-dark">
-                <div
-                    className="practice-closing-image practice-parallax"
-                    style={{
-                        backgroundImage: `url(${heroReference})`,
-                    }}
-                />
-                <div className="practice-shade" />
-                <div className="practice-closing-copy practice-reveal">
-                    <span className="practice-eyebrow">
-                        {about.cta_heading
-                            ? 'Let’s work together'
-                            : 'Find your next place'}
-                    </span>
-                    <Display>
-                        {about.cta_heading || (
-                            <>
-                                Come home
-                                <br />
-                                <em>to something</em>
-                                <br />
-                                considered.
-                            </>
-                        )}
-                    </Display>
-                    <Pill href="/contact">Contact us</Pill>
-                </div>
-                <footer className="practice-closing-footer">
-                    <div>
-                        <strong>{site.name}</strong>
-                        {(site.footer.about || site.tagline) && (
-                            <p>{site.footer.about || site.tagline}</p>
-                        )}
-                    </div>
-                    <div>
-                        <span>Explore</span>
-                        {(site.menus.footer_primary ?? [])
-                            .slice(0, 4)
-                            .map((link) => (
-                                <SmartLink
-                                    key={link.id}
-                                    href={link.url}
-                                    newTab={link.new_tab}
-                                >
-                                    {link.label}
-                                </SmartLink>
-                            ))}
-                    </div>
-                    <div>
-                        <span>Contact</span>
-                        {site.contact.email && (
-                            <a href={`mailto:${site.contact.email}`}>
-                                {site.contact.email}
-                            </a>
-                        )}
-                        {(site.contact.phone_secondary ||
-                            site.contact.phone) && (
-                            <a
-                                href={`tel:${(site.contact.phone_secondary || site.contact.phone)?.replace(/[^\d+]/g, '')}`}
-                            >
-                                {site.contact.phone_secondary ||
-                                    site.contact.phone}
-                            </a>
-                        )}
-                        {site.contact.address && <p>{site.contact.address}</p>}
-                    </div>
-                </footer>
-                <div className="practice-closing-legal">
-                    <span>{site.footer.copyright}</span>
-                    <span>
-                        {(site.menus.footer_legal ?? []).map((link) => (
-                            <SmartLink
-                                key={link.id}
-                                href={link.url}
-                                newTab={link.new_tab}
-                            >
-                                {link.label}
-                            </SmartLink>
-                        ))}
-                    </span>
-                </div>
-            </section>
+            <SiteClosing
+                site={site}
+                eyebrow={about.cta_heading ? 'Let’s work together' : undefined}
+                heading={about.cta_heading}
+            />
         </div>
     );
 }

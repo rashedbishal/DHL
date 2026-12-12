@@ -35,7 +35,7 @@ class PlaceholderContentSeeder extends Seeder
             CareerSetting::forceCreate([
                 'id' => 1,
                 'heading' => 'Build your career with DHL',
-                'subtitle' => '[Placeholder] Tell candidates why they should join your team.',
+                'subtitle' => SampleContent::careerSubtitle(),
                 'no_openings_message' => 'There are currently no open positions. You can still send us your application below.',
             ]);
         }
@@ -48,13 +48,12 @@ class PlaceholderContentSeeder extends Seeder
         }
 
         SiteSetting::forceCreate([
+            ...SampleContent::settings(),
             'id' => 1,
             'header_phone' => '+8801000000000',
             'footer_phone' => '+8801000000000',
             'footer_email' => 'info@example.com',
-            'office_address' => '[Placeholder] Office address, Dhaka',
             'office_hours' => 'Saturday to Thursday, 10am to 6pm',
-            'footer_about' => '[Placeholder] A short description of DHL for the footer.',
             'copyright_text' => '© {year} DHL. All rights reserved.',
         ]);
     }
@@ -72,8 +71,8 @@ class PlaceholderContentSeeder extends Seeder
 
             Carousel::forceCreate([
                 'id' => $slot,
-                'property_name' => "Placeholder headline {$slot}",
-                'description' => 'Placeholder description for this banner.',
+                'property_name' => SampleContent::carousel()[$slot - 1]['name'],
+                'description' => SampleContent::carousel()[$slot - 1]['description'],
                 'image' => $file,
             ]);
         }
@@ -133,8 +132,11 @@ class PlaceholderContentSeeder extends Seeder
             'seo' => [],
         ];
 
+        PlaceholderImage::store('about/hero-sample.webp', 1920, 820);
+        PlaceholderImage::store('about/story-sample.webp', 1500, 1250);
+
         foreach ($sections as $key => $content) {
-            PageContent::firstOrCreate(['key' => $key], ['content' => $content]);
+            PageContent::firstOrCreate(['key' => $key], ['content' => array_replace_recursive($content, SampleContent::pageContents()[$key] ?? [])]);
         }
     }
 
@@ -149,7 +151,7 @@ class PlaceholderContentSeeder extends Seeder
         foreach ($titles as $slug => $title) {
             LegalPage::firstOrCreate(['slug' => $slug], [
                 'title' => $title,
-                'content' => "<p>[Placeholder] Write your {$title} here from the CMS before launch.</p>",
+                'content' => SampleContent::legalPages()[$slug],
             ]);
         }
     }
@@ -159,7 +161,9 @@ class PlaceholderContentSeeder extends Seeder
         $text = '[Placeholder] Replace this text from the CMS.';
         $service = fn (string $title, string $icon): array => ['icon' => $icon, 'title' => $title, 'description' => $text];
 
-        PageContent::firstOrCreate(['key' => 'services_page'], ['content' => [
+        $sample = SampleContent::pageContents();
+
+        PageContent::firstOrCreate(['key' => 'services_page'], ['content' => array_replace_recursive([
             'headline' => 'Our services',
             'intro' => $text,
             'main_services' => array_map(fn (int $number): array => [
@@ -174,21 +178,16 @@ class PlaceholderContentSeeder extends Seeder
             'process' => array_map(fn (int $number): array => ['title' => "Step {$number}", 'description' => $text], range(1, 4)),
             'cta_heading' => 'Ready to get started?',
             'cta_text' => $text,
-        ]]);
+        ], $sample['services_page'])]);
 
-        PageContent::firstOrCreate(['key' => 'directors_page'], ['content' => ['headline' => 'Our directors', 'intro' => $text]]);
+        PageContent::firstOrCreate(['key' => 'directors_page'], ['content' => array_replace_recursive(['headline' => 'Our directors', 'intro' => $text], $sample['directors_page'])]);
 
         if (Director::query()->exists()) {
             return;
         }
 
-        foreach (range(1, 3) as $number) {
-            Director::create([
-                'name' => "Placeholder director {$number}",
-                'position' => 'Director',
-                'bio' => '[Placeholder] One line about this director.',
-                'sort_order' => $number,
-            ]);
+        foreach (SampleContent::directors() as $index => $director) {
+            Director::create([...$director, 'sort_order' => $index + 1]);
         }
     }
 
@@ -198,13 +197,8 @@ class PlaceholderContentSeeder extends Seeder
             return;
         }
 
-        foreach (range(1, 3) as $number) {
-            Testimonial::create([
-                'name' => "Placeholder client {$number}",
-                'role' => 'Homeowner',
-                'rating' => 5,
-                'quote' => '[Placeholder] Replace with a real client quote before launch.',
-            ]);
+        foreach (SampleContent::testimonials() as $testimonial) {
+            Testimonial::create([...$testimonial, 'rating' => 5]);
         }
     }
 }

@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { PageHeader } from '@/components/site/page-header';
 import { Prose } from '@/components/site/prose';
 import { ResponsiveImage } from '@/components/site/responsive-image';
+import { ThemeSelect } from '@/components/site/theme-select';
 import type { MediaItem, SeoData } from '@/types';
 
 type Job = {
@@ -235,27 +236,21 @@ export default function Career({ settings, jobs, limits }: Props) {
                                     label="Position"
                                     error={errors.job_post_id}
                                 >
-                                    <select
+                                    <ThemeSelect
                                         id="job_post_id"
+                                        emptyLabel="Select a position"
                                         value={data.job_post_id}
-                                        onChange={(event) =>
-                                            setData(
-                                                'job_post_id',
-                                                event.target.value,
-                                            )
+                                        onValueChange={(next) =>
+                                            setData('job_post_id', next)
                                         }
-                                        className={inputClass}
-                                    >
-                                        <option value="">
-                                            Select a position
-                                        </option>
-                                        {jobs.map((job) => (
-                                            <option key={job.id} value={job.id}>
-                                                {job.title}
-                                            </option>
-                                        ))}
-                                        <option value={OTHER}>Other</option>
-                                    </select>
+                                        options={[
+                                            ...jobs.map((job) => ({
+                                                value: String(job.id),
+                                                label: job.title,
+                                            })),
+                                            { value: OTHER, label: 'Other' },
+                                        ]}
+                                    />
                                 </Field>
                             )}
                             {needsPosition && (

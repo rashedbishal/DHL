@@ -18,7 +18,7 @@ beforeEach(function () {
 test('every public page opens', function () {
     $urls = [
         '/', '/about', '/services', '/directors', '/directors/1', '/managing-director', '/media', '/gallery',
-        '/contact', '/career', '/properties', '/upcoming', '/ongoing', '/handover', '/demo-project-1',
+        '/contact', '/career', '/properties', '/upcoming', '/ongoing', '/handover', '/meridian-court',
         '/privacy-policy', '/terms-of-service', '/refund-policy', '/sitemap.xml', '/robots.txt',
     ];
 
@@ -85,7 +85,7 @@ test('search engines get titles, structured data and a sitemap that includes dir
     PageContent::updateOrCreate(['key' => 'seo'], ['content' => ['about' => ['title' => 'Custom about', 'description' => '']]]);
     $this->get('/about')->assertInertia(fn (Assert $page) => $page->where('seo.title', 'Custom about | '.config('app.name')));
 
-    $this->get('/sitemap.xml')->assertSee(url('/directors/1'))->assertSee(url('/demo-project-1'))->assertDontSee('/admin');
+    $this->get('/sitemap.xml')->assertSee(url('/directors/1'))->assertSee(url('/meridian-court'))->assertDontSee('/admin');
 });
 
 test('the pop-up is sent only when switched on, with its link', function () {
