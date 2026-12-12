@@ -57,6 +57,9 @@ class FieldLimits
         'settings.email' => 255,
         'settings.messenger_link' => 255,
         'settings.trade_license' => 50,
+        'settings.office' => 255, // office address, opening hours, copyright line
+        'settings.footer_about' => 500, // site_settings.footer_about is varchar(500)
+        'settings.social_link' => 255,
 
         // Career: job posts and page settings
         'career.job_text' => 100, // title, department, location, experience, salary

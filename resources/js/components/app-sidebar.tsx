@@ -1,5 +1,12 @@
 import { Link } from '@inertiajs/react';
-import { ExternalLink, LayoutGrid } from 'lucide-react';
+import {
+    ExternalLink,
+    FolderKanban,
+    LayoutGrid,
+    Settings2,
+    Sparkles,
+    Tags,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -14,6 +21,10 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard, home } from '@/routes';
+import facilities from '@/routes/admin/facilities';
+import projects from '@/routes/admin/projects';
+import settings from '@/routes/admin/settings';
+import tags from '@/routes/admin/tags';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
@@ -24,6 +35,16 @@ export function AppSidebar() {
             icon: LayoutGrid,
             exact: true,
         },
+    ];
+
+    const listings: NavItem[] = [
+        { title: 'Projects', href: projects.index(), icon: FolderKanban },
+        { title: 'Facilities', href: facilities.index(), icon: Sparkles },
+        { title: 'Tags', href: tags.index(), icon: Tags },
+    ];
+
+    const site: NavItem[] = [
+        { title: 'Settings', href: settings.edit(), icon: Settings2 },
     ];
 
     return (
@@ -42,6 +63,8 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain label="Overview" items={overview} />
+                <NavMain label="Listings" items={listings} />
+                <NavMain label="Website" items={site} />
             </SidebarContent>
 
             <SidebarFooter>

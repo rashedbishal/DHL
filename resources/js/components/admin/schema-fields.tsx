@@ -145,12 +145,21 @@ export function FieldInput({
             className={cn('grid content-start gap-2', wide && 'md:col-span-2')}
         >
             {field.type !== 'repeater' && (
-                <Label htmlFor={id}>
-                    {field.label}
-                    {field.required && (
-                        <span className="text-destructive"> *</span>
-                    )}
-                </Label>
+                <div className="flex items-baseline justify-between gap-3">
+                    <Label htmlFor={id}>
+                        {field.label}
+                        {field.required && (
+                            <span className="text-destructive"> *</span>
+                        )}
+                    </Label>
+                    {field.max !== undefined &&
+                        ['text', 'textarea'].includes(field.type) && (
+                            <span className="text-xs text-muted-foreground tabular-nums">
+                                {typeof value === 'string' ? value.length : 0}/
+                                {field.max}
+                            </span>
+                        )}
+                </div>
             )}
             <Control
                 field={field}

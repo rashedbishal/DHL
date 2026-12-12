@@ -20,9 +20,7 @@ class UpsertAdmin
      */
     public static function passwordRules(): array
     {
-        $policy = Password::min(12)->letters()->mixedCase()->numbers()->symbols();
-
-        return ['required', 'string', 'max:255', app()->isProduction() ? $policy->uncompromised() : $policy];
+        return ['required', 'string', 'max:255', Password::defaults()];
     }
 
     /**

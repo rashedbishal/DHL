@@ -15,6 +15,7 @@ class SiteSetting extends Model
         'header_phone',
         'footer_phone',
         'footer_email',
+        'enquiry_email',
         'whatsapp_number',
         'messenger_link',
         'trade_license_number',

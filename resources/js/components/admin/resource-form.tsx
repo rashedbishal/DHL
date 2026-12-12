@@ -31,10 +31,10 @@ export type ResourceFormProps = {
     } | null;
     groups: FieldGroup[];
     values: Record<string, unknown>;
-    seo: Record<string, unknown> | null;
-    seoFields: FieldDefinition[] | null;
-    sources: OptionSources;
-    media: MediaMap;
+    seo?: Record<string, unknown> | null;
+    seoFields?: FieldDefinition[] | null;
+    sources?: OptionSources;
+    media?: MediaMap;
 };
 
 // Field definitions come from the server, so form values are intentionally loosely typed.
@@ -51,7 +51,7 @@ export function ResourceForm({
     values,
     seo,
     seoFields,
-    sources,
+    sources = {},
     media: initialMedia,
     extraData = {},
     children,
