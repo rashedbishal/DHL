@@ -40,7 +40,7 @@ export function SiteFooter({ site }: { site: SiteData }) {
     const { contact, footer, menus, social } = site;
 
     return (
-        <footer className="bg-ink text-paper">
+        <footer className="public-site-footer bg-ink text-paper">
             <div className="container-site grid gap-14 py-20 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
                 <div className="max-w-sm">
                     <SiteLogo site={site} inverse />

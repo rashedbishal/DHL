@@ -64,7 +64,7 @@
         @fonts
 
         @viteReactRefresh
-        @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        @vite(['resources/css/app.css', 'resources/js/app.tsx'])
 
         <x-inertia::head>
             {{-- Rendered only when SSR is unavailable; SSR emits the same tags from the <Seo> component. --}}

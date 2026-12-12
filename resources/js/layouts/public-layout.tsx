@@ -19,11 +19,17 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     const { site, seo, page } = usePage<LayoutProps>().props;
     const { url } = usePage();
     const overlay = Boolean(page?.overlay_header);
+    const isHome = url.split('?')[0] === '/';
 
     useReveal(url);
 
     return (
-        <div className="flex min-h-screen flex-col bg-sand font-sans text-ink antialiased selection:bg-brass/30">
+        <div
+            className={cn(
+                'public-editorial-shell flex min-h-screen flex-col bg-sand font-sans text-ink antialiased selection:bg-brass/30',
+                isHome && 'public-home-shell',
+            )}
+        >
             <Seo seo={seo} />
             <SiteHeader site={site} overlay={overlay} />
             <main
@@ -36,7 +42,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             >
                 {children}
             </main>
-            <SiteFooter site={site} />
+            {!isHome && <SiteFooter site={site} />}
             <ChatWidgets widgets={site.widgets} />
             <AiChat />
             <PromoPopup />

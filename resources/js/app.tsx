@@ -1,5 +1,6 @@
 import { createInertiaApp } from '@inertiajs/react';
-import type { ComponentType } from 'react';
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
+import { StrictMode, type ComponentType } from 'react';
 import { lazy, Suspense } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -33,6 +34,10 @@ const SettingsLayout = lazyLayout(() => import('@/layouts/settings/layout'));
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
+type InertiaContainer = HTMLElement & {
+    __dhlInertiaRoot?: Root;
+};
+
 void createInertiaApp({
     // Public pages supply complete, CMS-controlled SEO titles; admin pages get a suffix.
     title: (title, page) => {
@@ -57,14 +62,32 @@ void createInertiaApp({
                 return AppLayout;
         }
     },
-    strictMode: true,
-    withApp(app) {
-        return (
-            <TooltipProvider delayDuration={0}>
-                {app}
-                <Toaster />
-            </TooltipProvider>
+    setup({ el, App, props }) {
+        const app = (
+            <StrictMode>
+                <TooltipProvider delayDuration={0}>
+                    <App {...props} />
+                    <Toaster />
+                </TooltipProvider>
+            </StrictMode>
         );
+
+        if (!el) return app;
+
+        const container = el as InertiaContainer;
+        if (container.__dhlInertiaRoot) {
+            container.__dhlInertiaRoot.render(app);
+            return;
+        }
+
+        if (container.hasAttribute('data-server-rendered')) {
+            container.__dhlInertiaRoot = hydrateRoot(container, app);
+            return;
+        }
+
+        const root = createRoot(container);
+        container.__dhlInertiaRoot = root;
+        root.render(app);
     },
     progress: {
         color: '#a67c45',

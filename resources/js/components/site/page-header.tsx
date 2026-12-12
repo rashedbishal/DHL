@@ -21,7 +21,7 @@ export function PageHeader({
     return (
         <header
             className={cn(
-                'border-b border-line pt-10 pb-12 md:pt-14 md:pb-16',
+                'practice-page-header border-b border-line pt-10 pb-12 md:pt-14 md:pb-16',
                 className,
             )}
         >

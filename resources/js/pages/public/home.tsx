@@ -1,11 +1,11 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SmartLink } from '@/components/site/smart-link';
 import type { Slide } from '@/components/site/hero-carousel';
-import type { MediaItem, ProjectCard } from '@/types';
+import type { MediaItem, ProjectCard, SiteData } from '@/types';
 import heroReference from '@/assets/practice/hero-exterior.png';
 import livingReference from '@/assets/practice/living-room.png';
 import wellnessReference from '@/assets/practice/wellness.png';
@@ -88,6 +88,7 @@ function Image({
 
 function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
     const [active, setActive] = useState(0);
+    const heroRef = useRef<HTMLElement>(null);
     const current = slides[active];
     const practiceImages = [
         heroReference,
@@ -95,7 +96,7 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
         wellnessReference,
         interiorReference,
     ];
-    useLayoutEffect(() => {
+    useEffect(() => {
         if (slides.length < 2) return;
         const timer = window.setInterval(
             () => setActive((value) => (value + 1) % slides.length),
@@ -103,14 +104,42 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
         );
         return () => window.clearInterval(timer);
     }, [slides.length]);
+    useEffect(() => {
+        if (
+            !heroRef.current ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        )
+            return;
+        const activeImage = heroRef.current.querySelector<HTMLElement>(
+            '.practice-hero-image.is-active',
+        );
+        if (!activeImage) return;
+        const tween = gsap.fromTo(
+            activeImage,
+            { opacity: 0, scale: 1.08, filter: 'saturate(.4) blur(3px)' },
+            {
+                opacity: 1,
+                scale: 1.02,
+                filter: 'saturate(.72) blur(0px)',
+                duration: 1.4,
+                ease: 'power3.out',
+            },
+        );
+        return () => {
+            tween.kill();
+        };
+    }, [active]);
     return (
-        <section className="practice-hero practice-dark">
-            <div
-                className="practice-hero-image"
-                style={{
-                    backgroundImage: `url(${practiceImages[active % practiceImages.length]})`,
-                }}
-            />
+        <section ref={heroRef} className="practice-hero practice-dark">
+            <div className="practice-hero-images" aria-hidden="true">
+                {practiceImages.map((image, index) => (
+                    <div
+                        className={`practice-hero-image ${index === active % practiceImages.length ? 'is-active' : ''}`}
+                        key={image}
+                        style={{ backgroundImage: `url(${image})` }}
+                    />
+                ))}
+            </div>
             <div className="practice-shade" />
             <div className="practice-hero-copy practice-hero-reveal">
                 <p>
@@ -143,6 +172,98 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
                 </div>
             )}
         </section>
+    );
+}
+
+function ProjectsSlider({ projects }: { projects: ProjectCard[] }) {
+    const [active, setActive] = useState(0);
+    const pointerStart = useRef<number | null>(null);
+    const projectImages = [
+        interiorReference,
+        livingReference,
+        wellnessReference,
+        heroReference,
+    ];
+    useEffect(() => {
+        if (projects.length < 2) return;
+        const timer = window.setInterval(
+            () => setActive((value) => (value + 1) % projects.length),
+            5500,
+        );
+        return () => window.clearInterval(timer);
+    }, [projects.length]);
+    const move = (direction: number) =>
+        setActive(
+            (value) => (value + direction + projects.length) % projects.length,
+        );
+    const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+        if (pointerStart.current === null) return;
+        const delta = event.clientX - pointerStart.current;
+        if (Math.abs(delta) > 45) move(delta < 0 ? 1 : -1);
+        pointerStart.current = null;
+    };
+    const project = projects[active];
+    if (!project) return null;
+    return (
+        <div
+            className="practice-project-slider"
+            onPointerDown={(event) => {
+                pointerStart.current = event.clientX;
+                event.currentTarget.setPointerCapture?.(event.pointerId);
+            }}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={() => {
+                pointerStart.current = null;
+            }}
+        >
+            <div className="practice-project-slide" key={project.id}>
+                <div className="practice-project-image">
+                    <img
+                        src={projectImages[active % projectImages.length]}
+                        alt={project.title}
+                    />
+                </div>
+                <div className="practice-project-info">
+                    <span>{project.status.label}</span>
+                    <h3>{project.title}</h3>
+                    <p>
+                        {project.address ||
+                            project.location ||
+                            'Explore this residence'}
+                    </p>
+                    <SmartLink href={project.url} className="practice-pill">
+                        View project <span>↗</span>
+                    </SmartLink>
+                </div>
+            </div>
+            <div className="practice-project-controls">
+                <button
+                    type="button"
+                    onClick={() => move(-1)}
+                    aria-label="Previous project"
+                >
+                    ←
+                </button>
+                <span className="practice-project-progress">
+                    <i
+                        style={{
+                            transform: `scaleX(${(active + 1) / projects.length})`,
+                        }}
+                    />
+                </span>
+                <span>
+                    {String(active + 1).padStart(2, '0')} /{' '}
+                    {String(projects.length).padStart(2, '0')}
+                </span>
+                <button
+                    type="button"
+                    onClick={() => move(1)}
+                    aria-label="Next project"
+                >
+                    →
+                </button>
+            </div>
+        </div>
     );
 }
 
@@ -205,8 +326,9 @@ export default function Home({
     testimonials,
 }: Props) {
     const root = useRef<HTMLDivElement>(null);
-    const [first] = featured;
-    useLayoutEffect(() => {
+    const { site } = usePage<{ site: SiteData }>().props;
+    useEffect(() => {
+        if (typeof window === 'undefined' || !root.current) return;
         const lenis = new Lenis({
             duration: 1.15,
             smoothWheel: true,
@@ -230,7 +352,7 @@ export default function Home({
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
                 return;
             gsap.fromTo(
-                '.practice-hero-image',
+                '.practice-hero-image.is-active',
                 { scale: 1.13 },
                 { scale: 1.02, duration: 2.5, ease: 'power3.out' },
             );
@@ -261,6 +383,24 @@ export default function Home({
                                 trigger: element,
                                 start: 'top 82%',
                                 once: true,
+                            },
+                        },
+                    ),
+                );
+            gsap.utils
+                .toArray<HTMLElement>('.practice-vision-expand')
+                .forEach((frame) =>
+                    gsap.fromTo(
+                        frame,
+                        { clipPath: 'inset(0 8% 0 8% round 26px)' },
+                        {
+                            clipPath: 'inset(0 0% 0 0% round 0px)',
+                            ease: 'none',
+                            scrollTrigger: {
+                                trigger: frame,
+                                start: 'top 90%',
+                                end: 'top 20%',
+                                scrub: true,
                             },
                         },
                     ),
@@ -425,46 +565,17 @@ export default function Home({
                             <em>point of view.</em>
                         </Display>
                     </div>
-                    <div className="practice-residence-stage">
-                        <Image
-                            media={null}
-                            fallback={interiorReference}
-                            alt="Featured project interior"
-                            className="practice-residence-side practice-residence-left"
-                        />
-                        <div className="practice-residence-center">
-                            <Image
-                                media={null}
-                                fallback={interiorReference}
-                                alt={first?.title ?? 'Featured residence'}
-                            />
-                            {first && (
-                                <SmartLink
-                                    href={first.url}
-                                    className="practice-residence-link"
-                                >
-                                    {first.title} <span>↗</span>
-                                </SmartLink>
-                            )}
-                        </div>
-                        <Image
-                            media={null}
-                            fallback={wellnessReference}
-                            alt="Featured project"
-                            className="practice-residence-side practice-residence-right"
-                        />
-                    </div>
+                    <ProjectsSlider projects={featured} />
                 </div>
             </section>
             <section className="practice-section practice-vision">
                 <div className="practice-shell">
                     <Label number="06">A way of living</Label>
-                    <div className="practice-vision-grid">
+                    <div className="practice-vision-stage practice-vision-expand">
                         <Image
                             media={null}
                             fallback={livingReference}
                             alt="Light-filled living space"
-                            className="practice-image-reveal"
                         />
                         <div className="practice-vision-copy practice-reveal">
                             <Display>
@@ -572,6 +683,60 @@ export default function Home({
                         )}
                     </Display>
                     <Pill href="/contact">Contact us</Pill>
+                </div>
+                <footer className="practice-closing-footer">
+                    <div>
+                        <strong>{site.name}</strong>
+                        {(site.footer.about || site.tagline) && (
+                            <p>{site.footer.about || site.tagline}</p>
+                        )}
+                    </div>
+                    <div>
+                        <span>Explore</span>
+                        {(site.menus.footer_primary ?? [])
+                            .slice(0, 4)
+                            .map((link) => (
+                                <SmartLink
+                                    key={link.id}
+                                    href={link.url}
+                                    newTab={link.new_tab}
+                                >
+                                    {link.label}
+                                </SmartLink>
+                            ))}
+                    </div>
+                    <div>
+                        <span>Contact</span>
+                        {site.contact.email && (
+                            <a href={`mailto:${site.contact.email}`}>
+                                {site.contact.email}
+                            </a>
+                        )}
+                        {(site.contact.phone_secondary ||
+                            site.contact.phone) && (
+                            <a
+                                href={`tel:${(site.contact.phone_secondary || site.contact.phone)?.replace(/[^\d+]/g, '')}`}
+                            >
+                                {site.contact.phone_secondary ||
+                                    site.contact.phone}
+                            </a>
+                        )}
+                        {site.contact.address && <p>{site.contact.address}</p>}
+                    </div>
+                </footer>
+                <div className="practice-closing-legal">
+                    <span>{site.footer.copyright}</span>
+                    <span>
+                        {(site.menus.footer_legal ?? []).map((link) => (
+                            <SmartLink
+                                key={link.id}
+                                href={link.url}
+                                newTab={link.new_tab}
+                            >
+                                {link.label}
+                            </SmartLink>
+                        ))}
+                    </span>
                 </div>
             </section>
         </div>
