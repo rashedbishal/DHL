@@ -15,6 +15,7 @@ use App\Models\Visual\ProjectImage;
 use App\Services\FieldLimits;
 use App\Services\ImageOptimizer;
 use App\Support\ProjectLinks;
+use App\Support\ReservedSlugs;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -79,6 +80,7 @@ class ProjectController extends Controller
             ['key' => 'images', 'label' => 'Photos', 'type' => 'number'],
         ], fn (Project $project): array => [
             'thumbnail' => $project->image ? ['url' => $project->image->getAttribute('path')] : null,
+            'view_url' => '/'.$project->getAttribute('slug'),
             'name' => $project->getAttribute('name'),
             'code' => $project->project_id,
             'type' => $project->projectType->getAttribute('name'),
@@ -291,6 +293,13 @@ class ProjectController extends Controller
     {
         return function (string $attribute, mixed $value, Closure $fail) use ($project): void {
             $slug = Str::slug((string) $value);
+
+            if (ReservedSlugs::has($slug)) {
+                $fail('The site already has a page at /'.$slug.', so a project with this name could not be opened.');
+
+                return;
+            }
+
             $taken = Project::query()->where('slug', $slug)->whereKeyNot($project->id ?? 0)->exists();
 
             if ($slug === '' || $taken) {
@@ -473,6 +482,7 @@ class ProjectController extends Controller
             'project' => $project ? [
                 'id' => $project->id,
                 'name' => $project->getAttribute('name'),
+                'url' => '/'.$project->getAttribute('slug'),
                 'thumbnail_url' => $project->image?->getAttribute('path'),
                 'images' => $project->projectImages->map(fn (ProjectImage $image): array => [
                     'id' => $image->getKey(),

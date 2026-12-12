@@ -66,7 +66,7 @@ trait SavesContent
 
     /**
      * @param  array{title: string, singular: string, description?: string, index: ?string}  $resource
-     * @param  array{id: int|string, title: string, can_delete?: bool}|null  $item
+     * @param  array{id: int|string, title: string, can_delete?: bool, view_url?: string}|null  $item
      * @param  array<int, array<string, mixed>>  $groups
      * @param  array<string, mixed>  $values
      */

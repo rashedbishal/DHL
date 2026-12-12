@@ -63,6 +63,7 @@ class SiteData
                 'primary_heading' => 'Quick links',
                 'secondary_heading' => 'Properties',
                 'show_social' => true,
+                'trade_license' => $settings->trade_license_number,
                 'copyright' => str_replace('{year}', (string) now()->year, (string) ($settings->copyright_text ?? '© {year} '.$name)),
             ],
             'theme' => ['primary' => '#1d2a26', 'accent' => '#a67c45', 'surface' => '#f6f2ec'],

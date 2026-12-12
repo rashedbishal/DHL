@@ -58,6 +58,7 @@ export type SiteData = {
         primary_heading: string | null;
         secondary_heading: string | null;
         show_social: boolean;
+        trade_license: string | null;
         copyright: string;
     };
     theme: { primary: string; accent: string; surface: string };
@@ -78,82 +79,14 @@ export type SiteData = {
 
 export type Labelled = { value: string; label: string };
 
-export type PropertyCard = {
-    id: number;
-    title: string;
-    slug: string;
-    url: string;
-    listing_type: Labelled;
-    status: Labelled;
-    price: number | null;
-    currency: string;
-    price_formatted: string | null;
-    bedrooms: number | null;
-    bathrooms: number | null;
-    area: string | null;
-    area_unit: string;
-    is_featured: boolean;
-    property_type?: string;
-    location?: string;
-    thumbnail?: MediaItem | null;
-};
-
-export type PropertyDetail = PropertyCard & {
-    reference_code: string | null;
-    short_description: string | null;
-    description_html: string;
-    address: string | null;
-    location_full: string;
-    location_url: string;
-    property_type_url: string;
-    land_area: string | null;
-    land_area_unit: string | null;
-    year_built: number | null;
-    latitude: number | null;
-    longitude: number | null;
-    published_at: string | null;
-    images: MediaItem[];
-    floor_plans: {
-        id: number;
-        title: string;
-        area_label: string | null;
-        description: string | null;
-        media: MediaItem;
-    }[];
-    specifications: { label: string; value: string }[];
-    amenities: { name: string; icon: string | null }[];
-    video: {
-        type: 'upload' | 'youtube' | 'vimeo';
-        url: string;
-        mime_type: string | null;
-    } | null;
-    project: { title: string; url: string } | null;
-};
-
 export type ProjectCard = {
     id: number;
     title: string;
-    slug: string;
     url: string;
-    tagline: string | null;
-    short_description: string | null;
     status: Labelled;
+    address?: string | null;
     location?: string | null;
-    starting_price_formatted: string | null;
-    completion_date: string | null;
-    cover_image?: MediaItem | null;
-};
-
-export type PostCard = {
-    id: number;
-    title: string;
-    slug: string;
-    url: string;
-    excerpt: string;
-    published_at: string | null;
-    published_at_formatted: string | null;
-    reading_minutes: number;
-    category?: { name: string; url: string } | null;
+    location_id?: number;
     cover_image?: MediaItem | null;
 };
 
@@ -173,10 +106,4 @@ export type Paginated<T> = {
         to?: number | null;
     } | null;
     links: PaginationLink[];
-};
-
-export type Section<T = Record<string, unknown>> = {
-    id: number;
-    type: string;
-    data: T;
 };

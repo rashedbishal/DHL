@@ -88,20 +88,13 @@ export function SiteFooter({ site }: { site: SiteData }) {
                                 {contact.address}
                             </p>
                         )}
-                        {contact.phone && (
+                        {/* The footer has its own number; the header's is the fallback. */}
+                        {(contact.phone_secondary || contact.phone) && (
                             <a
-                                href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
+                                href={`tel:${(contact.phone_secondary || contact.phone)!.replace(/[^\d+]/g, '')}`}
                                 className="hover:text-paper"
                             >
-                                {contact.phone}
-                            </a>
-                        )}
-                        {contact.phone_secondary && (
-                            <a
-                                href={`tel:${contact.phone_secondary.replace(/[^\d+]/g, '')}`}
-                                className="hover:text-paper"
-                            >
-                                {contact.phone_secondary}
+                                {contact.phone_secondary || contact.phone}
                             </a>
                         )}
                         {contact.email && (
@@ -122,7 +115,14 @@ export function SiteFooter({ site }: { site: SiteData }) {
             </div>
             <div className="border-t border-paper/10">
                 <div className="container-site flex flex-col gap-4 py-6 text-sm text-paper/50 md:flex-row md:items-center md:justify-between">
-                    <p>{footer.copyright}</p>
+                    <p>
+                        {footer.copyright}
+                        {footer.trade_license && (
+                            <span className="block">
+                                Trade License No: {footer.trade_license}
+                            </span>
+                        )}
+                    </p>
                     {(menus.footer_legal ?? []).length > 0 && (
                         <ul className="flex flex-wrap gap-x-6 gap-y-2">
                             {menus.footer_legal.map((link) => (

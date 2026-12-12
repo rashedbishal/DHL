@@ -10,10 +10,8 @@
 
     // Preload the largest above-the-fold image so it is discovered before JavaScript runs (LCP).
     $lcpImage = match ($page['component'] ?? null) {
-        'public/page' => ($props['sections'][0]['type'] ?? null) === 'hero' ? ($props['sections'][0]['data']['background_image'] ?? null) : null,
-        'public/properties/show' => $props['property']['thumbnail'] ?? ($props['property']['images'][0] ?? null),
+        'public/home' => $props['slides'][0]['image'] ?? null,
         'public/projects/show' => $props['project']['cover_image'] ?? null,
-        'public/blog/show' => $props['post']['cover_image'] ?? null,
         default => null,
     };
 @endphp

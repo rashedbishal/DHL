@@ -32,7 +32,7 @@ class ErrorPage
             return Inertia::render('public/error', [
                 'status' => $status,
                 'site' => app(SiteData::class)->get(),
-                'seo' => Seo::basic(self::title($status), noindex: true),
+                'seo' => Seo::fallback(self::title($status)),
             ])->toResponse($request)->setStatusCode($status);
         } catch (\Throwable) {
             return $response;

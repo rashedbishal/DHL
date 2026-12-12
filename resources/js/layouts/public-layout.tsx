@@ -1,6 +1,8 @@
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import { AiChat } from '@/components/site/ai-chat';
 import { ChatWidgets } from '@/components/site/chat-widgets';
+import { PromoPopup } from '@/components/site/promo-popup';
 import { Seo } from '@/components/site/seo';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
@@ -36,6 +38,8 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             </main>
             <SiteFooter site={site} />
             <ChatWidgets widgets={site.widgets} />
+            <AiChat />
+            <PromoPopup />
         </div>
     );
 }

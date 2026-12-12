@@ -40,7 +40,7 @@ class SecurityHeaders
                 "media-src 'self' blob: https:",
                 "font-src 'self' data:",
                 "connect-src 'self'",
-                'frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com',
+                'frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://maps.google.com',
                 "object-src 'none'",
                 "base-uri 'self'",
                 "form-action 'self'",

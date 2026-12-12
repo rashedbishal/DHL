@@ -58,11 +58,6 @@ export function ProjectCard({
                             {project.title}
                         </Link>
                     </h3>
-                    {project.tagline && (
-                        <p className="mt-2 max-w-md text-sm text-paper/75">
-                            {project.tagline}
-                        </p>
-                    )}
                 </div>
                 <span className="hidden size-12 shrink-0 items-center justify-center rounded-full border border-paper/40 transition-colors duration-300 group-hover:bg-paper group-hover:text-ink sm:inline-flex">
                     <ArrowUpRight

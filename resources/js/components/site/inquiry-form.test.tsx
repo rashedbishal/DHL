@@ -43,37 +43,17 @@ describe('InquiryForm', () => {
         form.submit.mockReset();
     });
 
-    it('asks how we can help on a general enquiry', () => {
+    it('asks for the four details, all required', () => {
         render(<InquiryForm />);
 
-        expect(screen.getByLabelText('Full name')).toBeRequired();
-        expect(screen.getByLabelText('Email')).toBeRequired();
-        expect(screen.getByLabelText('Phone (optional)')).not.toBeRequired();
-        expect(screen.getByLabelText('How can we help?')).toBeInTheDocument();
-        expect(screen.queryByLabelText('Preferred date')).toBeNull();
-        expect(screen.queryByRole('radio')).toBeNull();
-    });
-
-    it('marks the message optional on property enquiries', () => {
-        render(<InquiryForm type="property" propertyId={5} />);
-
-        expect(screen.getByLabelText('Message (optional)')).toBeInTheDocument();
-    });
-
-    it('adds date and time fields when a viewing is requested', async () => {
-        render(<InquiryForm type="property" propertyId={5} allowViewing />);
-
-        expect(
-            screen.getByRole('radio', { name: 'Ask a question' }),
-        ).toBeChecked();
-        expect(screen.queryByLabelText('Preferred date')).toBeNull();
-
-        await userEvent.click(
-            screen.getByRole('radio', { name: 'Request a viewing' }),
-        );
-
-        expect(screen.getByLabelText('Preferred date')).toBeRequired();
-        expect(screen.getByLabelText('Time')).toHaveValue('');
+        for (const label of [
+            'Full name',
+            'Email',
+            'Phone',
+            'How can we help?',
+        ]) {
+            expect(screen.getByLabelText(label)).toBeRequired();
+        }
     });
 
     it('hides the spam trap field from people and assistive technology', () => {
@@ -86,7 +66,7 @@ describe('InquiryForm', () => {
     });
 
     it('submits the entered details to the enquiry endpoint', async () => {
-        render(<InquiryForm type="property" propertyId={5} />);
+        render(<InquiryForm />);
 
         await userEvent.type(
             screen.getByLabelText('Full name'),
@@ -110,9 +90,8 @@ describe('InquiryForm', () => {
     it('shows server errors and links them to their fields', () => {
         form.errors = {
             email: 'The email field is required.',
-            property_id: 'This property is no longer available.',
         };
-        render(<InquiryForm type="property" propertyId={5} />);
+        render(<InquiryForm />);
 
         const email = screen.getByLabelText('Email');
 
@@ -120,9 +99,6 @@ describe('InquiryForm', () => {
         expect(email).toHaveAccessibleDescription(
             'The email field is required.',
         );
-        expect(
-            screen.getByText('This property is no longer available.'),
-        ).toBeInTheDocument();
     });
 
     it('disables the button while sending', () => {

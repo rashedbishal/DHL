@@ -1,5 +1,5 @@
 import { Head, Link, setLayoutProps, useForm } from '@inertiajs/react';
-import { Loader2 } from 'lucide-react';
+import { ExternalLink, Loader2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { AdminPage, selectClass } from '@/components/admin/admin-page';
@@ -52,6 +52,7 @@ type Values = Record<TextKey, string> & {
 type Project = {
     id: number;
     name: string;
+    url: string;
     thumbnail_url: string | null;
     images: { id: number; url: string }[];
 };
@@ -501,6 +502,17 @@ function ProjectForm({
                         )}
                         {project ? 'Save changes' : 'Create project'}
                     </Button>
+                    {project && (
+                        <Button asChild variant="outline">
+                            <a
+                                href={project.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <ExternalLink /> View on website
+                            </a>
+                        </Button>
+                    )}
                     <Button asChild variant="ghost">
                         <Link href={projects.index()}>Back to projects</Link>
                     </Button>

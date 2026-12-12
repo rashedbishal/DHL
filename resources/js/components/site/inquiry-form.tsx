@@ -5,13 +5,7 @@ import { useId, useState } from 'react';
 import { store } from '@/routes/contact';
 import { cn } from '@/lib/utils';
 
-type InquiryType = 'general' | 'property' | 'viewing';
-
 type Props = {
-    type?: InquiryType;
-    propertyId?: number;
-    projectId?: number;
-    allowViewing?: boolean;
     tone?: 'light' | 'dark';
     submitLabel?: string;
     /** Single-column layout for narrow sidebars. */
@@ -54,10 +48,6 @@ function Field({
 }
 
 export function InquiryForm({
-    type = 'general',
-    propertyId,
-    projectId,
-    allowViewing = false,
     tone = 'light',
     submitLabel = 'Send enquiry',
     compact = false,
@@ -66,15 +56,10 @@ export function InquiryForm({
     const uid = useId();
     const [sent, setSent] = useState(false);
     const form = useForm({
-        type: type as InquiryType,
         name: '',
         email: '',
         phone: '',
         message: '',
-        preferred_date: '',
-        preferred_time: '',
-        property_id: propertyId ?? null,
-        project_id: projectId ?? null,
         website: '',
     });
 
@@ -132,7 +117,6 @@ export function InquiryForm({
         );
     }
 
-    const isViewing = form.data.type === 'viewing';
     const describe = (field: keyof typeof form.errors) =>
         form.errors[field] ? `${uid}-${field}-error` : undefined;
 
@@ -146,44 +130,6 @@ export function InquiryForm({
                 className,
             )}
         >
-            {allowViewing && (
-                <fieldset className="sm:col-span-2">
-                    <legend className="sr-only">Enquiry type</legend>
-                    <div className="flex flex-wrap gap-2">
-                        {(
-                            [
-                                ['property', 'Ask a question'],
-                                ['viewing', 'Request a viewing'],
-                            ] as const
-                        ).map(([value, label]) => (
-                            <label
-                                key={value}
-                                className={cn(
-                                    'cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold tracking-[0.12em] uppercase transition-colors has-focus-visible:outline-2 has-focus-visible:outline-brass',
-                                    form.data.type === value
-                                        ? tone === 'dark'
-                                            ? 'border-paper bg-paper text-ink'
-                                            : 'border-ink bg-ink text-paper'
-                                        : tone === 'dark'
-                                          ? 'border-paper/30 text-paper/80'
-                                          : 'border-line text-stone',
-                                )}
-                            >
-                                <input
-                                    type="radio"
-                                    name="inquiry-type"
-                                    value={value}
-                                    checked={form.data.type === value}
-                                    onChange={() => form.setData('type', value)}
-                                    className="sr-only"
-                                />
-                                {label}
-                            </label>
-                        ))}
-                    </div>
-                </fieldset>
-            )}
-
             <Field
                 id={`${uid}-name`}
                 label="Full name"
@@ -198,7 +144,7 @@ export function InquiryForm({
                     }
                     autoComplete="name"
                     required
-                    maxLength={120}
+                    maxLength={100}
                     aria-invalid={Boolean(form.errors.name)}
                     aria-describedby={describe('name')}
                     className={inputClass}
@@ -219,7 +165,7 @@ export function InquiryForm({
                     }
                     autoComplete="email"
                     required
-                    maxLength={255}
+                    maxLength={254}
                     aria-invalid={Boolean(form.errors.email)}
                     aria-describedby={describe('email')}
                     className={inputClass}
@@ -227,7 +173,7 @@ export function InquiryForm({
             </Field>
             <Field
                 id={`${uid}-phone`}
-                label="Phone (optional)"
+                label="Phone"
                 error={form.errors.phone}
                 tone={tone}
             >
@@ -239,78 +185,18 @@ export function InquiryForm({
                         form.setData('phone', event.target.value)
                     }
                     autoComplete="tel"
-                    maxLength={40}
+                    required
+                    maxLength={20}
                     aria-invalid={Boolean(form.errors.phone)}
                     aria-describedby={describe('phone')}
                     className={inputClass}
                 />
             </Field>
 
-            {isViewing ? (
-                <div className="grid grid-cols-2 gap-4">
-                    <Field
-                        id={`${uid}-date`}
-                        label="Preferred date"
-                        error={form.errors.preferred_date}
-                        tone={tone}
-                    >
-                        <input
-                            id={`${uid}-date`}
-                            type="date"
-                            value={form.data.preferred_date}
-                            onChange={(event) =>
-                                form.setData(
-                                    'preferred_date',
-                                    event.target.value,
-                                )
-                            }
-                            required
-                            aria-invalid={Boolean(form.errors.preferred_date)}
-                            aria-describedby={describe('preferred_date')}
-                            className={inputClass}
-                        />
-                    </Field>
-                    <Field
-                        id={`${uid}-time`}
-                        label="Time"
-                        error={form.errors.preferred_time}
-                        tone={tone}
-                    >
-                        <select
-                            id={`${uid}-time`}
-                            value={form.data.preferred_time}
-                            onChange={(event) =>
-                                form.setData(
-                                    'preferred_time',
-                                    event.target.value,
-                                )
-                            }
-                            className={cn(
-                                inputClass,
-                                tone === 'dark' && '[&>option]:text-ink',
-                            )}
-                        >
-                            <option value="">Any time</option>
-                            <option value="morning">Morning</option>
-                            <option value="afternoon">Afternoon</option>
-                            <option value="evening">Evening</option>
-                        </select>
-                    </Field>
-                </div>
-            ) : (
-                !compact && (
-                    <div className="hidden sm:block" aria-hidden="true" />
-                )
-            )}
-
             <div className="sm:col-span-2">
                 <Field
                     id={`${uid}-message`}
-                    label={
-                        type === 'general'
-                            ? 'How can we help?'
-                            : 'Message (optional)'
-                    }
+                    label="How can we help?"
                     error={form.errors.message}
                     tone={tone}
                 >
@@ -321,12 +207,21 @@ export function InquiryForm({
                             form.setData('message', event.target.value)
                         }
                         rows={4}
-                        maxLength={3000}
+                        required
+                        maxLength={255}
                         aria-invalid={Boolean(form.errors.message)}
                         aria-describedby={describe('message')}
                         className={cn(inputClass, 'h-auto resize-y py-3')}
                     />
                 </Field>
+                <p
+                    className={cn(
+                        'mt-1 text-right text-xs tabular-nums',
+                        tone === 'dark' ? 'text-paper/50' : 'text-stone',
+                    )}
+                >
+                    {form.data.message.length}/255
+                </p>
             </div>
 
             {/* Honeypot: hidden from people and assistive technology. */}
@@ -345,12 +240,6 @@ export function InquiryForm({
                     }
                 />
             </div>
-
-            {(form.errors.property_id || form.errors.type) && (
-                <p className="text-sm text-[#b3261e] sm:col-span-2">
-                    {form.errors.property_id || form.errors.type}
-                </p>
-            )}
 
             <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
                 <p

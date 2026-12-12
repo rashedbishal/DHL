@@ -64,6 +64,11 @@ class AppServiceProvider extends ServiceProvider
 
     protected function configureRateLimiting(): void
     {
+        RateLimiter::for('chat', fn (Request $request): array => [
+            Limit::perMinute(10)->by('chat-minute|'.$request->ip()),
+            Limit::perDay(200)->by('chat-day|'.$request->ip()),
+        ]);
+
         RateLimiter::for('inquiries', fn (Request $request): array => [
             Limit::perMinute(3)->by('inquiry-minute|'.$request->ip()),
             Limit::perDay(30)->by('inquiry-day|'.$request->ip()),

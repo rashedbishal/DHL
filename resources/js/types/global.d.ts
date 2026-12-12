@@ -14,6 +14,8 @@ declare module '@inertiajs/core' {
             auth: Auth;
             site: SiteData;
             sidebarOpen: boolean;
+            popup: { image: string; link: string | null } | null;
+            chat: { enabled: boolean; max: number };
             [key: string]: unknown;
         };
     }

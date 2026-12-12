@@ -5,7 +5,12 @@ type Data = {
     eyebrow: string | null;
     heading: string | null;
     subheading: string | null;
-    items: { title: string; description: string | null }[];
+    items: {
+        title: string;
+        description: string | null;
+        /** Replaces the running number when given. */
+        stat?: string | null;
+    }[];
 };
 
 export function FeaturesSection({ data, headingAs }: SectionProps<Data>) {
@@ -34,7 +39,8 @@ export function FeaturesSection({ data, headingAs }: SectionProps<Data>) {
                             data-reveal
                         >
                             <span className="font-display text-lg text-brass italic">
-                                {String(index + 1).padStart(2, '0')}
+                                {item.stat ||
+                                    String(index + 1).padStart(2, '0')}
                             </span>
                             <ItemHeading className="mt-4 font-display text-2xl text-ink">
                                 {item.title}

@@ -1,48 +1,69 @@
-import { Link } from '@inertiajs/react';
-import { Download } from 'lucide-react';
+import { usePage } from '@inertiajs/react';
+import { Check } from 'lucide-react';
 import { SiteBreadcrumbs } from '@/components/site/breadcrumbs';
 import { InquiryForm } from '@/components/site/inquiry-form';
-import { PropertyCard } from '@/components/site/property-card';
-import { Prose } from '@/components/site/prose';
 import { ResponsiveImage } from '@/components/site/responsive-image';
 import { RichHeading } from '@/components/site/rich-heading';
 import { ImageGallery } from '@/components/site/sections/gallery';
-import { VideoPlayer } from '@/components/site/video-player';
-import type {
-    MediaItem,
-    ProjectCard,
-    PropertyCard as PropertyCardData,
-    SeoData,
-} from '@/types';
+import { SiteButton } from '@/components/site/site-button';
+import type { MediaItem, SeoData } from '@/types';
 
 type Props = {
-    project: ProjectCard & {
-        description_html: string;
-        developer: string | null;
+    project: {
+        title: string;
+        code: string;
+        status: string;
         address: string | null;
-        location_url: string | null;
-        total_units: number | null;
+        description: string | null;
+        surroundings: string | null;
+        size: string | null;
+        floors: string | null;
+        construction_start_date: string | null;
+        handover_date: string | null;
+        details: Record<string, string | null>;
+        facilities: string[];
+        cover_image: MediaItem | null;
         images: MediaItem[];
-        brochure_url: string | null;
-        video: { type: string; url: string } | null;
-        latitude: number | null;
-        longitude: number | null;
+        video_url: string | null;
+        map_url: string | null;
+        map_embeds: boolean;
     };
-    properties: PropertyCardData[];
-    seo: SeoData;
 };
 
-export default function ProjectShow({ project, properties, seo }: Props) {
-    const facts = [
-        ['Status', project.status.label],
-        ['Developer', project.developer],
-        ['Location', project.location],
-        ['Completion', project.completion_date],
-        ['Units', project.total_units],
-        ['Starting from', project.starting_price_formatted],
-    ].filter(
-        ([, value]) => value !== null && value !== undefined && value !== '',
-    ) as [string, string | number][];
+/** A bare number is square feet; anything else is shown as typed. */
+const area = (value: string | null) =>
+    value && /^[\d,.\s]+$/.test(value) ? `${value.trim()} sq ft` : value;
+
+type Fact = [string, string | null];
+
+function Facts({ title, facts }: { title: string; facts: Fact[] }) {
+    const filled = facts.filter(([, value]) => value);
+
+    if (filled.length === 0) {
+        return null;
+    }
+
+    return (
+        <section className="mt-14">
+            <h2 className="font-display text-3xl text-ink">{title}</h2>
+            <dl className="mt-5 grid gap-x-8 sm:grid-cols-2">
+                {filled.map(([label, value]) => (
+                    <div
+                        key={label}
+                        className="flex justify-between gap-6 border-t border-line py-3"
+                    >
+                        <dt className="text-stone">{label}</dt>
+                        <dd className="text-right text-ink">{value}</dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+    );
+}
+
+export default function ProjectShow({ project }: Props) {
+    const { seo } = usePage<{ seo: SeoData }>().props;
+    const { details } = project;
 
     return (
         <article>
@@ -63,120 +84,143 @@ export default function ProjectShow({ project, properties, seo }: Props) {
                         tone="light"
                         className="mb-8"
                     />
-                    <p className="eyebrow text-paper/80">
-                        {project.status.label}
-                    </p>
+                    <p className="eyebrow text-paper/80">{project.status}</p>
                     <RichHeading
                         as="h1"
                         text={project.title}
                         className="mt-4 max-w-4xl text-5xl text-paper md:text-7xl"
                     />
-                    {project.tagline && (
+                    {project.address && (
                         <p className="mt-5 max-w-2xl text-lg text-paper/80">
-                            {project.tagline}
+                            {project.address}
                         </p>
                     )}
                 </div>
             </header>
 
-            <div className="container-site grid gap-14 py-16 lg:grid-cols-12">
-                <div className="lg:col-span-8">
-                    {project.short_description && (
-                        <p className="text-2xl leading-relaxed text-ink">
-                            {project.short_description}
+            <div className="container-site grid gap-16 py-16 lg:grid-cols-[2fr_1fr]">
+                <div className="min-w-0">
+                    {project.description && (
+                        <p className="text-lg leading-relaxed whitespace-pre-line text-stone">
+                            {project.description}
                         </p>
                     )}
-                    <Prose html={project.description_html} className="mt-8" />
-                    {project.images.length > 0 && (
-                        <div className="mt-14">
-                            <h2 className="mb-8 font-display text-3xl text-ink">
-                                Gallery
+                    <p className="mt-4 text-sm text-stone">
+                        Project ID: {project.code}
+                    </p>
+
+                    <Facts
+                        title="At a glance"
+                        facts={[
+                            ['Size', project.size],
+                            ['Floors', project.floors],
+                            [
+                                'Construction start',
+                                project.construction_start_date,
+                            ],
+                            ['Handover', project.handover_date || 'TBA'],
+                        ]}
+                    />
+                    <Facts
+                        title="Unit details"
+                        facts={[
+                            ['Apartment size', area(details.apartment_size)],
+                            ['Bedroom', details.bedroom],
+                            ['Bathroom', details.bathroom],
+                            ['Balcony', details.balcony],
+                            ['Kitchen', details.kitchen],
+                            ['Living / dining', details.living_dining],
+                            ['Parking', details.parking],
+                            ['Garage number', details.garage_no],
+                            ['Garage size', area(details.garage_size)],
+                            ['Direction', details.apartment_direction],
+                        ]}
+                    />
+
+                    {project.facilities.length > 0 && (
+                        <section className="mt-14">
+                            <h2 className="font-display text-3xl text-ink">
+                                Facilities
                             </h2>
-                            <ImageGallery images={project.images} />
-                        </div>
+                            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                                {project.facilities.map((facility) => (
+                                    <li key={facility} className="flex gap-3">
+                                        <Check
+                                            className="mt-1 size-4 shrink-0 text-brass"
+                                            aria-hidden="true"
+                                        />
+                                        {facility}
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
                     )}
-                    {project.video && (
-                        <div className="mt-14">
-                            <h2 className="mb-8 font-display text-3xl text-ink">
-                                Video
+
+                    {project.surroundings && (
+                        <section className="mt-14">
+                            <h2 className="font-display text-3xl text-ink">
+                                Surroundings
                             </h2>
-                            <VideoPlayer
-                                title={project.title}
-                                source={project.video.type}
-                                url={project.video.url}
-                                poster={project.cover_image}
-                            />
-                        </div>
+                            <p className="mt-5 leading-relaxed whitespace-pre-line text-stone">
+                                {project.surroundings}
+                            </p>
+                        </section>
                     )}
                 </div>
-                <aside className="flex flex-col gap-8 lg:col-span-4">
-                    {facts.length > 0 && (
-                        <dl className="rounded-md bg-paper p-8 ring-1 ring-line">
-                            {facts.map(([label, value]) => (
-                                <div
-                                    key={label}
-                                    className="flex justify-between gap-6 border-b border-line py-3 last:border-0"
-                                >
-                                    <dt className="text-stone">{label}</dt>
-                                    <dd className="text-right font-medium text-ink">
-                                        {label === 'Location' &&
-                                        project.location_url ? (
-                                            <Link
-                                                href={project.location_url}
-                                                className="underline underline-offset-4"
-                                            >
-                                                {value}
-                                            </Link>
-                                        ) : (
-                                            value
-                                        )}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-                    )}
-                    {project.brochure_url && (
-                        <a
-                            href={project.brochure_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-ink text-xs font-semibold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-paper"
-                        >
-                            <Download className="size-4" aria-hidden="true" />
-                            Download brochure
-                        </a>
-                    )}
-                    <div className="rounded-md bg-ink p-8 text-paper">
-                        <p className="font-display text-3xl">
-                            Register your interest
-                        </p>
-                        <InquiryForm
-                            type="general"
-                            projectId={project.id}
-                            tone="dark"
-                            compact
-                            submitLabel="Register interest"
-                            className="mt-6"
-                        />
+
+                <aside>
+                    <div className="sticky top-28 rounded-md bg-paper p-7 ring-1 ring-line">
+                        <h2 className="mb-6 font-display text-3xl text-ink">
+                            Enquire about this project
+                        </h2>
+                        <InquiryForm compact />
                     </div>
                 </aside>
             </div>
 
-            {properties.length > 0 && (
-                <section className="border-t border-line bg-paper py-20">
-                    <div className="container-site">
-                        <h2 className="mb-12 font-display text-4xl text-ink">
-                            Available in this project
-                        </h2>
-                        <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-                            {properties.map((property) => (
-                                <PropertyCard
-                                    key={property.id}
-                                    property={property}
-                                />
-                            ))}
-                        </div>
-                    </div>
+            {project.images.length > 0 && (
+                <section className="container-site pb-16">
+                    <h2 className="mb-8 font-display text-3xl text-ink">
+                        Gallery
+                    </h2>
+                    <ImageGallery images={project.images} />
+                </section>
+            )}
+
+            {project.video_url && (
+                <section className="container-site pb-16">
+                    <h2 className="mb-8 font-display text-3xl text-ink">
+                        Video
+                    </h2>
+                    <iframe
+                        src={project.video_url}
+                        title={`${project.title} video`}
+                        loading="lazy"
+                        allow="encrypted-media; picture-in-picture; fullscreen"
+                        allowFullScreen
+                        className="aspect-video w-full rounded-md border-0 bg-ink"
+                    />
+                </section>
+            )}
+
+            {project.map_url && (
+                <section className="container-site pb-24">
+                    <h2 className="mb-8 font-display text-3xl text-ink">
+                        Location
+                    </h2>
+                    {project.map_embeds ? (
+                        <iframe
+                            src={project.map_url}
+                            title={`Map of ${project.title}`}
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                            className="aspect-[16/7] min-h-80 w-full rounded-md border-0"
+                        />
+                    ) : (
+                        <SiteButton href={project.map_url} variant="outline">
+                            Open in Google Maps
+                        </SiteButton>
+                    )}
                 </section>
             )}
         </article>

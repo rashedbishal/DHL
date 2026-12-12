@@ -1,8 +1,8 @@
 import { cn } from '@/lib/utils';
 
 /**
- * Renders HTML produced server-side from Markdown with raw HTML stripped and
- * unsafe links removed (App\Support\Markdown). Never pass unsanitized input.
+ * Renders HTML that was sanitised server-side (App\Services\RichTextSanitizer).
+ * Never pass unsanitised input.
  */
 export function Prose({
     html,

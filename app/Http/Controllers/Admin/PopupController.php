@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Concerns\SavesContent;
 use App\Http\Controllers\Controller;
 use App\Models\Releases\Popup;
+use App\Services\FieldLimits;
 use App\Support\Field;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,20 +25,27 @@ class PopupController extends Controller
             [['title' => 'Pop-up', 'fields' => [
                 Field::make('boolean', 'isEnabled', 'Show the pop-up'),
                 Field::image('image', 'Image (leave empty to keep the current one)', 'popup', self::IMAGE_MAX_KB, $popup->getAttribute('imagePath')),
+                Field::make('url', 'link', 'Page to open when clicked (optional)', 'popup.link', help: 'e.g. /contact or a full https:// address. Empty means not clickable.'),
             ]]],
-            ['isEnabled' => (bool) $popup->getAttribute('isEnabled'), 'image' => null],
+            ['isEnabled' => (bool) $popup->getAttribute('isEnabled'), 'image' => null, 'link' => (string) $popup->getAttribute('link')],
             route('admin.popup.update', absolute: false),
         );
     }
 
     public function update(Request $request): RedirectResponse
     {
-        $request->validate(['isEnabled' => ['nullable', 'boolean'], 'image' => $this->webpRules()]);
+        $request->validate([
+            'isEnabled' => ['nullable', 'boolean'],
+            'image' => $this->webpRules(),
+            // A page on this site, or a full web address.
+            'link' => ['nullable', 'string', FieldLimits::max('popup.link'), 'regex:#^(/(?![/\\\\])|https?://)\S*$#i'],
+        ], ['link.regex' => 'Enter a page such as /contact, or a full https:// address.']);
         $popup = $this->popup();
 
         $this->attempt(function () use ($request, $popup): void {
             $previous = $popup->getRawOriginal('imagePath');
             $popup->setAttribute('isEnabled', $request->boolean('isEnabled'));
+            $popup->setAttribute('link', $request->input('link'));
 
             if ($file = $request->file('image')) {
                 $popup->setAttribute('imagePath', $this->storeImage($file, 'popup', 'popup', 1200));

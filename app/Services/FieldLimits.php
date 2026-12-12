@@ -83,6 +83,8 @@ class FieldLimits
         'page.seo_title' => Seo::TITLE_MAX,
         'page.seo_description' => Seo::DESCRIPTION_MAX,
 
+        'popup.link' => 255,
+
         // Services and Directors pages
         'services.heading' => 120,
         'services.text' => 500,

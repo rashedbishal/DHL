@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { Mail, Phone } from 'lucide-react';
 import { SocialIcon } from '@/components/site/brand-icons';
 import { ResponsiveImage } from '@/components/site/responsive-image';
@@ -18,6 +19,7 @@ type Data = {
         phone: string | null;
         linkedin_url: string | null;
         photo: MediaItem | null;
+        url?: string;
     }[];
 };
 
@@ -48,7 +50,16 @@ export function TeamSection({ data, headingAs }: SectionProps<Data>) {
                                 imgClassName="grayscale-[35%] transition duration-700 group-hover:grayscale-0"
                             />
                             <h3 className="mt-5 font-display text-2xl text-ink">
-                                {member.name}
+                                {member.url ? (
+                                    <Link
+                                        href={member.url}
+                                        className="hover:underline"
+                                    >
+                                        {member.name}
+                                    </Link>
+                                ) : (
+                                    member.name
+                                )}
                             </h3>
                             <p className="mt-1 text-sm tracking-wide text-stone">
                                 {member.position}

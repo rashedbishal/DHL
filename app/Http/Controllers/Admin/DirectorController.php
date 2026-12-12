@@ -46,6 +46,7 @@ class DirectorController extends Controller
             ['key' => 'order', 'label' => 'Order', 'type' => 'number'],
         ], fn (Director $director): array => [
             'image' => $director->imageUrl() ? ['url' => $director->imageUrl()] : null,
+            'view_url' => '/directors/'.$director->id,
             'name' => $director->name,
             'position' => $director->position,
             'order' => $director->sort_order,
@@ -166,7 +167,7 @@ class DirectorController extends Controller
 
         return $this->editor(
             ['title' => self::META['title'], 'singular' => 'Director', 'description' => self::META['description'], 'index' => route('admin.directors.index', absolute: false)],
-            $director ? ['id' => $director->id, 'title' => $director->name, 'can_delete' => true] : null,
+            $director ? ['id' => $director->id, 'title' => $director->name, 'can_delete' => true, 'view_url' => '/directors/'.$director->id] : null,
             [
                 ['title' => 'Director', 'fields' => [
                     Field::make('text', 'name', 'Name', 'director.name', true),
