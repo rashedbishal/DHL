@@ -74,6 +74,15 @@ void createInertiaApp({
 
         if (!el) return app;
 
+        // Vite's dev server can evaluate this entry twice in one page load
+        // (the plain URL and a `?t=` hot-update URL). Rendering again while
+        // the first boot is still hydrating makes React discard the
+        // server-rendered markup ("early update, before anything was able to
+        // hydrate"), so only the first boot renders.
+        const booted = window as Window & { __dhlInertiaBooted?: boolean };
+        if (booted.__dhlInertiaBooted) return;
+        booted.__dhlInertiaBooted = true;
+
         const container = el as InertiaContainer;
         if (container.__dhlInertiaRoot) {
             container.__dhlInertiaRoot.render(app);
