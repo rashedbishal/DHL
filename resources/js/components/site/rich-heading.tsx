@@ -82,7 +82,7 @@ export function SectionIntro({
                     as={as}
                     text={heading}
                     className={cn(
-                        'text-4xl md:text-5xl',
+                        'practice-section-title',
                         tone === 'light' ? 'text-ivory' : 'text-ink',
                     )}
                 />

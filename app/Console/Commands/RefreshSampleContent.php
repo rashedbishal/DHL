@@ -107,6 +107,7 @@ class RefreshSampleContent extends Command
 
         $stale = $this->isPlaceholder($existing)
             || $existing === '0'
+            || $existing === "First feature\nSecond feature"
             || preg_match('/^(Main service|Service|Reason|Step) \d+$/', $existing) === 1;
 
         return $stale ? $sample : $existing;

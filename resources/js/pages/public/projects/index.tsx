@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState, PageHeader } from '@/components/site/page-header';
+import { Label } from '@/components/site/practice-ui';
 import { ProjectCard } from '@/components/site/project-card';
 import { cn } from '@/lib/utils';
 import type { ProjectCard as ProjectCardData, SeoData } from '@/types';
@@ -61,6 +62,9 @@ export default function Projects({ tab, projects, locations }: Props) {
                 breadcrumbs={seo.breadcrumbs}
             />
             <div className="container-site py-14">
+                <Label number="01" className="mb-10 md:mb-14">
+                    Browse projects
+                </Label>
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <nav aria-label="Project type" className="flex gap-2">
                         {TABS.map((item) => (

@@ -1587,6 +1587,37 @@ html:has(.public-editorial-shell) {
     font-size: 0.62rem;
     letter-spacing: 0.13em;
 }
+.practice-section-title {
+    font-size: clamp(2.8rem, 5.6vw, 6rem);
+    font-weight: 400;
+    letter-spacing: -0.06em;
+    line-height: 0.92;
+}
+.practice-section-title em {
+    font-style: italic;
+}
+.practice-stat-value {
+    font-size: clamp(3.8rem, 7vw, 8rem);
+    letter-spacing: -0.07em;
+    line-height: 0.8;
+}
+.practice-subtitle {
+    font-size: clamp(2rem, 3.6vw, 3.6rem);
+    font-weight: 400;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+}
+.practice-band {
+    position: relative;
+    height: clamp(20rem, 50vw, 44rem);
+    overflow: hidden;
+    background: #1d2420;
+}
+.practice-band .practice-parallax {
+    position: absolute;
+    inset: -20% 0;
+    will-change: transform;
+}
 .practice-page-header-top {
     display: flex;
     align-items: center;

@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { PageHeader } from '@/components/site/page-header';
 import { ResponsiveImage } from '@/components/site/responsive-image';
+import { Label, ParallaxBand } from '@/components/site/practice-ui';
 import { RichHeading } from '@/components/site/rich-heading';
 import { CtaSection } from '@/components/site/sections/cta';
 import { FeaturesSection } from '@/components/site/sections/features';
@@ -43,19 +44,18 @@ export default function About({ content, stats }: Props) {
                 intro={content.hero_subtitle}
                 breadcrumbs={seo.breadcrumbs}
             />
-            {content.hero_image && (
-                <ResponsiveImage
-                    media={content.hero_image}
-                    priority
-                    className="aspect-[16/7] w-full"
-                />
-            )}
+            <ParallaxBand media={content.hero_image} alt={content.hero_title} />
             <section className="py-20 md:py-28">
+                <div className="container-site">
+                    <Label number="01" className="mb-12 md:mb-20">
+                        Our story
+                    </Label>
+                </div>
                 <div className="container-site grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-                    <div>
+                    <div className="practice-reveal">
                         <RichHeading
                             text={content.story_heading}
-                            className="text-4xl text-ink md:text-5xl"
+                            className="practice-section-title text-ink"
                         />
                         {content.story_paragraphs?.map((paragraph, index) => (
                             <p
@@ -70,7 +70,7 @@ export default function About({ content, stats }: Props) {
                         <ResponsiveImage
                             media={content.story_image}
                             placeholderLabel={content.story_heading}
-                            className="aspect-[6/5] w-full rounded-md"
+                            className="practice-image-reveal aspect-[6/5] w-full rounded-md"
                         />
                         {content.years_value && (
                             <p className="absolute bottom-4 left-4 rounded-md bg-ink px-5 py-3 text-paper">
@@ -88,7 +88,12 @@ export default function About({ content, stats }: Props) {
             <StatsSection
                 headingAs="h2"
                 isFirst={false}
-                data={{ eyebrow: null, heading: null, items: stats }}
+                data={{
+                    eyebrow: null,
+                    heading: null,
+                    items: stats,
+                    label: { number: '02', text: 'By the numbers' },
+                }}
             />
             <FeaturesSection
                 headingAs="h2"
@@ -98,20 +103,26 @@ export default function About({ content, stats }: Props) {
                     heading: content.values_heading ?? null,
                     subheading: content.values_intro ?? null,
                     items: content.values ?? [],
+                    label: { number: '03', text: 'Our values' },
                 }}
             />
             <section className="py-20 md:py-28">
+                <div className="container-site">
+                    <Label number="04" className="mb-12 md:mb-20">
+                        Leadership
+                    </Label>
+                </div>
                 <div className="container-site grid items-center gap-12 md:grid-cols-[1fr_2fr]">
                     <ResponsiveImage
                         media={content.md_image}
                         placeholderLabel={content.md_name || content.md_title}
-                        className="aspect-[4/5] w-full max-w-sm rounded-md"
+                        className="practice-image-reveal aspect-[4/5] w-full max-w-sm rounded-md"
                     />
-                    <div>
+                    <div className="practice-reveal">
                         <p className="eyebrow">{content.md_title}</p>
                         <RichHeading
                             text={content.md_name || content.md_title}
-                            className="mt-3 text-4xl text-ink"
+                            className="practice-section-title mt-3 text-ink"
                         />
                         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-stone">
                             {content.md_summary}

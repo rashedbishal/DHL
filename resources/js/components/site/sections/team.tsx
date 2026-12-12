@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Mail, Phone } from 'lucide-react';
 import { SocialIcon } from '@/components/site/brand-icons';
 import { ResponsiveImage } from '@/components/site/responsive-image';
+import { Label } from '@/components/site/practice-ui';
 import { SectionIntro } from '@/components/site/rich-heading';
 import type { MediaItem } from '@/types';
 import type { SectionProps } from './types';
@@ -21,6 +22,7 @@ type Data = {
         photo: MediaItem | null;
         url?: string;
     }[];
+    label?: { number: string; text: string };
 };
 
 export function TeamSection({ data, headingAs }: SectionProps<Data>) {
@@ -31,6 +33,14 @@ export function TeamSection({ data, headingAs }: SectionProps<Data>) {
     return (
         <section className="py-20 md:py-28">
             <div className="container-site">
+                {data.label && (
+                    <Label
+                        number={data.label.number}
+                        className="mb-12 md:mb-20"
+                    >
+                        {data.label.text}
+                    </Label>
+                )}
                 <SectionIntro
                     eyebrow={data.eyebrow}
                     heading={data.heading}
@@ -40,16 +50,16 @@ export function TeamSection({ data, headingAs }: SectionProps<Data>) {
                 />
                 <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
                     {data.items.map((member) => (
-                        <li key={member.id} className="group" data-reveal>
+                        <li key={member.id} className="practice-reveal group">
                             <ResponsiveImage
                                 media={member.photo}
                                 alt={member.photo?.alt || member.name}
                                 sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                                 placeholderLabel={member.name}
-                                className="aspect-[4/5] w-full rounded-md"
+                                className="practice-image-reveal aspect-[4/5] w-full rounded-md"
                                 imgClassName="grayscale-[35%] transition duration-700 group-hover:grayscale-0"
                             />
-                            <h3 className="mt-5 font-display text-2xl text-ink">
+                            <h3 className="mt-6 font-display text-3xl leading-none tracking-[-0.04em] text-ink">
                                 {member.url ? (
                                     <Link
                                         href={member.url}

@@ -44,8 +44,8 @@ function Facts({ title, facts }: { title: string; facts: Fact[] }) {
     }
 
     return (
-        <section className="mt-14">
-            <h2 className="font-display text-3xl text-ink">{title}</h2>
+        <section className="practice-reveal mt-14">
+            <h2 className="practice-subtitle font-display text-ink">{title}</h2>
             <dl className="mt-5 grid gap-x-8 sm:grid-cols-2">
                 {filled.map(([label, value]) => (
                     <div
@@ -68,14 +68,16 @@ export default function ProjectShow({ project }: Props) {
     return (
         <article>
             <header className="relative isolate overflow-hidden bg-night text-ivory">
-                <div className="absolute inset-0 -z-10 opacity-60">
-                    <ResponsiveImage
-                        media={project.cover_image}
-                        alt=""
-                        priority
-                        sizes="100vw"
-                        className="h-full w-full"
-                    />
+                <div className="absolute inset-0 -z-10 overflow-hidden opacity-60">
+                    <div className="practice-parallax absolute inset-x-0 -inset-y-[20%]">
+                        <ResponsiveImage
+                            media={project.cover_image}
+                            alt=""
+                            priority
+                            sizes="100vw"
+                            className="h-full w-full"
+                        />
+                    </div>
                 </div>
                 <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 to-black/10" />
                 <div className="container-site flex min-h-[62vh] flex-col justify-end pt-16 pb-14">
@@ -88,7 +90,7 @@ export default function ProjectShow({ project }: Props) {
                     <RichHeading
                         as="h1"
                         text={project.title}
-                        className="mt-4 max-w-4xl text-5xl text-ivory md:text-7xl"
+                        className="practice-page-title mt-4 max-w-6xl text-ivory"
                     />
                     {project.address && (
                         <p className="mt-5 max-w-2xl text-lg text-ivory/80">
@@ -138,8 +140,8 @@ export default function ProjectShow({ project }: Props) {
                     />
 
                     {project.facilities.length > 0 && (
-                        <section className="mt-14">
-                            <h2 className="font-display text-3xl text-ink">
+                        <section className="practice-reveal mt-14">
+                            <h2 className="practice-subtitle font-display text-ink">
                                 Facilities
                             </h2>
                             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -157,8 +159,8 @@ export default function ProjectShow({ project }: Props) {
                     )}
 
                     {project.surroundings && (
-                        <section className="mt-14">
-                            <h2 className="font-display text-3xl text-ink">
+                        <section className="practice-reveal mt-14">
+                            <h2 className="practice-subtitle font-display text-ink">
                                 Surroundings
                             </h2>
                             <p className="mt-5 leading-relaxed whitespace-pre-line text-stone">
@@ -170,7 +172,7 @@ export default function ProjectShow({ project }: Props) {
 
                 <aside>
                     <div className="sticky top-28 rounded-md bg-band p-7 ring-1 ring-line">
-                        <h2 className="mb-6 font-display text-3xl text-ink">
+                        <h2 className="practice-subtitle mb-6 font-display text-ink">
                             Enquire about this project
                         </h2>
                         <InquiryForm compact />
@@ -180,7 +182,7 @@ export default function ProjectShow({ project }: Props) {
 
             {project.images.length > 0 && (
                 <section className="container-site pb-16">
-                    <h2 className="mb-8 font-display text-3xl text-ink">
+                    <h2 className="practice-subtitle mb-8 font-display text-ink">
                         Gallery
                     </h2>
                     <ImageGallery images={project.images} />
@@ -189,7 +191,7 @@ export default function ProjectShow({ project }: Props) {
 
             {project.video_url && (
                 <section className="container-site pb-16">
-                    <h2 className="mb-8 font-display text-3xl text-ink">
+                    <h2 className="practice-subtitle mb-8 font-display text-ink">
                         Video
                     </h2>
                     <iframe
@@ -205,7 +207,7 @@ export default function ProjectShow({ project }: Props) {
 
             {project.map_url && (
                 <section className="container-site pb-24">
-                    <h2 className="mb-8 font-display text-3xl text-ink">
+                    <h2 className="practice-subtitle mb-8 font-display text-ink">
                         Location
                     </h2>
                     {project.map_embeds ? (

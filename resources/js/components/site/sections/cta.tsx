@@ -27,14 +27,11 @@ export function CtaSection({ data, headingAs }: SectionProps<Data>) {
                     />
                 </div>
             )}
-            <div
-                className="container-site flex flex-col items-center text-center"
-                data-reveal
-            >
+            <div className="practice-reveal container-site flex flex-col items-center text-center">
                 <RichHeading
                     as={headingAs}
                     text={data.heading}
-                    className="max-w-4xl text-4xl md:text-6xl [&_em]:text-[color-mix(in_oklab,var(--color-brass)_60%,white)]"
+                    className="practice-section-title max-w-5xl"
                 />
                 {data.body && (
                     <p className="mt-6 max-w-xl text-lg leading-relaxed text-ivory/75">

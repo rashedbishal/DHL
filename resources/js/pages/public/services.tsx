@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { Check } from 'lucide-react';
 import { CmsIcon } from '@/components/site/icon';
 import { PageHeader } from '@/components/site/page-header';
+import { Label } from '@/components/site/practice-ui';
 import { SectionIntro } from '@/components/site/rich-heading';
 import { CtaSection } from '@/components/site/sections/cta';
 import type { SeoData } from '@/types';
@@ -44,15 +45,19 @@ export default function Services({ content }: Props) {
             />
             {(content.main_services?.length ?? 0) > 0 && (
                 <section className="py-20 md:py-24">
-                    <div className="container-site grid gap-6 lg:grid-cols-3">
+                    <div className="container-site">
+                        <Label number="01" className="mb-12 md:mb-20">
+                            What we do
+                        </Label>
+                    </div>
+                    <div className="container-site grid gap-10 lg:grid-cols-3">
                         {content.main_services!.map((service, index) => (
                             <article
                                 key={index}
-                                className="rounded-md bg-band p-8 ring-1 ring-line"
-                                data-reveal
+                                className="practice-reveal border-t border-ivory/30 pt-8"
                             >
                                 <Icon name={service.icon} />
-                                <h2 className="mt-6 font-display text-3xl text-ink">
+                                <h2 className="mt-8 font-display text-4xl leading-none tracking-[-0.04em] text-ink">
                                     {service.title}
                                 </h2>
                                 <p className="mt-3 leading-relaxed text-stone">
@@ -80,6 +85,9 @@ export default function Services({ content }: Props) {
             {(content.additional_services?.length ?? 0) > 0 && (
                 <section className="bg-sand py-20 md:py-28">
                     <div className="container-site">
+                        <Label number="02" className="mb-12 md:mb-20">
+                            Additional services
+                        </Label>
                         <SectionIntro
                             heading={content.additional_heading}
                             subheading={content.additional_intro}
@@ -88,9 +96,12 @@ export default function Services({ content }: Props) {
                         <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
                             {content.additional_services!.map(
                                 (service, index) => (
-                                    <article key={index} data-reveal>
+                                    <article
+                                        key={index}
+                                        className="practice-reveal"
+                                    >
                                         <Icon name={service.icon} />
-                                        <h3 className="mt-5 font-display text-2xl text-ink">
+                                        <h3 className="mt-6 font-display text-3xl leading-none tracking-[-0.04em] text-ink">
                                             {service.title}
                                         </h3>
                                         <p className="mt-2 leading-relaxed text-stone">
@@ -106,6 +117,9 @@ export default function Services({ content }: Props) {
             {(content.process?.length ?? 0) > 0 && (
                 <section className="py-20 md:py-28">
                     <div className="container-site">
+                        <Label number="03" className="mb-12 md:mb-20">
+                            How we work
+                        </Label>
                         <SectionIntro
                             heading={content.process_heading}
                             subheading={content.process_intro}
@@ -115,12 +129,12 @@ export default function Services({ content }: Props) {
                             {content.process!.map((step, index) => (
                                 <li
                                     key={index}
-                                    className="border-t border-ink/20 pt-6"
+                                    className="practice-reveal border-t border-line pt-6"
                                 >
                                     <span className="font-display text-lg text-brass italic">
                                         {String(index + 1).padStart(2, '0')}
                                     </span>
-                                    <h3 className="mt-4 font-display text-2xl text-ink">
+                                    <h3 className="mt-6 font-display text-3xl leading-none tracking-[-0.04em] text-ink">
                                         {step.title}
                                     </h3>
                                     <p className="mt-3 leading-relaxed text-stone">

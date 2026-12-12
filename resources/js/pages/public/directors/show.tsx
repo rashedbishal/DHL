@@ -50,7 +50,7 @@ export default function Director({ director }: Props) {
                         media={director.photo}
                         alt={director.name}
                         placeholderLabel={director.name}
-                        className="aspect-[4/5] w-full rounded-md"
+                        className="practice-image-reveal aspect-[4/5] w-full rounded-md"
                     />
                     <div className="mt-6 flex flex-wrap gap-3">
                         {contacts.map(
@@ -67,7 +67,7 @@ export default function Director({ director }: Props) {
                         )}
                     </div>
                 </div>
-                <div>
+                <div className="practice-reveal">
                     {director.full_bio && (
                         <p className="text-lg leading-relaxed whitespace-pre-line text-stone">
                             {director.full_bio}
@@ -77,7 +77,7 @@ export default function Director({ director }: Props) {
                         ([title, items]) =>
                             items.length > 0 && (
                                 <section key={title} className="mt-10">
-                                    <h2 className="font-display text-3xl text-ink">
+                                    <h2 className="font-display text-4xl leading-none tracking-[-0.04em] text-ink">
                                         {title}
                                     </h2>
                                     <ul className="mt-4 divide-y divide-line border-t border-line">

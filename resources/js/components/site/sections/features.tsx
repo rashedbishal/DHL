@@ -1,3 +1,4 @@
+import { Label } from '@/components/site/practice-ui';
 import { SectionIntro } from '@/components/site/rich-heading';
 import type { SectionProps } from './types';
 
@@ -11,6 +12,7 @@ type Data = {
         /** Replaces the running number when given. */
         stat?: string | null;
     }[];
+    label?: { number: string; text: string };
 };
 
 export function FeaturesSection({ data, headingAs }: SectionProps<Data>) {
@@ -24,6 +26,14 @@ export function FeaturesSection({ data, headingAs }: SectionProps<Data>) {
     return (
         <section className="bg-sand py-20 md:py-28">
             <div className="container-site">
+                {data.label && (
+                    <Label
+                        number={data.label.number}
+                        className="mb-12 md:mb-20"
+                    >
+                        {data.label.text}
+                    </Label>
+                )}
                 <SectionIntro
                     eyebrow={data.eyebrow}
                     heading={data.heading}
@@ -35,14 +45,13 @@ export function FeaturesSection({ data, headingAs }: SectionProps<Data>) {
                     {data.items.map((item, index) => (
                         <li
                             key={item.title}
-                            className="border-t border-ink/20 pt-6"
-                            data-reveal
+                            className="practice-reveal border-t border-line pt-6"
                         >
                             <span className="font-display text-lg text-brass italic">
                                 {item.stat ||
                                     String(index + 1).padStart(2, '0')}
                             </span>
-                            <ItemHeading className="mt-4 font-display text-2xl text-ink">
+                            <ItemHeading className="mt-6 font-display text-3xl leading-none tracking-[-0.04em] text-ink">
                                 {item.title}
                             </ItemHeading>
                             {item.description && (

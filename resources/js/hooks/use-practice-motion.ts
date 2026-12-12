@@ -156,7 +156,7 @@ export function usePracticeMotion(
                             yPercent: -PARALLAX_TRAVEL,
                             ease: 'none',
                             scrollTrigger: {
-                                trigger: image.closest('section'),
+                                trigger: image.closest('section, header'),
                                 start: inHero ? 'top top' : 'top bottom',
                                 end: 'bottom top',
                                 scrub: true,
