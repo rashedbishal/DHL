@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { SocialIcon } from '@/components/site/brand-icons';
 import { InquiryForm } from '@/components/site/inquiry-form';
+import { Label } from '@/components/site/practice-ui';
 import { RichHeading } from '@/components/site/rich-heading';
 import type { SectionProps } from './types';
 
@@ -54,15 +55,19 @@ export function ContactSection({ data, headingAs }: SectionProps<Data>) {
 
     return (
         <section className="py-20 md:py-28">
+            {data.eyebrow && (
+                <div className="container-site">
+                    <Label number="01" className="mb-12 md:mb-20">
+                        {data.eyebrow}
+                    </Label>
+                </div>
+            )}
             <div className="container-site grid gap-16 lg:grid-cols-12">
-                <div className="lg:col-span-5">
-                    {data.eyebrow && (
-                        <p className="mb-5 eyebrow">{data.eyebrow}</p>
-                    )}
+                <div className="practice-reveal lg:col-span-5">
                     <RichHeading
                         as={headingAs}
                         text={data.heading}
-                        className="text-5xl text-ink md:text-6xl"
+                        className="practice-section-title text-ink"
                     />
                     {data.body && (
                         <p className="mt-6 text-lg leading-relaxed text-stone">
@@ -128,7 +133,7 @@ export function ContactSection({ data, headingAs }: SectionProps<Data>) {
                 </div>
 
                 {data.show_form && (
-                    <div className="rounded-md bg-band p-8 ring-1 ring-line md:p-12 lg:col-span-7">
+                    <div className="practice-reveal rounded-md bg-band p-8 ring-1 ring-line md:p-12 lg:col-span-7">
                         <InquiryForm />
                     </div>
                 )}

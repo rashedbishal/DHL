@@ -3,8 +3,8 @@ import { CheckCircle2 } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 import { useRef, useState } from 'react';
 import { PageHeader } from '@/components/site/page-header';
+import { Label, ParallaxBand } from '@/components/site/practice-ui';
 import { Prose } from '@/components/site/prose';
-import { ResponsiveImage } from '@/components/site/responsive-image';
 import { ThemeSelect } from '@/components/site/theme-select';
 import type { MediaItem, SeoData } from '@/types';
 
@@ -143,15 +143,12 @@ export default function Career({ settings, jobs, limits }: Props) {
                 intro={settings.subtitle}
                 breadcrumbs={seo.breadcrumbs}
             />
-            {settings.hero && (
-                <ResponsiveImage
-                    media={settings.hero}
-                    alt=""
-                    className="aspect-[16/6] w-full"
-                />
-            )}
+            <ParallaxBand media={settings.hero} alt="" />
             <section className="container-site py-16">
-                <h2 className="font-display text-4xl text-ink">
+                <Label number="01" className="mb-12 md:mb-16">
+                    Careers
+                </Label>
+                <h2 className="practice-section-title text-ink">
                     Open positions
                 </h2>
                 {jobs.length === 0 ? (
@@ -161,8 +158,8 @@ export default function Career({ settings, jobs, limits }: Props) {
                 ) : (
                     <ul className="mt-8 divide-y divide-line border-y border-line">
                         {jobs.map((job) => (
-                            <li key={job.id} className="py-6">
-                                <h3 className="font-display text-2xl text-ink">
+                            <li key={job.id} className="practice-reveal py-6">
+                                <h3 className="font-display text-3xl leading-none tracking-[-0.04em] text-ink">
                                     {job.title}
                                 </h3>
                                 <p className="mt-1 text-sm text-stone">
@@ -204,7 +201,10 @@ export default function Career({ settings, jobs, limits }: Props) {
             </section>
             <section className="bg-sand py-16" ref={formRef}>
                 <div className="container-site max-w-3xl rounded-md bg-band p-8 ring-1 ring-line md:p-12">
-                    <h2 className="mb-8 font-display text-4xl text-ink">
+                    <Label number="02" className="mb-10">
+                        Application
+                    </Label>
+                    <h2 className="practice-subtitle mb-8 font-display text-ink">
                         Apply
                     </h2>
                     {sent ? (

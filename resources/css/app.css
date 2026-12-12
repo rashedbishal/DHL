@@ -1672,8 +1672,7 @@ html:has(.public-editorial-shell) {
 .public-editorial-shell .container-site.max-w-3xl {
     max-width: 48rem;
 }
-.public-editorial-shell main > .container-site,
-.public-editorial-shell main > section > .container-site {
+.public-editorial-shell main > .container-site {
     padding-block: clamp(5rem, 9vw, 9rem);
 }
 .public-editorial-shell main img {
