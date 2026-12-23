@@ -1,0 +1,632 @@
+# Daffodil Homes Ltd. (DHL) — Project Dossier
+
+**Last updated:** 2026-12-23
+**Repository:** `rashedbishal/DHL`
+**Purpose:** The authoritative handover document for developers and AI assistants working on the project. Update this file whenever a phase or task changes state.
+
+---
+
+## 1. Project summary
+
+Daffodil Homes Ltd. has a Laravel/Inertia/React application for a real-estate property website. The application already contains:
+
+- a custom public theme and React/Inertia pages;
+- a Laravel CMS for projects, content, media, careers, enquiries and site settings;
+- project statuses for Handover, Ongoing and Upcoming;
+- project detail pages, project listings and a project search/filter experience;
+- an admin area for maintaining the website;
+- automated backend and frontend test coverage.
+
+The primary remaining work is content/data completion, asset preparation, end-to-end/manual QA, and deployment verification. The client has not yet supplied a complete structured data set.
+
+Supporting reports:
+
+- [APP_ADAPTATION_REPORT.md](./APP_ADAPTATION_REPORT.md) — changes required in the application
+- [CLIENT_REQUIREMENTS_REPORT.md](./CLIENT_REQUIREMENTS_REPORT.md) — data and media requested from the client
+- [APP_ADAPTATION_SUMMARY.md](./APP_ADAPTATION_SUMMARY.md) — short implementation plan
+- [CLIENT_REQUIREMENTS_SUMMARY.md](./CLIENT_REQUIREMENTS_SUMMARY.md) — concise client request list
+
+---
+
+## 2. Current status
+
+### 2.1 Implemented
+
+- [x] Laravel application and database structure
+- [x] Project, location, project type, facility, tag, detail and image models
+- [x] Public and admin routing
+- [x] Project CMS: create, edit, delete, images and project details
+- [x] Project status folders: Handover, Ongoing and Upcoming
+- [x] Site settings, page content, legal pages, gallery, carousel, media and testimonials CMS
+- [x] Careers, job applications and enquiry functionality
+- [x] Custom public theme and reusable React components
+- [x] Home page implementation
+- [x] Remaining public pages have implementation and require content/data and final QA
+- [x] Admin pages have implementation
+- [x] Responsive image support and WebP upload optimisation
+- [x] Backend automated tests pass
+- [x] Frontend automated tests pass
+- [x] TypeScript type-check passes
+- [x] Production frontend build passes
+- [x] Worktree is clean on `main`
+- [x] Asset and CMS dimension assessments documented in the adaptation and client reports
+
+### 2.2 Not yet complete
+
+- [ ] Client data structured and approved
+- [ ] Real project records loaded
+- [ ] Final official logo and logo variants confirmed
+- [ ] Missing/final project images uploaded
+- [ ] Floor plans converted to approved web-ready formats
+- [ ] Project descriptions and unit specifications completed
+- [ ] All public page copy supplied and reviewed
+- [ ] Final contact/social/trade-license information supplied
+- [ ] Directors, careers, testimonials and media content supplied
+- [ ] Manual cross-browser/mobile QA
+- [ ] Staging deployment and client acceptance
+- [ ] Production deployment and monitoring
+
+### 2.3 Verification snapshot
+
+| Check | Result |
+|---|---|
+| Backend Pest suite | 125 tests passed, 812 assertions |
+| Frontend Vitest suite | 45 tests passed across 11 files |
+| Frontend TypeScript | `tsc --noEmit` passed |
+| Production frontend build | Passed; 2,431 modules transformed |
+| Git | Clean `main` worktree at documentation time |
+
+Build or test output should be re-recorded after future changes.
+
+---
+
+## 3. Technology and architecture
+
+### 3.1 Stack
+
+- PHP 8.3
+- Laravel 13
+- Inertia Laravel 3
+- React 19
+- TypeScript 5
+- Tailwind CSS 4
+- Pest 4
+- Vitest 5 / Testing Library
+- Vite / Vite Plus
+- SQLite currently usable for development; production database decisions remain deployment-specific
+
+### 3.2 Important application areas
+
+| Area | Location |
+|---|---|
+| Public routes | `routes/web.php` |
+| Admin routes | `routes/admin.php` |
+| Public React pages | `resources/js/pages/public/` |
+| Admin React pages | `resources/js/pages/admin/` |
+| Shared site components | `resources/js/components/site/` |
+| Project/admin controllers | `app/Http/Controllers/Site/` and `app/Http/Controllers/Admin/` |
+| Project models | `app/Models/Properties/`, `app/Models/Config/` and `app/Models/Visual/` |
+| Database migrations | `database/migrations/` |
+| Reference/demo seeders | `database/seeders/` |
+| Automated PHP tests | `tests/` |
+| Automated frontend tests | `resources/js/**/*.test.tsx` and `resources/js/**/*.test.ts` |
+
+### 3.3 Project status model
+
+The CMS recognizes project types named:
+
+1. `Handover Project`
+2. `Ongoing Project`
+3. `Upcoming Project`
+
+Status determines a public tab and storage folder:
+
+| Status | Public URL | Storage folder |
+|---|---|---|
+| Handover | `/handover` | `properties/handoverProject` |
+| Ongoing | `/ongoing` | `properties/ongoingProject` |
+| Upcoming | `/upcoming` | `properties/upcomingProject` |
+
+The matching is name-based so database IDs do not need to stay fixed.
+
+---
+
+## 4. Client asset inventory
+
+### 4.1 Supplied location
+
+`/media/saadman/data3/Projects/DHL assets`
+
+The assets folder contains the following top-level items:
+
+- `Daffodil Homes Ltd/Hand Over Project/`
+- `Daffodil Homes Ltd/On going poject/`
+- `Daffodil Homes Ltd/Up coming Project/` (present but empty)
+- `For Logo.jpeg`
+
+The total provided asset set measured for this dossier contains 83 files totaling approximately 1.283 GB:
+
+- 35 `.jpg`
+- 13 `.jpeg`
+- 19 `.ai`
+- 16 `.cdr`
+- 1 `For Logo.jpeg`
+
+The duplicate count includes different format/source versions of the same project or floor plan.
+
+### 4.2 Handover project assets
+
+The `Hand Over Project` folder contains 17 JPEG files. Project names and addresses are present in the filenames. The numbered sequence includes project 09 and 10 combined in one filename and appears to omit 08 in the numbered list.
+
+Examples:
+
+- D. Quazi Homes
+- Emdad Garden
+- Daffodil Nirjhor
+- Daffodil Dilara Garden
+- Daffodil Sarif Villa
+- DAFFODIL SHOPNACHURA
+- Daffodil Bandhan
+- Daffodil Mannaf Villa + Daffodil Haque Plaza
+- Daffodil Milon Kunjo
+- Daffodil Ishmat Villa
+- Daffodil Setara Garden
+- Daffodil Sornalata
+- Daffodil N.H Garden
+- Daffodil AYESHA CASTLE
+- Daffodil HM Garden
+- Daffodil Sayeda Villa
+- Shwapnu Bilash
+
+This folder currently provides usable identification and one visual asset per filename, but it does not provide a structured project record.
+
+### 4.3 Ongoing project assets
+
+Seven numbered project folders are visible for ongoing projects:
+
+1. Daffodil Green Villa
+2. Daffodil T.M Garden
+3. Daffodil S.M Garden
+4. Daffodil Rojonighondha
+5. Rose Garden
+6. Daffodil S.M Garden appears again as a duplicate/numbering issue
+7. Daffodil A.H.M.R Garden
+8. Ansaries Garden
+
+The numbering at item 6 is inconsistent: `03.` and `6.` both refer to Daffodil S.M Garden. The assets under item 6 duplicate the S.M Garden assets found under item 3.
+
+The detailed folders for Green, T.M Garden, S.M Garden and Rojonighondha contain:
+
+- one or more exterior/project images;
+- ground-floor plans;
+- type/floor plans;
+- JPG exports;
+- original AI files;
+- CorelDRAW files for S.M Garden.
+
+Rose Garden, Ansaries Garden and A.H.M.R Garden currently contain only one JPEG each. The asset filenames contain project names and addresses, but no project records or specifications.
+
+### 4.4 Upcoming project assets
+
+The upcoming project folder is empty. No upcoming project data or media has been supplied.
+
+### 4.5 Logo
+
+`For Logo.jpeg` is a 1345 x 1700 JPEG supplied as a fallback. It is not a final confirmed logo package unless the client approves it as such. A production logo requires a transparent SVG or PNG and, preferably, an inverse variant.
+
+---
+
+## 5. Client data versus current project structure
+
+### 5.1 Direct mappings
+
+| Supplied data | Current CMS field or structure | Match result |
+|---|---|---|
+| Project name in folder/filename | `projects.name` | Partial: filenames are a source, not normalized records |
+| Project address in folder/filename | `projects.address` | Partial: usable text, needs verification |
+| Hand Over / On going / Up coming folder | `project_types.name` | Good conceptual match |
+| Project plot, road, block and location text | `projects.address` | Usable, but location taxonomy still missing |
+| District/city in address | `locations.name` | Not currently structured; Dhaka is the only obvious validated city |
+| Exterior/project JPEG | project thumbnail or gallery | Partially usable after review and WebP conversion |
+| Floor-plan JPG | project gallery/media | No dedicated CMS floor-plan field; currently can be stored as project gallery images |
+| Ground floor/type/floor plan names | project image filenames/metadata | No plan category or unit-type relationship in the schema |
+| AI/CDR originals | source archive only | Not browser/web assets |
+| Logo fallback JPEG | `site_settings.logo` | Usable as fallback only, not a production logo package |
+
+### 5.2 Database fields missing from the supplied assets
+
+The project table supports:
+
+- official name
+- unique internal project ID
+- address
+- Google Map URL
+- floors
+- size
+- description
+- surroundings
+- price
+- construction start date
+- handover date
+- featured state
+- project type
+- location
+- thumbnail
+- gallery
+- details
+- facilities
+- tags
+
+The supplied assets do not include a structured source for most of these fields.
+
+### 5.3 Floor-plan data gap
+
+Floor-plan JPG and original artwork exist for several ongoing projects, but the application does not have a dedicated floor-plan model or unit-type model. Plan files are only distinct because of filenames such as Ground Floor, 1st to 7th Floor, Type-A or Typical Floor.
+
+Before implementation, decide:
+
+1. whether plans should appear in the project gallery;
+2. whether each plan needs a title and plan-type category;
+3. whether each plan belongs to an apartment/unit type;
+4. whether plan dimensions and unit details should be visible;
+5. whether AI/CDR originals should be downloadable or only retained by the team.
+
+No database change is required for basic gallery display, but a dedicated plan structure will require migration/model/form work.
+
+### 5.4 Potential structural discrepancies
+
+| Discrepancy | Handling recommendation |
+|---|---|
+| Folder spelling/numbering uses `poject`, `Hand Over`, `Up coming` | Do not import folder names literally; map to the three seeded project types |
+| Ongoing 03 and 06 both refer to S.M Garden | Confirm whether they are duplicate folders or two different project records |
+| Handover 09 and 10 are combined in one filename | Split into separate records only after confirmed names and assets |
+| Missing Handover 08 and location of Handover 10 | Confirm complete handover numbering and missing assets |
+| Address text exists but locations are missing | Normalize district/city in a location field and preserve full address separately |
+| Filename-only project metadata | Create an approved spreadsheet/structured import record |
+| AI/CDR and browser raster assets mix in source folders | Keep originals in archive; publish WebP/JPEG exports only |
+| Large JPG/JPEG assets and high pixel counts | Optimize and resize through the existing image pipeline; do not host originals as web images |
+| Several JPEGs include likely duplicate or export artifacts | Review/approve each as thumbnail, gallery or floor plan |
+| Logo is square/portrait and may have background | Request transparent vector/PNG and inverse color variant |
+
+---
+
+## 6. Website content requirements
+
+The following requirements are based on fields currently exposed by the website and CMS.
+
+### 6.1 Mandatory before real launch
+
+The client must provide or approve:
+
+1. **Official logo package**
+   - primary logo
+   - inverse logo
+   - SVG where available
+   - transparent PNG fallback
+   - favicon/app icon
+
+2. **Complete project data spreadsheet or CMS data**
+   - official project name
+   - unique project ID
+   - project status
+   - full address
+   - district/city/location
+   - Google Maps link
+   - project size/land area
+   - floor count
+   - price or price-on-call decision
+   - construction start date
+   - handover date
+   - description
+   - surroundings
+   - apartment/unit sizes
+   - bedrooms/bathrooms/balconies/kitchens
+   - living/dining, parking and garage fields
+   - apartment direction
+   - facilities
+   - tags/categories
+   - featured-project list
+
+3. **Approved project images**
+   - exterior/cover image for every project
+   - high-quality gallery images
+   - floor-plan images as web exports
+   - image usage rights/approval
+
+4. **Upcoming projects**
+   - project names and statuses
+   - project data
+   - approved renderings or project images
+
+5. **Contact and company data**
+   - official office address
+   - office hours
+   - primary and secondary phone numbers
+   - contact and enquiry email
+   - WhatsApp number
+   - Facebook, Instagram, LinkedIn, YouTube and X URLs
+   - trade license number
+   - copyright text
+
+6. **Page copy and SEO**
+   - Home hero/about/stats/testimonials copy
+   - About page copy
+   - Managing Director name, title, photo and message
+   - Director data and photos
+   - Service descriptions and features
+   - final SEO title, description and keywords for major pages
+   - legal/privacy/terms/refund policy text
+
+### 6.2 Required for complete CMS functionality
+
+- final career-page settings;
+- job openings and descriptions;
+- media coverage articles and publication links;
+- testimonial names, roles, companies, ratings and photos;
+- home carousel titles, descriptions and banner images;
+- gallery categories and approved photos/videos;
+- popup enabled/disabled state and approved popup image/link;
+- official social and enquiry configuration.
+
+### 6.3 Strongly recommended assets
+
+- 3–5 high-quality home-page banner images;
+- project hero and gallery images of similar crop/style;
+- current construction photos for ongoing projects;
+- inauguration/handover event photos;
+- project renderings for upcoming projects;
+- short videos and/or YouTube links;
+- downloadable approved floor-plan PDFs;
+- a concise company brochure.
+
+---
+
+## 7. Immediate actions and decisions
+
+### 7.1 Client questions
+
+The following must be confirmed with the client:
+
+- [ ] Is `For Logo.jpeg` approved, or will a final logo be supplied tomorrow?
+- [ ] Is Daffodil S.M Garden in folders 03 and 06 one project or two?
+- [ ] Are Handover 09 Mannaf Villa and 10 Haque Plaza separate projects?
+- [ ] Which Handover project, if any, belongs to missing number 08?
+- [ ] Are the 17 handover image files and 7/8 ongoing project candidates the complete project lists?
+- [ ] Which project is `Rose Garden`, `Ansaries Garden`, `Daffodil A.H.M.R Garden`, and how should they be classified/statused?
+- [ ] Which files are approved cover images?
+- [ ] Which files are approved gallery images?
+- [ ] Which JPG floor plans correspond to each unit type?
+- [ ] Are floor-plan downloads required?
+- [ ] What are all project prices and whether they should be public?
+- [ ] What exact data can be displayed for construction dates and handover dates?
+- [ ] Which offices, locations and addresses are official?
+- [ ] What is the approved WhatsApp number and office email?
+
+### 7.2 Team decisions
+
+- [ ] Approve the project requirement list before sending it to the client
+- [ ] Decide whether floor plans need a dedicated CMS structure
+- [ ] Approve a project-data spreadsheet template
+- [ ] Decide image naming and project-ID convention
+- [ ] Define minimum content required to publish a project
+- [ ] Assign content review and source of truth owners
+
+---
+
+## 8. Recommended project data template
+
+A client-supplied spreadsheet or CMS-ready file should include one row per project and the following columns:
+
+```text
+project_id
+name
+status
+address
+district_location
+google_map_url
+project_size
+floors
+price
+construction_start_date
+handover_date
+description
+surroundings
+apartment_size
+bedroom
+bathroom
+balcony
+kitchen
+living_dining
+parking
+garage_no
+garage_size
+apartment_direction
+facilities
+tags
+featured
+cover_image_filename
+gallery_image_filenames
+floor_plan_titles
+floor_plan_filenames
+youtube_video_id_or_url
+```
+
+Plan filenames should include the project ID and plan title, for example:
+
+```text
+DHL-001-ground-floor.jpg
+DHL-001-type-a.jpg
+```
+
+---
+
+## 9. Change handling
+
+For this project to remain maintainable:
+
+- do not add floor-plan data into unstructured description text if unit plan pages are required;
+- do not change project IDs after links/images exist;
+- keep filenames and project names synchronized;
+- preserve AI/CDR source assets outside public storage;
+- convert web assets to WebP or approved optimized JPG/PNG through the existing pipeline;
+- use `project_type_id` and `location_id` relationships instead of duplicating status/location strings;
+- review every real asset for licensing and usage rights;
+- keep placeholders/demo projects separate from production records and remove them before launch;
+- update this dossier whenever a task or requirement is confirmed.
+
+---
+
+## 10. Progress tracker
+
+### P0 — Foundation
+
+- [x] P0.1 Initialize Laravel application
+- [x] P0.2 Configure database and migrations
+- [x] P0.3 Configure Inertia and React
+- [x] P0.4 Configure Tailwind/theme foundation
+- [x] P0.5 Configure authentication and admin access
+- [x] P0.6 Set up automated test infrastructure
+
+### P1 — Backend and CMS
+
+- [x] P1.1 Implement project models and project types
+- [x] P1.2 Implement locations, facilities and tags
+- [x] P1.3 Implement project details and attachments
+- [x] P1.4 Implement project create/edit/delete
+- [x] P1.5 Implement project gallery and thumbnail uploads
+- [x] P1.6 Implement status-specific project storage
+- [x] P1.7 Implement site settings
+- [x] P1.8 Implement page content CMS
+- [x] P1.9 Implement legal pages
+- [x] P1.10 Implement gallery/carousel/media/testimonials
+- [x] P1.11 Implement career and application workflows
+- [x] P1.12 Implement enquiry workflow
+- [ ] P1.13 Confirm all backend fields against final client requirements
+- [ ] P1.14 Add proper floor-plan support — approved for implementation
+- [ ] P1.14.1 Create project floor-plan migration and model
+- [ ] P1.14.2 Add floor-plan web preview and PDF upload support
+- [ ] P1.14.3 Add floor-plan title, unit type, floor range and sort order fields
+- [ ] P1.14.4 Add floor-plan create/edit/delete in project admin
+- [ ] P1.14.5 Add labeled Floor Plans section to project detail page
+- [ ] P1.14.6 Test floor-plan CRUD, validation and public display
+- [ ] P1.15 Complete real-data import process
+
+### P2 — Public frontend
+
+- [x] P2.1 Implement custom public theme
+- [x] P2.2 Implement home page
+- [x] P2.3 Implement project listing and status tabs
+- [x] P2.4 Implement project detail page
+- [x] P2.5 Implement About page
+- [x] P2.6 Implement Services page
+- [x] P2.7 Implement Directors pages
+- [x] P2.8 Implement Gallery and Media pages
+- [x] P2.9 Implement Contact page
+- [x] P2.10 Implement Career page
+- [x] P2.11 Implement legal/error pages
+- [ ] P2.12 Replace placeholder/demo content with approved content
+- [ ] P2.13 Test all public pages with real data
+- [ ] P2.14 Verify floor-plan presentation
+- [ ] P2.14.1 Add public floor-plan cards and full-size preview
+- [ ] P2.15 Verify mobile layouts
+- [ ] P2.16 Verify desktop layouts at agreed breakpoints
+- [ ] P2.17 Verify accessibility basics
+
+### P3 — Admin frontend
+
+- [x] P3.1 Implement admin dashboard
+- [x] P3.2 Implement projects admin
+- [x] P3.3 Implement settings/admin content screens
+- [x] P3.4 Implement career/application admin
+- [x] P3.5 Implement enquiry admin
+- [ ] P3.6 Test all admin workflows with real content
+- [ ] P3.7 Add or adjust floor-plan workflow if approved
+- [ ] P3.7.1 Add project floor-plan fields and upload/delete workflow
+- [ ] P3.8 Document admin operating procedure
+
+### P4 — Client data and assets
+
+- [x] P4.1 Inventory received assets — **complete**
+- [x] P4.1.1 Inventory Handover assets
+- [x] P4.1.2 Inventory Ongoing assets
+- [x] P4.1.3 Confirm Upcoming folder is empty
+- [x] P4.1.4 Record logo fallback
+- [x] P4.1.5 Copy received assets into `assets/client-provided/`
+- [x] P4.1.6 Create fillable project requirements workbook
+- [ ] P4.2 Obtain and approve complete project spreadsheet
+- [ ] P4.3 Obtain/confirm every project status
+- [ ] P4.4 Resolve Daffodil S.M Garden duplicate
+- [ ] P4.5 Resolve Handover numbering/combined record
+- [ ] P4.6 Obtain missing/remaining project assets
+- [ ] P4.7 Obtain official logo package
+- [ ] P4.8 Obtain page copy and SEO content
+- [ ] P4.9 Obtain company/contact/social data
+- [ ] P4.10 Obtain director/team content
+- [ ] P4.11 Obtain career/media/testimonial/gallery content
+- [ ] P4.12 Approve and optimize web assets
+- [ ] P4.13 Prepare and validate source archive
+
+### P5 — Testing
+
+- [x] P5.1 Backend automated suite
+- [x] P5.2 Frontend unit/component suite
+- [x] P5.3 TypeScript validation
+- [x] P5.4 Production frontend build
+- [ ] P5.5 Cross-browser desktop QA
+- [ ] P5.6 Mobile QA
+- [ ] P5.7 Project CRUD end-to-end QA
+- [ ] P5.8 Enquiry/career end-to-end QA
+- [ ] P5.9 Search/filter QA with real projects
+- [ ] P5.10 Image upload/resize/delete QA
+- [ ] P5.11 SEO and sitemap QA
+- [ ] P5.12 Security and authorization QA
+- [ ] P5.13 Performance QA
+- [ ] P5.14 Accessibility QA
+- [ ] P5.15 Bug fixes and retest
+
+### P6 — Deployment and handover
+
+- [ ] P6.1 Finalize hosting/deployment environment
+- [ ] P6.2 Configure production environment variables
+- [ ] P6.3 Configure database migrations and seeding
+- [ ] P6.4 Configure media storage/backups
+- [ ] P6.5 Configure email delivery
+- [ ] P6.6 Configure domains/DNS/SSL
+- [ ] P6.7 Remove demo/placeholder data
+- [ ] P6.8 Run final production build
+- [ ] P6.9 Deploy staging
+- [ ] P6.10 Client staging review
+- [ ] P6.11 Apply approved fixes
+- [ ] P6.12 Deploy production
+- [ ] P6.13 Final smoke test
+- [ ] P6.14 Handover admin credentials and documentation
+- [ ] P6.15 Handover source/data backup procedure
+
+---
+
+## 11. Development conventions
+
+- Update this dossier before changing project scope or status.
+- Check off only tasks that are complete and verify them.
+- Keep client-provided originals in the assets folder or approved source storage; do not commit large originals to the application repository unless explicitly requested.
+- Use existing Laravel migrations/models/controllers rather than bypassing the CMS.
+- Keep project status names aligned with the three reference names.
+- Use WebP through `ImageOptimizer` for public uploads.
+- Run targeted tests for changed areas, then run the relevant project suite.
+- Record test/build results in this dossier after substantial milestones.
+- Do not present placeholder/demo content as final client content.
+
+---
+
+## 12. Short handover checklist for the next AI or developer
+
+1. Read this dossier fully.
+2. Inspect `routes/web.php`, `routes/admin.php`, project controllers and project migrations.
+3. Verify the received assets against the approved project spreadsheet.
+4. Resolve project duplicate and numbering questions with the client.
+5. Create or import production project records.
+6. Prepare approved web-ready images and floor plans.
+7. Replace placeholder page content and demo records.
+8. Complete manual QA.
+9. Update P4 and P5 task checkboxes.
+10. Proceed only through P6 after client content approval.
