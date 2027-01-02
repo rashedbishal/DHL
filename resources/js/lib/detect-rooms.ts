@@ -702,7 +702,8 @@ export function analyse({ data, width: w, height: h }: Pixels) {
         }
     }
 
-    const doubleLines = best > size * 1.2;
+    // A small building has little wall. Plans with single lines have next to none of these.
+    const doubleLines = best > size * 0.6;
 
     if (doubleLines) {
         // Walls share one shade of fill. Letters and furniture have another, so only that shade counts.
@@ -1134,13 +1135,19 @@ function splitByFloor(
         const own = label.map((v) => +(v === k + 1));
         const wide = open(own, grid, Math.round(wall * 3));
         const narrow = open(own, grid, Math.round(wall * 1.8));
+        // What can be seen clearly is no tongue.
+        const clear = open(
+            seen.map((v) => +(v === k + 1)),
+            grid,
+            Math.round(wall * 1.8),
+        );
 
         for (const pixels of components(own, grid)) {
             const isWide = pixels.some((p) => wide[p]);
 
             if (!isWide && !pixels.some((p) => narrow[p])) continue;
             const keep = isWide ? wide : own;
-            for (const p of pixels) if (keep[p]) broad[p] = k + 1;
+            for (const p of pixels) if (keep[p] | clear[p]) broad[p] = k + 1;
         }
     });
     label.set(broad);
@@ -1335,17 +1342,38 @@ function rejoin(
         const a = level ? at(x, top - reach) : at(left - reach, y);
         const b = level ? at(x, bottom + reach) : at(right + reach, y);
 
-        if (
-            a < 0 ||
-            b < 0 ||
-            a === b ||
-            all[a].length + all[b].length > wall * wall * 250 ||
-            // No room is this tiny.
-            (!isDoubtful &&
-                Math.min(all[a].length, all[b].length) >= wall * wall * 36)
-        ) {
-            continue;
-        }
+        if (a < 0 || b < 0 || a === b) continue;
+
+        // A real doorway has wall beside it. Without any, this is the middle of a room.
+        const [one, two] = [box(all[a], w), box(all[b], w)];
+        const start = level
+            ? Math.max(one.from, two.from)
+            : Math.max(one.low, two.low);
+        const end = level
+            ? Math.min(one.to, two.to)
+            : Math.min(one.high, two.high);
+        const length = end - start + 1;
+        const isWall = (i: number) =>
+            walls[level ? y * w + start + i : (start + i) * w + x] === 1;
+        // Real wall reaches the sides of the room. A piece on its own is lettering.
+        const stub = (at: (i: number) => number) => {
+            let i = 0;
+            while (i < wall / 2 && !isWall(at(i))) i++;
+            const first = i;
+            while (i < length && isWall(at(i))) i++;
+            return i - first;
+        };
+        let solid = 0;
+        for (let i = 0; i < length; i++) solid += Number(isWall(i));
+        const beside = stub((i) => i) + stub((i) => length - 1 - i);
+        const isWholeSide = beside < length * 0.1 && solid < length * 0.3;
+        const size = (all[a].length + all[b].length) / wall / wall;
+        // No room is this tiny.
+        const isTiny =
+            Math.min(all[a].length, all[b].length) < wall * wall * 36;
+
+        if (size > (isWholeSide ? 400 : 250)) continue;
+        if (!isDoubtful && !isTiny && !isWholeSide) continue;
 
         const both = new Uint8Array(w * h);
         for (const p of all[a]) both[p] = 1;
@@ -1358,9 +1386,13 @@ function rejoin(
         );
         const { from, to, low, high } = box(joined, w);
 
+        // A real wall still stands between them.
+        if (joined.length < (all[a].length + all[b].length) * 0.95) continue;
+
         // The two halves of a room make a rectangle.
         if (joined.length < (to - from + 1) * (high - low + 1) * 0.82) continue;
 
+        for (const p of all[b]) owner[p] = a;
         all[a] = joined;
         all[b] = new Int32Array();
         for (const p of joined) owner[p] = a;
@@ -1541,6 +1573,11 @@ export function detectRooms(picture: Pixels): Point[][] {
 
             for (const q of [p, p + 1, p + w, p + w + 1]) mask[q] = rest[q];
         }
+
+        // Nothing goes on past the picture: a narrow strip along its edge is a fence.
+        mask.fill(0, 0, w);
+        mask.fill(0, w * (h - 1));
+        for (let y = 0; y < h; y++) mask[y * w] = mask[y * w + w - 1] = 0;
 
         rooms.push(
             ...components(open(mask, grid, smooth), grid).filter(

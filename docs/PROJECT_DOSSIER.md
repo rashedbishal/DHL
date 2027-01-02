@@ -76,7 +76,7 @@ Supporting reports:
 | Check | Result |
 |---|---|
 | Backend Pest suite | 145 tests passed, 991 assertions |
-| Frontend Vitest suite | 80 tests passed |
+| Frontend Vitest suite | 82 tests passed |
 | Frontend TypeScript | `tsc --noEmit` passed |
 | PHPStan, Pint, `vp check resources` | Passed |
 | Production frontend build | Passed |
@@ -147,9 +147,7 @@ Tried on the 16 plans received and 2 demo plans (2027-01-02), judged by eye. It 
 | Plain drawings (demo) | Every room and name right |
 | Apartment and typical floors | Nearly all rooms right. Usually one to three to fix: a lift joined with its lobby, or two rooms in one box |
 | Green typical floor | Nearly all rooms right. Some verandas share a box with their bedroom |
-| Ground floors: Rose Garden, Green, SM | Every space right, with parking bays and driveway |
-| Ground floor: TM | The lift, lobby and stairs are one box. The guard room's box runs a little over the ramp |
-| Ground floor: Rojonigondha | All spaces found, but the parking on both sides of the driveway is one box |
+| Ground floors (all five) | Every space found, with parking bays and driveway. Stairs and lobby are one box where no wall divides them. Rojonigondha: the guard room's box includes the steps beside it |
 | Names | Most are read. Parking bays have no name on the drawing, and letters crossed by a door line (Guard, Rose Garden) are left empty |
 | Sizes | Roughly a third are read on the client's drawings, because the letters are very small |
 

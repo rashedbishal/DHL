@@ -156,6 +156,64 @@ describe('detectRooms', () => {
         expect(detectRooms({ data, width, height })).toHaveLength(2);
     });
 
+    it('does not join two floors by a narrow strip along the edge of the picture', () => {
+        const [width, height] = [800, 600];
+        const data = new Uint8ClampedArray(width * height * 4).fill(255);
+
+        for (let y = 0; y < 556; y++) {
+            for (let x = 50; x < 750; x++) {
+                const isStair = x > 340 && x < 460 && y > 8 && y < 306;
+                const isWall =
+                    x < 56 ||
+                    x >= 744 ||
+                    y >= 550 ||
+                    (isStair && (x < 347 || x > 453 || y < 15 || y > 299));
+                let colour = [234, 234, 214];
+                if (x > 300 && x < 500 && y > 250) colour = [208, 184, 144];
+                if (isStair) colour = [246, 235, 222];
+                if (isWall) colour = [40, 40, 40];
+                data.set(colour, (y * width + x) * 4);
+            }
+        }
+
+        const rooms = detectRooms({ data, width, height });
+        const at = (x: number, y: number) =>
+            rooms.findIndex((room) => contains(room, [x / width, y / height]));
+
+        expect(at(150, 200)).toBeGreaterThanOrEqual(0);
+        expect(at(650, 200)).toBeGreaterThanOrEqual(0);
+        expect(at(150, 200)).not.toBe(at(650, 200));
+    });
+
+    it('does not cut a narrow room in two beside its door', () => {
+        const [width, height] = [800, 600];
+        const data = new Uint8ClampedArray(width * height * 4).fill(255);
+        const fill = ([x, y, w, h]: number[], shade: number) => {
+            for (let row = y; row < y + h; row++) {
+                for (let i = x; i < x + w; i++) {
+                    data.fill(
+                        shade,
+                        (row * width + i) * 4,
+                        (row * width + i) * 4 + 3,
+                    );
+                }
+            }
+        };
+        fill([50, 50, 700, 500], 40);
+        fill([66, 66, 668, 468], 235);
+        // A narrow kitchen in the corner, with its door at the end of the right wall.
+        fill([66, 278, 126, 16], 40);
+        fill([176, 394, 16, 156], 40);
+
+        const rooms = detectRooms({ data, width, height });
+        const at = (x: number, y: number) =>
+            rooms.findIndex((room) => contains(room, [x / width, y / height]));
+
+        expect(at(85, 450)).toBeGreaterThanOrEqual(0);
+        expect(at(85, 450)).toBe(at(85, 330));
+        expect(at(85, 450)).not.toBe(at(500, 300));
+    });
+
     it('finds the same rooms in a picture that is too large', () => {
         const small = plan(true);
         const [width, height] = [small.width * 4, small.height * 4];
