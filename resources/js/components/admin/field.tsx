@@ -30,7 +30,9 @@ export function Field({
             <div className="flex items-baseline justify-between gap-3">
                 <Label htmlFor={id}>
                     {label}
-                    {required && <span className="text-destructive"> *</span>}
+                    {required && (
+                        <span className="text-destructive-foreground"> *</span>
+                    )}
                 </Label>
                 {max !== undefined && value !== undefined && (
                     <span className="text-xs text-muted-foreground tabular-nums">

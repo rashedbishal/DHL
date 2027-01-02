@@ -32,4 +32,4 @@ A good password has **at least 12 letters**, with:
 @index dark screen; light screen; appearance
 ![admin](settings-appearance) 1: choose Light, Dark or System
 
-Click **Appearance**, then choose. This changes only **your** screen, not the website.
+Click **Appearance**, then choose. This changes the admin and the website in **your** browser only. Visitors do not see your choice.

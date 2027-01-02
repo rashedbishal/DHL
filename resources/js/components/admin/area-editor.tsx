@@ -596,7 +596,7 @@ export function AreaEditor({
                                             )
                                         }
                                     >
-                                        <Trash2 className="text-destructive" />
+                                        <Trash2 className="text-destructive-foreground" />
                                     </Button>
                                 </div>
                                 {plans.length > 0 && (

@@ -20,8 +20,10 @@ export function SiteClosing({
     heading?: ReactNode;
     text?: string | null;
 }) {
+    const logo = site.logo;
+
     return (
-        <section className="practice-closing practice-dark">
+        <section className="practice-closing practice-dark theme-dark text-ivory">
             <div
                 className="practice-closing-image practice-parallax"
                 style={{
@@ -58,7 +60,18 @@ export function SiteClosing({
             </div>
             <footer className="practice-closing-footer">
                 <div>
-                    <strong>{site.name}</strong>
+                    {logo ? (
+                        <img
+                            src={logo.url}
+                            alt={site.name}
+                            width={logo.width ?? undefined}
+                            height={logo.height ?? undefined}
+                            loading="lazy"
+                            className="h-24 w-auto max-w-56 rounded-md bg-white object-contain p-2"
+                        />
+                    ) : (
+                        <strong>{site.name}</strong>
+                    )}
                     {(site.footer.about || site.tagline) && (
                         <p>{site.footer.about || site.tagline}</p>
                     )}

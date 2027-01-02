@@ -1,13 +1,39 @@
 import type { SVGAttributes } from 'react';
+import { cn } from '@/lib/utils';
 
-export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
+/** The company mark in its own colours, on a white tile in the dark theme. */
+export default function AppLogoIcon({
+    className,
+    ...props
+}: SVGAttributes<SVGElement>) {
     return (
-        <svg {...props} viewBox="0 0 40 42" xmlns="http://www.w3.org/2000/svg">
-            <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M17.2 5.63325L8.6 0.855469L0 5.63325V32.1434L16.2 41.1434L32.4 32.1434V23.699L40 19.4767V9.85547L31.4 5.07769L22.8 9.85547V18.2999L17.2 21.411V5.63325ZM38 18.2999L32.4 21.411V15.2545L38 12.1434V18.2999ZM36.9409 10.4439L31.4 13.5221L25.8591 10.4439L31.4 7.36561L36.9409 10.4439ZM24.8 18.2999V12.1434L30.4 15.2545V21.411L24.8 18.2999ZM23.8 20.0323L29.3409 23.1105L16.2 30.411L10.6591 27.3328L23.8 20.0323ZM7.6 27.9212L15.2 32.1434V38.2999L2 30.9666V7.92116L7.6 11.0323V27.9212ZM8.6 9.29991L3.05913 6.22165L8.6 3.14339L14.1409 6.22165L8.6 9.29991ZM30.4 24.8101L17.2 32.1434V38.2999L30.4 30.9666V24.8101ZM9.6 11.0323L15.2 7.92117V22.5221L9.6 25.6333V11.0323Z"
-            />
-        </svg>
+        <span
+            className={cn(
+                'inline-block shrink-0 dark:rounded-md dark:bg-white dark:p-0.5',
+                className,
+            )}
+        >
+            <svg
+                aria-hidden="true"
+                {...props}
+                className={cn(
+                    'dark:rounded-md dark:bg-white dark:p-[6%]',
+                    className,
+                )}
+                viewBox="66 62 1133 1153"
+                xmlns="http://www.w3.org/2000/svg"
+            >
+                <path
+                    fill="#2e3192"
+                    d="M75 761 621 62 1185 768 1060 670 630 306 300 575Z"
+                />
+                <path fill="#ffde00" d="M66 795 300 572 630 293 1192 781Z" />
+                <path
+                    fill="#2e3192"
+                    fillRule="evenodd"
+                    d="M126 829H278C366 829 416 893 416 982S366 1135 278 1135H126V1123C155 1123 168 1116 168 1092V872C168 848 155 841 126 841ZM238 846V1100C238 1112 245 1117 262 1117C316 1117 340 1068 340 982C340 893 314 846 250 846ZM491 829H645V841C616 841 602 848 602 872V966H702V872C702 848 690 841 662 841V829H812V841C786 841 773 848 773 872V1092C773 1116 786 1123 812 1123V1135H662V1123C690 1123 702 1116 702 1092V988H602V1092C602 1116 616 1123 645 1123V1135H491V1123C519 1123 532 1116 532 1092V872C532 848 519 841 491 841ZM879 829H1030V841C1002 841 988 848 988 872V1100C988 1112 994 1116 1010 1116H1062C1098 1116 1118 1080 1131 1025H1143L1131 1135H879V1123C906 1123 919 1116 919 1092V872C919 848 906 841 879 841ZM66 1160H1199V1215H66Z"
+                />
+            </svg>
+        </span>
     );
 }

@@ -259,7 +259,7 @@ function ProjectForm({
                 {errorCount > 0 && (
                     <div
                         role="alert"
-                        className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+                        className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive-foreground"
                     >
                         Please fix{' '}
                         {errorCount === 1
@@ -587,7 +587,7 @@ function ProjectForm({
                                 <Button
                                     type="button"
                                     variant="ghost"
-                                    className="text-destructive hover:text-destructive"
+                                    className="text-destructive-foreground hover:text-destructive-foreground"
                                 >
                                     Delete project
                                 </Button>

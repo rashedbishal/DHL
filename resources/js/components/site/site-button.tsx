@@ -9,9 +9,9 @@ export const siteButton = cva(
     {
         variants: {
             variant: {
-                solid: 'bg-ivory text-night hover:-translate-y-0.5 hover:bg-[#c5c7bc]',
-                accent: 'bg-ivory text-night hover:-translate-y-0.5 hover:bg-[#c5c7bc]',
-                light: 'bg-ivory text-night hover:-translate-y-0.5 hover:bg-[#c5c7bc]',
+                solid: 'bg-action text-on-action hover:-translate-y-0.5 hover:bg-action-hover',
+                accent: 'bg-action text-on-action hover:-translate-y-0.5 hover:bg-action-hover',
+                light: 'bg-action text-on-action hover:-translate-y-0.5 hover:bg-action-hover',
                 outline:
                     'border border-ivory/30 text-ivory hover:border-ivory hover:bg-ivory hover:text-night',
                 'outline-light':

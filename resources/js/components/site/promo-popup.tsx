@@ -35,7 +35,7 @@ export function PromoPopup() {
                 type="button"
                 aria-label="Close announcement"
                 onClick={() => setOpen(false)}
-                className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-full bg-night/70 text-ivory"
+                className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-full bg-brand text-white"
             >
                 <X className="size-4" />
             </button>

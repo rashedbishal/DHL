@@ -96,7 +96,7 @@ export function ImageGallery({
                 open={index !== null}
                 onOpenChange={(open) => !open && setIndex(null)}
             >
-                <DialogContent className="max-w-[min(96vw,1400px)] border-none bg-transparent p-0 shadow-none sm:max-w-[min(96vw,1400px)] [&>button]:hidden">
+                <DialogContent className="theme-dark max-w-[min(96vw,1400px)] border-none bg-transparent p-0 shadow-none sm:max-w-[min(96vw,1400px)] [&>button]:hidden">
                     <DialogTitle className="sr-only">Pictures</DialogTitle>
                     {index !== null && (
                         <Suspense fallback={null}>

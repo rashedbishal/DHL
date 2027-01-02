@@ -27,7 +27,7 @@ export function PageHeader({
         <header
             className={cn(
                 'practice-page-header',
-                media && 'practice-page-hero',
+                media && 'practice-page-hero theme-dark',
                 className,
             )}
         >

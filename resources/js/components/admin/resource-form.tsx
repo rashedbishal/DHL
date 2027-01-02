@@ -94,7 +94,7 @@ export function ResourceForm({
                     {errorCount > 0 && (
                         <div
                             role="alert"
-                            className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+                            className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive-foreground"
                         >
                             Please fix{' '}
                             {errorCount === 1
@@ -148,7 +148,7 @@ export function ResourceForm({
                             </p>
                         )}
                         {form.recentlySuccessful && (
-                            <p className="text-center text-xs text-emerald-600">
+                            <p className="text-center text-xs text-emerald-700 dark:text-emerald-400">
                                 Saved.
                             </p>
                         )}
@@ -184,7 +184,7 @@ export function ResourceForm({
                                         <Button
                                             type="button"
                                             variant="ghost"
-                                            className="w-full text-destructive hover:text-destructive"
+                                            className="w-full text-destructive-foreground hover:text-destructive-foreground"
                                         >
                                             Delete{' '}
                                             {resource.singular.toLowerCase()}

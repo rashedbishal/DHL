@@ -75,7 +75,7 @@ Supporting reports:
 
 | Check | Result |
 |---|---|
-| Backend Pest suite | 149 tests passed, 1013 assertions |
+| Backend Pest suite | 152 tests passed, 1031 assertions |
 | Frontend Vitest suite | 87 tests passed |
 | Frontend TypeScript | `tsc --noEmit` passed |
 | PHPStan, Pint, `vp check resources` | Passed |
@@ -146,6 +146,24 @@ What we still need for this from the client:
 - **The other projects:** a 3:4 version of each photo. Most are upright but not exactly 3:4, so about 6% is cut at the edges today.
 
 Home page on a phone before this redesign: 2.6 MB in all, of which 1.6 MB pictures, when scrolled to the end.
+
+### 2.7 Colours: light and dark
+
+Decided 2027-01-02. Both themes come from the logo (blue `#2e3192`, yellow `#ffde00`) and cover the website, the admin and the sign-in pages.
+
+| Role | Light | Dark |
+|---|---|---|
+| Page | `#ffffff` | `#14163f` |
+| Sections and cards | `#f3f4fb` | `#1b1e55` |
+| Headings and strong text | `#23266f` | `#ffffff` |
+| Normal text | `#4b4e6d` | `#c9cbe6` |
+| Icons and accents | `#2e3192` | `#ffde00` |
+| Main buttons | `#ffde00` with `#14163f` text | the same |
+
+- The values live in one place, at the top of `resources/css/app.css` (`--tone-*`). Components use the roles, never a fixed colour.
+- The first visit follows the device. The sun/moon button in the header (`theme-switch.tsx`) saves a choice in the `appearance` cookie, shared with the admin.
+- `.theme-light` keeps the header white in both themes, for the logo. `.theme-dark` keeps words over photos light on dark (page titles over a picture, the closing section, the photo and floor plan viewers).
+- Yellow is never text on white: its contrast there is only 1.3 to 1.
 
 ### 2.6 Automatic room detection (Find rooms)
 
@@ -308,6 +326,13 @@ The upcoming project folder is empty. No upcoming project data or media has been
 ---
 
 ## 5. Client data versus current project structure
+
+**Used since 2027-01-02.** `For Logo.jpeg` is a calendar page; the logo on it is only about 140 px wide. It was redrawn as a sharp vector with the same shapes and colours (blue `#2e3192`, yellow `#ffde00`). The client should approve the redraw or send the original vector file.
+
+- Website header and footer: uploaded in Settings (`logo`), so staff can replace it. Its colours are never changed: it always has white behind it. The old second logo for dark backgrounds was removed from Settings (the `logo_inverse` column is unused).
+- Files to upload on another database: git-ignored `storage/app/private/brand/` (`dhl-logo`, as SVG and PNG).
+- Admin and sign-in page: `app-logo-icon.tsx`.
+- Browser and phone icons, in `public/`: `favicon.ico` (16, 32, 48), `favicon.svg`, `favicon-96x96.png`, `apple-touch-icon.png`, and `icon-*.png` through `site.webmanifest`. The small ones show only the roof, because the letters cannot be read at that size. After changing them, raise `?v=` in `app.blade.php`.
 
 ### 5.1 Direct mappings
 
@@ -790,6 +815,7 @@ The scripts in `tools/capture/` use the admin like a person, draw the red boxes 
 | 2027-01-02 | Floor plans chapter reorganised around **Find rooms**: find, name, join, then draw only what was missed. Pictures retaken. Now 97 sections, 134 pictures, 265 index words |
 | 2027-01-02 | Floor plans chapter: **Find rooms** now also reads names and sizes, so Step 5 became "Check every name and size". Two pictures retaken. Now 97 sections, 134 pictures, 266 index words |
 | 2027-01-02 | "Pictures and videos: the rules" rewritten: kinds of file, size limits, and the 3:4 rule for building photos with crop steps. New: icons for the values on the About page. Website pictures retaken after the redesign. Now 99 sections, 137 pictures, 286 index words |
+| 2027-01-02 | Company logo and the new light and dark colours: all pictures retaken, new section "Light and dark website" |
 
 ### 13.5 Ideas for later
 

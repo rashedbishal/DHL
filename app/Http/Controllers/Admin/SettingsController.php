@@ -18,7 +18,7 @@ use Inertia\Response;
 
 class SettingsController extends Controller
 {
-    private const LOGOS = ['logo', 'logo_inverse'];
+    private const LOGOS = ['logo'];
 
     private const SOCIAL = ['facebook_url', 'instagram_url', 'linkedin_url', 'youtube_url', 'x_url'];
 

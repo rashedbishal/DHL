@@ -11,8 +11,9 @@ import {
 import { cn } from '@/lib/utils';
 import type { MenuLink, SiteData } from '@/types';
 import { siteButton, SiteButton } from './site-button';
-import { SiteLogo } from './site-logo';
+import { LogoMark, SiteLogo } from './site-logo';
 import { SmartLink } from './smart-link';
+import { ThemeSwitch } from './theme-switch';
 
 function isActive(currentUrl: string, href: string): boolean {
     const path = currentUrl.split('?')[0];
@@ -24,13 +25,7 @@ function isActive(currentUrl: string, href: string): boolean {
     );
 }
 
-export function SiteHeader({
-    site,
-    overlay,
-}: {
-    site: SiteData;
-    overlay: boolean;
-}) {
+export function SiteHeader({ site }: { site: SiteData }) {
     const { url } = usePage();
     const [scrolled, setScrolled] = useState(false);
 
@@ -42,18 +37,13 @@ export function SiteHeader({
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
-    const transparent = overlay && !scrolled;
     const links = site.menus.header ?? [];
 
     return (
         <header
             className={cn(
-                'fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,color] duration-500',
-                'practice-site-header',
+                'practice-site-header theme-light fixed inset-x-0 top-0 z-40',
                 scrolled && 'practice-site-header-scrolled',
-                transparent
-                    ? 'border-b border-transparent text-paper'
-                    : 'border-b border-line bg-paper/95 text-ink backdrop-blur-sm supports-[backdrop-filter]:bg-paper/85',
             )}
         >
             <a
@@ -63,8 +53,8 @@ export function SiteHeader({
                 Skip to content
             </a>
             <div className="container-site flex h-18 items-center justify-between gap-6 md:h-20">
-                {/* The public theme is dark everywhere, so the light logo always fits. */}
-                <SiteLogo site={site} inverse className="shrink-0" />
+                {/* Always on white, in both themes: the logo keeps its own colours. */}
+                <SiteLogo site={site} className="shrink-0" />
 
                 <nav aria-label="Main" className="hidden lg:block">
                     <ul className="flex items-center gap-1">
@@ -78,7 +68,7 @@ export function SiteHeader({
                     </ul>
                 </nav>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 sm:gap-3">
                     {site.header.show_phone && site.contact.phone && (
                         <a
                             href={`tel:${site.contact.phone.replace(/[^\d+]/g, '')}`}
@@ -92,14 +82,12 @@ export function SiteHeader({
                             {site.contact.phone}
                         </a>
                     )}
+                    <ThemeSwitch />
                     {site.header.cta_label && site.header.cta_url && (
                         <SiteButton
                             href={site.header.cta_url}
-                            variant={transparent ? 'outline-light' : 'outline'}
-                            className={cn(
-                                'hidden h-10 px-5 whitespace-nowrap sm:inline-flex lg:hidden xl:inline-flex',
-                                transparent && 'border-transparent',
-                            )}
+                            variant="outline"
+                            className="hidden h-10 px-5 whitespace-nowrap sm:inline-flex lg:hidden xl:inline-flex"
                         >
                             {site.header.cta_label}
                         </SiteButton>
@@ -189,7 +177,7 @@ function MobileMenu({
             >
                 <div className="flex h-18 items-center justify-between px-6">
                     <SheetTitle className="font-display text-2xl font-normal text-ivory">
-                        {site.name}
+                        <LogoMark site={site} />
                     </SheetTitle>
                     <SheetClose
                         className="inline-flex size-11 items-center justify-center rounded-full"

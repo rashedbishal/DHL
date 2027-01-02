@@ -101,9 +101,9 @@ void createInertiaApp({
         root.render(app);
     },
     progress: {
-        color: '#a67c45',
+        color: '#2e3192',
     },
 });
 
-// This will set light / dark mode on load (admin area only; the public site is always light).
+// This will set light / dark mode on load for the whole app.
 initializeTheme();

@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { shrinkImage } from '@/lib/shrink-image';
 import settings from '@/routes/admin/settings';
 
-type Logo = 'logo' | 'logo_inverse';
+type Logo = 'logo';
 
 type Props = {
     values: Record<string, string>;
@@ -87,18 +87,13 @@ const SECTIONS: { title: string; description?: string; rows: Row[] }[] = [
     },
 ];
 
-const LOGOS: [Logo, string][] = [
-    ['logo', 'Logo (for light backgrounds)'],
-    ['logo_inverse', 'Logo (for dark backgrounds)'],
-];
+const LOGOS: [Logo, string][] = [['logo', 'Logo (always shown on white)']];
 
 function SiteForm({ values, logos, limits }: Omit<Props, 'email'>) {
     const form = useForm<Record<string, string | boolean | File | null>>({
         ...values,
         logo_file: null,
-        logo_inverse_file: null,
         logo_remove: false,
-        logo_inverse_remove: false,
     });
     const data = form.data as unknown as Record<string, string>;
     const errors = form.errors as Record<string, string>;
@@ -116,9 +111,7 @@ function SiteForm({ values, logos, limits }: Omit<Props, 'email'>) {
                 form.setData((current) => ({
                     ...current,
                     logo_file: null,
-                    logo_inverse_file: null,
                     logo_remove: false,
-                    logo_inverse_remove: false,
                 }));
                 setUploads((count) => count + 1);
             },
@@ -179,7 +172,7 @@ function SiteForm({ values, logos, limits }: Omit<Props, 'email'>) {
                 </FormSection>
             ))}
 
-            <FormSection title="Logos">
+            <FormSection title="Logo">
                 {LOGOS.map(([key, label]) => (
                     <div key={key} className="grid content-start gap-2">
                         <label
@@ -192,7 +185,7 @@ function SiteForm({ values, logos, limits }: Omit<Props, 'email'>) {
                             <img
                                 src={logos[key]}
                                 alt=""
-                                className={`h-16 w-fit max-w-full rounded-md border p-2 ${key === 'logo_inverse' ? 'bg-neutral-800' : 'bg-white'}`}
+                                className={`h-16 w-fit max-w-full rounded-md border bg-white p-2`}
                             />
                         )}
                         <Input

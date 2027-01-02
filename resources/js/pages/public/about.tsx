@@ -65,11 +65,11 @@ export default function About({ content, stats }: Props) {
                             className="practice-image-reveal aspect-[6/5] w-full rounded-md"
                         />
                         {content.years_value && (
-                            <p className="absolute bottom-4 left-4 rounded-md bg-ink px-5 py-3 text-paper">
+                            <p className="absolute bottom-4 left-4 rounded-md bg-action px-5 py-3 text-on-action">
                                 <span className="block font-display text-3xl">
                                     {content.years_value}
                                 </span>
-                                <span className="text-sm text-paper/70">
+                                <span className="text-sm text-on-action/85">
                                     {content.years_label}
                                 </span>
                             </p>

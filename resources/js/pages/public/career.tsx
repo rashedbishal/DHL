@@ -62,10 +62,7 @@ function Field({
             </label>
             {children}
             <div className="flex justify-between gap-4 text-xs">
-                <p
-                    role={error ? 'alert' : undefined}
-                    className="text-[#ff9b93]"
-                >
+                <p role={error ? 'alert' : undefined} className="text-danger">
                     {error}
                 </p>
                 {count && <p className="text-stone tabular-nums">{count}</p>}
@@ -186,7 +183,7 @@ export default function Career({ settings, jobs, limits }: Props) {
                                 <button
                                     type="button"
                                     onClick={() => applyFor(job)}
-                                    className="mt-4 inline-flex h-11 items-center rounded-full bg-ink px-6 text-xs font-semibold tracking-[0.14em] text-paper uppercase"
+                                    className="mt-4 inline-flex h-11 items-center rounded-full bg-action px-6 text-xs font-semibold tracking-[0.14em] text-on-action uppercase hover:bg-action-hover"
                                 >
                                     Apply
                                 </button>
@@ -359,7 +356,7 @@ export default function Career({ settings, jobs, limits }: Props) {
                             {errors.form && (
                                 <p
                                     role="alert"
-                                    className="text-sm text-[#ff9b93] sm:col-span-2"
+                                    className="text-sm text-danger sm:col-span-2"
                                 >
                                     {errors.form}
                                 </p>
@@ -367,7 +364,7 @@ export default function Career({ settings, jobs, limits }: Props) {
                             <button
                                 type="submit"
                                 disabled={form.processing}
-                                className="inline-flex h-12 items-center justify-center rounded-full bg-ink px-8 text-xs font-semibold tracking-[0.14em] text-paper uppercase disabled:opacity-60 sm:col-span-2 sm:w-fit"
+                                className="inline-flex h-12 items-center justify-center rounded-full bg-action px-8 text-xs font-semibold tracking-[0.14em] text-on-action uppercase hover:bg-action-hover disabled:opacity-60 sm:col-span-2 sm:w-fit"
                             >
                                 {form.processing
                                     ? 'Sending…'

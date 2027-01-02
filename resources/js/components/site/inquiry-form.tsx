@@ -39,7 +39,7 @@ function Field({
             </label>
             {children}
             {error && (
-                <p id={`${id}-error`} className="mt-1.5 text-sm text-[#ff9b93]">
+                <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">
                     {error}
                 </p>
             )}
@@ -77,7 +77,7 @@ export function InquiryForm({
     const inputClass = cn(
         'h-12 w-full rounded-none border-0 border-b bg-transparent text-base transition-colors outline-none',
         tone === 'dark'
-            ? 'border-ivory/25 text-ivory [color-scheme:dark] placeholder:text-ivory/40 focus:border-ivory'
+            ? 'border-ivory/25 text-ivory placeholder:text-stone/70 focus:border-ivory'
             : 'border-line text-ink placeholder:text-stone/60 focus:border-ink',
     );
 
@@ -217,7 +217,7 @@ export function InquiryForm({
                 <p
                     className={cn(
                         'mt-1 text-right text-xs tabular-nums',
-                        tone === 'dark' ? 'text-ivory/50' : 'text-stone',
+                        tone === 'dark' ? 'text-stone' : 'text-stone',
                     )}
                 >
                     {form.data.message.length}/255
@@ -245,7 +245,7 @@ export function InquiryForm({
                 <p
                     className={cn(
                         'text-xs',
-                        tone === 'dark' ? 'text-ivory/50' : 'text-stone',
+                        tone === 'dark' ? 'text-stone' : 'text-stone',
                     )}
                 >
                     We only use your details to respond to this enquiry.
@@ -256,8 +256,8 @@ export function InquiryForm({
                     className={cn(
                         'inline-flex h-12 items-center justify-center rounded-full px-8 text-[0.8rem] font-medium tracking-[0.03em] whitespace-nowrap uppercase transition-colors disabled:opacity-60',
                         tone === 'dark'
-                            ? 'bg-ivory text-night hover:bg-ivory/85'
-                            : 'bg-ink text-paper hover:bg-[color-mix(in_oklab,var(--color-ink)_86%,white)]',
+                            ? 'bg-action text-on-action hover:bg-action-hover'
+                            : 'bg-action text-on-action hover:bg-action-hover',
                     )}
                 >
                     {form.processing ? 'Sending…' : submitLabel}

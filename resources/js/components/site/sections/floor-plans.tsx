@@ -129,7 +129,7 @@ function PlanViewer({
     }
 
     const button =
-        'inline-flex size-11 items-center justify-center rounded-full bg-night text-ivory shadow-md hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass disabled:opacity-40';
+        'inline-flex size-11 items-center justify-center rounded-full bg-brand text-white shadow-md hover:bg-[#23266f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass disabled:opacity-40';
 
     return (
         <div className={cn('relative', className)}>
@@ -398,7 +398,7 @@ export function FloorPlans({ plans }: { plans: FloorPlan[] }) {
             <Dialog open={expanded} onOpenChange={setExpanded}>
                 <DialogContent
                     aria-describedby={undefined}
-                    className="flex h-[96vh] max-w-[96vw] flex-col border-none bg-night p-4 sm:max-w-[96vw] [&>button]:hidden"
+                    className="theme-dark flex h-[96vh] max-w-[96vw] flex-col border-none bg-night p-4 sm:max-w-[96vw] [&>button]:hidden"
                 >
                     <div className="flex items-center justify-between gap-4 text-ivory">
                         <DialogTitle>{plan.title}</DialogTitle>

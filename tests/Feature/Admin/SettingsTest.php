@@ -61,3 +61,22 @@ test('email and password can be changed', function () {
     expect($this->user->refresh()->email)->toBe('new@example.com')
         ->and(Hash::check('N3w!Password-2026', $this->user->password))->toBeTrue();
 });
+
+test('the website and the admin open in the theme the visitor chose', function (string $url) {
+    $html = fn (string $theme): string => (string) $this->withUnencryptedCookie('appearance', $theme)->get($url)->assertOk()->getContent();
+
+    expect($html('dark'))->toMatch('/<html[^>]*class="dark"/')
+        ->and($html('light'))->not->toMatch('/<html[^>]*class="[^"]*dark/');
+})->with(['/contact', '/admin/settings']);
+
+test('every icon the browser is told about exists', function () {
+    $html = (string) $this->get(route('admin.settings.edit'))->assertOk()->getContent();
+    preg_match_all('#<link rel="(?:icon|apple-touch-icon|manifest)" href="/([^"?]+)#', $html, $links);
+    $icons = array_column(json_decode((string) file_get_contents(public_path('site.webmanifest')), true)['icons'], 'src');
+
+    expect($links[1])->toHaveCount(5);
+
+    foreach ([...$links[1], ...$icons] as $file) {
+        expect(public_path(ltrim($file, '/')))->toBeFile();
+    }
+});

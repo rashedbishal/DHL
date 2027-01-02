@@ -6,7 +6,6 @@
         ? $props['seo']
         : null;
     $site = is_array($props['site'] ?? null) ? $props['site'] : [];
-    $hexColor = fn ($value, $fallback) => is_string($value) && preg_match('/^#[0-9a-fA-F]{6}$/', $value) ? $value : $fallback;
 
     // Preload the largest above-the-fold image so it is discovered before JavaScript runs (LCP).
     $lcpImage = match ($page['component'] ?? null) {
@@ -16,45 +15,41 @@
     };
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ! $isPublic && ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        @unless ($isPublic)
-            {{-- Inline script to detect system dark mode preference and apply it immediately (admin only) --}}
-            <script nonce="{{ Vite::cspNonce() }}">
-                (function() {
-                    const appearance = @json($appearance ?? 'system');
+        {{-- Follow the device before anything is drawn, unless the visitor chose a theme. --}}
+        <script nonce="{{ Vite::cspNonce() }}">
+            (function() {
+                const appearance = @json($appearance ?? 'system');
 
-                    if (appearance === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                        document.documentElement.classList.add('dark');
-                    }
-                })();
-            </script>
-        @endunless
+                if (appearance === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.classList.add('dark');
+                }
+            })();
+        </script>
 
         <style>
-            html { background-color: oklch(1 0 0); }
-            html.dark { background-color: oklch(0.145 0 0); }
-            @if ($isPublic)
-            :root {
-                --site-ink: {{ $hexColor($site['theme']['primary'] ?? null, '#1d2a26') }};
-                --site-accent: {{ $hexColor($site['theme']['accent'] ?? null, '#a67c45') }};
-                --site-surface: {{ $hexColor($site['theme']['surface'] ?? null, '#f6f2ec') }};
-            }
-            html { background-color: var(--site-surface); }
-            @endif
+            html { background-color: #ffffff; }
+            html.dark { background-color: #14163f; }
         </style>
 
         @if (! empty($site['favicon']))
             <link rel="icon" href="{{ $site['favicon'] }}">
             <link rel="apple-touch-icon" href="{{ $site['favicon'] }}">
         @else
-            <link rel="icon" href="/favicon.ico" sizes="any">
-            <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-            <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+            {{-- Raise the number when the icons change: browsers keep old ones for a long time. --}}
+            <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+            <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" sizes="any">
+            <link rel="icon" href="/favicon-96x96.png?v=3" type="image/png" sizes="96x96">
+            <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" sizes="180x180">
+            <link rel="manifest" href="/site.webmanifest?v=3">
         @endif
+
+        {{-- The header is white in both themes. --}}
+        <meta name="theme-color" content="#ffffff">
 
         @if (is_array($lcpImage) && ! empty($lcpImage['url']))
             <link rel="preload" as="image" fetchpriority="high" href="{{ $lcpImage['url'] }}"

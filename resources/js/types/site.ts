@@ -37,7 +37,6 @@ export type SiteData = {
     tagline: string | null;
     description: string | null;
     logo: MediaItem | null;
-    logo_inverse: MediaItem | null;
     favicon: string | null;
     contact: {
         email: string | null;
@@ -61,7 +60,6 @@ export type SiteData = {
         trade_license: string | null;
         copyright: string;
     };
-    theme: { primary: string; accent: string; surface: string };
     menus: Record<
         'header' | 'footer_primary' | 'footer_secondary' | 'footer_legal',
         MenuLink[]

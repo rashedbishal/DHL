@@ -50,7 +50,7 @@ export function ConfirmDelete({
             <DialogTrigger asChild>
                 {trigger ?? (
                     <Button variant="ghost" size="icon" aria-label="Delete">
-                        <Trash2 className="text-destructive" />
+                        <Trash2 className="text-destructive-foreground" />
                     </Button>
                 )}
             </DialogTrigger>

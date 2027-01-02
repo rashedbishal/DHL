@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 const COLORS = [
-    { name: 'Ink', value: '#1d2a26' },
-    { name: 'Brass', value: '#a67c45' },
+    { name: 'Navy', value: '#23266f' },
+    { name: 'Gold', value: '#8a6500' },
     { name: 'Grey', value: '#6b7280' },
     { name: 'Red', value: '#b91c1c' },
     { name: 'Green', value: '#15803d' },

@@ -34,7 +34,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         <div
             ref={shell}
             className={cn(
-                'public-editorial-shell practice-motion-ready flex min-h-screen flex-col bg-sand font-sans text-ink antialiased selection:bg-brass/30',
+                'public-editorial-shell practice-motion-ready flex min-h-screen flex-col bg-sand font-sans text-ink antialiased selection:bg-action selection:text-on-action',
                 isHome && 'public-home-shell',
             )}
         >
@@ -42,7 +42,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 <span />
             </div>
             <Seo seo={seo} />
-            <SiteHeader site={site} overlay={overlay} />
+            <SiteHeader site={site} />
             <main
                 id="main"
                 tabIndex={-1}

@@ -33,7 +33,7 @@ export function RichHeading({
         >
             {parts.map((part, index) =>
                 index % 2 === 1 ? (
-                    <em key={index} className="text-brass italic">
+                    <em key={index} className="italic">
                         {part}
                     </em>
                 ) : (

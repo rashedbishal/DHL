@@ -40,7 +40,7 @@ A page shows 10 lines. For more, click a page number or **Next** at the bottom.
 
 ## Save your work {#save}
 @index save; green message; saved
-1. Click the black button: **Save changes**, or **Create** for something new.
+1. Click the blue button: **Save changes**, or **Create** for something new.
 2. Wait for the small message at the bottom right with a tick.
 
 > check: No message with a tick means it is **not** saved yet. Look for red words.

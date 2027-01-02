@@ -16,23 +16,25 @@
     --font-display:
         'Instrument Serif', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
 
-    /* Public website palette: driven by CMS theme settings (see app.blade.php). */
-    --color-ink: var(--site-ink, #1d2a26);
-    --color-brass: var(--site-accent, #a67c45);
-    --color-sand: var(--site-surface, #f6f2ec);
-    --color-paper: #fdfbf8;
-
-    /* Fixed practice colours for the public site: unlike ink/paper/sand they
-     * are never remapped, so "always light on dark" stays that way. */
-    --color-ivory: #f1efe7;
-    --color-night: #0c0f0e;
-    --color-band: #131816;
-    --color-stone: color-mix(in oklab, var(--site-ink, #1d2a26) 64%, #ffffff);
-    --color-line: color-mix(
-        in oklab,
-        var(--site-ink, #1d2a26) 12%,
-        transparent
-    );
+    /* Public website colours. The values come from the two themes below
+     * (:root/.theme-light and .dark/.theme-dark). */
+    --color-ink: var(--tone-text);
+    --color-ivory: var(--tone-text);
+    --color-stone: var(--tone-muted);
+    --color-paper: var(--tone-page);
+    --color-sand: var(--tone-page);
+    --color-night: var(--tone-page);
+    --color-band: var(--tone-band);
+    --color-band-strong: var(--tone-band-strong);
+    --color-line: var(--tone-line);
+    --color-brass: var(--tone-accent);
+    --color-danger: var(--tone-danger);
+    /* The logo's yellow: only behind the main buttons, never as text on white. */
+    --color-action: #ffde00;
+    --color-action-hover: #f2cc00;
+    --color-on-action: #14163f;
+    /* The logo's blue, the same in both themes. */
+    --color-brand: #2e3192;
 
     /* The one shape of every building photo on the site: width / height. */
     --aspect-photo: 3 / 4;
@@ -122,75 +124,123 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* The two colour themes, both taken from the logo (blue #2e3192, yellow #ffde00).
+ * `.dark` on <html> switches the whole app. `.theme-light` and `.theme-dark`
+ * keep one part in one theme: the header is always light because the logo needs
+ * white behind it, and words over a photo are always light on dark. */
+:root,
+.theme-light {
+    color-scheme: light;
+    --tone-page: #ffffff;
+    --tone-band: #f3f4fb;
+    --tone-band-strong: #e4e6f6;
+    --tone-text: #23266f;
+    --tone-muted: #4b4e6d;
+    --tone-line: rgb(46 49 146 / 20%);
+    --tone-accent: #2e3192;
+    --tone-danger: #b42318;
+    --tone-shadow: rgb(35 38 111 / 30%);
+}
+.dark,
+.theme-dark {
+    color-scheme: dark;
+    --tone-page: #14163f;
+    --tone-band: #1b1e55;
+    --tone-band-strong: #282c75;
+    --tone-text: #ffffff;
+    --tone-muted: #c9cbe6;
+    --tone-line: rgb(255 255 255 / 22%);
+    --tone-accent: #ffde00;
+    --tone-danger: #ffa49c;
+    --tone-shadow: rgb(5 6 25 / 80%);
+}
+/* Custom properties are resolved where they are set, so a part with its own
+ * theme needs these links again. */
+.theme-light,
+.theme-dark {
+    --color-ink: var(--tone-text);
+    --color-ivory: var(--tone-text);
+    --color-stone: var(--tone-muted);
+    --color-paper: var(--tone-page);
+    --color-sand: var(--tone-page);
+    --color-night: var(--tone-page);
+    --color-band: var(--tone-band);
+    --color-band-strong: var(--tone-band-strong);
+    --color-line: var(--tone-line);
+    --color-brass: var(--tone-accent);
+    --color-danger: var(--tone-danger);
+}
+
+/* Admin and sign-in pages. */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --radius: 0.625rem;
+    --background: #ffffff;
+    --foreground: #1b1d3a;
+    --card: #ffffff;
+    --card-foreground: #1b1d3a;
+    --popover: #ffffff;
+    --popover-foreground: #1b1d3a;
+    --primary: #2e3192;
+    --primary-foreground: #ffffff;
+    --secondary: #f3f4fb;
+    --secondary-foreground: #23266f;
+    --muted: #f3f4fb;
+    --muted-foreground: #565975;
+    --accent: #eceefa;
+    --accent-foreground: #23266f;
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
+    --border: #dfe1f0;
+    --input: #cfd2e8;
+    --ring: #8b8fd6;
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
     --chart-3: oklch(0.398 0.07 227.392);
     --chart-4: oklch(0.828 0.189 84.429);
     --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --sidebar: #f8f8fd;
+    --sidebar-foreground: #1b1d3a;
+    --sidebar-primary: #2e3192;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e8eaf8;
+    --sidebar-accent-foreground: #23266f;
+    --sidebar-border: #dfe1f0;
+    --sidebar-ring: #8b8fd6;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
+    --background: #14163f;
+    --foreground: #ffffff;
+    --card: #1b1e55;
+    --card-foreground: #ffffff;
+    --popover: #1b1e55;
+    --popover-foreground: #ffffff;
+    --primary: #ffde00;
+    --primary-foreground: #14163f;
+    --secondary: #262a70;
+    --secondary-foreground: #ffffff;
+    --muted: #262a70;
+    --muted-foreground: #c3c6e4;
+    --accent: #2c3080;
+    --accent-foreground: #ffffff;
+    --destructive: #c4302b;
+    --destructive-foreground: #ffa49c;
+    --border: #373b88;
+    --input: #474b9c;
+    --ring: #ffde00;
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --sidebar: #10122f;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #ffde00;
+    --sidebar-primary-foreground: #14163f;
+    --sidebar-accent: #262a70;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #373b88;
+    --sidebar-ring: #ffde00;
 }
 
 @layer base {
@@ -208,15 +258,10 @@
  * reference build. */
 .practice-page,
 .public-editorial-shell {
-    --practice-ink: #0c0f0e;
-    --practice-ink-2: #131816;
-    --practice-ivory: #f1efe7;
-    --practice-muted: #a9aaa3;
-    --practice-line: rgb(241 239 231 / 22%);
     --practice-serif: 'Instrument Serif', Georgia, serif;
     --practice-sans: 'Instrument Sans', Arial, sans-serif;
-    background: var(--practice-ink);
-    color: var(--practice-ivory);
+    background: var(--color-night);
+    color: var(--color-ivory);
     font-family: var(--practice-sans);
     /* Not `hidden`, which would stop sticky blocks from sticking. */
     overflow: clip;
@@ -235,9 +280,9 @@
     pointer-events: none;
     background: linear-gradient(
         to bottom,
-        var(--practice-ink) 0 8vh,
+        var(--color-night) 0 8vh,
         transparent 8vh 92vh,
-        var(--practice-ink) 92vh 100%
+        var(--color-night) 92vh 100%
     );
     animation: practice-intro-bars 1.8s cubic-bezier(0.76, 0, 0.24, 1) forwards;
 }
@@ -265,51 +310,21 @@
     }
 }
 .practice-site-header {
-    /* The header renders outside .practice-page, so it needs its own copies. */
-    --practice-ivory: #f1efe7;
-    --practice-line: rgb(241 239 231 / 22%);
-    border-color: transparent !important;
-    background: transparent !important;
-    color: var(--practice-ivory) !important;
-}
-.practice-site-header nav a,
-.practice-site-header nav a:visited,
-.practice-site-header a:not(.sr-only),
-.practice-site-header button {
-    color: var(--practice-ivory) !important;
-    text-shadow: 0 1px 18px rgb(0 0 0 / 90%);
-}
-.practice-site-header .text-ink {
-    color: var(--practice-ivory) !important;
-}
-.practice-site-header:not(.practice-site-header-scrolled) {
-    background: linear-gradient(
-        180deg,
-        rgb(12 15 14 / 48%),
-        transparent
-    ) !important;
-    /* Without this the gradient tiles into the 0.8px border and draws a line. */
-    background-origin: border-box !important;
-}
-.practice-site-header:not(.practice-site-header-scrolled) nav a,
-.practice-site-header:not(.practice-site-header-scrolled) > div > div > a {
-    text-shadow: 0 1px 18px rgb(0 0 0 / 85%);
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-paper);
+    color: var(--color-brass);
+    transition: box-shadow 0.35s ease;
 }
 .practice-site-header-scrolled {
-    border-color: var(--practice-line) !important;
-    background: rgb(12 15 14 / 92%) !important;
-    backdrop-filter: blur(10px);
+    box-shadow: 0 0.75rem 2rem -1.25rem rgb(20 22 63 / 45%);
 }
 .practice-site-header .container-site {
     max-width: 90rem;
 }
-.practice-site-header .site-logo img {
-    max-height: 2rem;
-}
 .practice-dark {
     position: relative;
     overflow: hidden;
-    background: var(--practice-ink);
+    background: var(--color-night);
 }
 .practice-shell {
     width: 100%;
@@ -320,25 +335,25 @@
 .practice-section {
     position: relative;
     overflow: hidden;
-    background: var(--practice-ink);
+    background: var(--color-night);
     padding-block: var(--section-space);
 }
 .practice-label {
-    border-bottom: 1px solid var(--practice-line);
+    border-bottom: 1px solid var(--color-line);
     padding-bottom: 1rem;
-    color: var(--practice-muted);
+    color: var(--color-stone);
     font-family: var(--practice-sans);
     font-size: 0.875rem;
     line-height: 1.3;
 }
 .practice-eyebrow {
-    color: #c9cac3;
+    color: var(--color-stone);
     font-size: 0.875rem;
     line-height: 1.3;
 }
 .practice-display {
     margin: 0;
-    color: var(--practice-ivory);
+    color: var(--color-ivory);
     font-family: var(--practice-serif);
     font-size: clamp(2.9rem, 6vw, 6.5rem);
     font-weight: 400;
@@ -354,10 +369,10 @@
     align-items: center;
     gap: 1.4rem;
     border-radius: 999px;
-    background: var(--practice-ivory);
+    background: var(--color-action);
     min-height: 2.75rem;
     padding-inline: 1.4rem 1.2rem;
-    color: var(--practice-ink);
+    color: var(--color-on-action);
     font-size: 0.8rem;
     font-weight: 500;
     letter-spacing: 0.03em;
@@ -367,7 +382,7 @@
         transform 0.35s ease;
 }
 .practice-pill:hover {
-    background: #c5c7bc;
+    background: var(--color-action-hover);
     transform: translateY(-2px);
 }
 .practice-pill span {
@@ -386,7 +401,8 @@
     display: block;
     width: 0;
     height: 100%;
-    background: var(--practice-ivory);
+    /* Over the header, which is white in both themes. */
+    background: var(--color-brand);
     transition: width 0.1s linear;
 }
 .practice-hero {
@@ -394,7 +410,7 @@
     min-height: 100svh;
     align-items: center;
     padding-block: 6rem 2.5rem;
-    background: var(--practice-ink);
+    background: var(--color-night);
 }
 /* An upright tablet is far taller than the photo: no empty space around it. */
 @media (orientation: portrait) {
@@ -503,12 +519,12 @@
 .practice-hero-steps .step span {
     width: 100%;
     height: 3px;
-    background: rgb(241 239 231 / 32%);
+    background: color-mix(in oklab, var(--color-ivory) 28%, transparent);
 }
 .practice-hero-steps .step i {
     display: block;
     height: 100%;
-    background: var(--practice-ivory);
+    background: var(--color-ivory);
     transform: scaleX(0);
     transform-origin: left;
 }
@@ -541,13 +557,13 @@
     inset: 0;
     background: linear-gradient(
         180deg,
-        rgb(4 6 5 / 56%),
-        rgb(4 6 5 / 12%) 42%,
-        rgb(4 6 5 / 82%)
+        rgb(11 12 40 / 56%),
+        rgb(11 12 40 / 12%) 42%,
+        rgb(11 12 40 / 82%)
     );
 }
 .practice-search {
-    background: var(--practice-ink-2);
+    background: var(--color-band);
     padding-block: var(--band-space);
 }
 .practice-search form {
@@ -567,7 +583,7 @@
 .practice-search label > span {
     display: block;
     margin-bottom: 0.25rem;
-    color: var(--practice-muted);
+    color: var(--color-stone);
     font-size: 0.875rem;
 }
 .practice-select-trigger {
@@ -578,10 +594,10 @@
     justify-content: space-between;
     gap: 1rem;
     border: 0;
-    border-bottom: 1px solid rgb(241 239 231 / 22%);
+    border-bottom: 1px solid var(--color-line);
     background: transparent;
     padding: 0.65rem 0;
-    color: #f1efe7;
+    color: var(--color-ivory);
     font: inherit;
     font-size: 1rem;
     text-align: left;
@@ -590,33 +606,32 @@
     transition: border-color 0.35s ease;
 }
 .practice-select-trigger[data-empty='true'] {
-    color: #a9aaa3;
+    color: var(--color-stone);
 }
 .practice-select-trigger:hover,
 .practice-select-trigger:focus-visible,
 .practice-select-trigger[data-state='open'] {
-    border-bottom-color: #f1efe7;
+    border-bottom-color: var(--color-ivory);
 }
 .practice-select-trigger svg {
     width: 1rem;
     height: 1rem;
     flex: none;
-    color: #a9aaa3;
+    color: var(--color-stone);
     transition: transform 0.4s cubic-bezier(0.22, 0.7, 0.18, 1);
 }
 .practice-select-trigger[data-state='open'] svg {
     transform: rotate(180deg);
 }
-/* The panel is portalled to <body>, so it uses literal palette values. */
 .practice-select-content {
     z-index: 80;
     min-width: var(--radix-select-trigger-width);
     max-height: min(22rem, var(--radix-select-content-available-height));
     overflow: hidden;
-    border: 1px solid rgb(241 239 231 / 22%);
-    background: #131816;
-    box-shadow: 0 2rem 4rem -1.5rem rgb(0 0 0 / 80%);
-    color: #f1efe7;
+    border: 1px solid var(--color-line);
+    background: var(--color-band);
+    box-shadow: 0 2rem 4rem -1.5rem var(--tone-shadow);
+    color: var(--color-ivory);
     font-family: 'Instrument Sans', Arial, sans-serif;
     transform-origin: var(--radix-select-content-transform-origin);
 }
@@ -637,7 +652,7 @@
     justify-content: space-between;
     gap: 1.5rem;
     padding: 0.75rem 0.85rem;
-    color: #a9aaa3;
+    color: var(--color-stone);
     font-size: 0.95rem;
     cursor: pointer;
     outline: 0;
@@ -647,11 +662,11 @@
         color 0.2s ease;
 }
 .practice-select-item[data-highlighted] {
-    background: rgb(241 239 231 / 8%);
-    color: #f1efe7;
+    background: var(--color-band-strong);
+    color: var(--color-ivory);
 }
 .practice-select-item[data-state='checked'] {
-    color: #f1efe7;
+    color: var(--color-ivory);
 }
 .practice-select-item svg {
     width: 0.9rem;
@@ -677,10 +692,10 @@
 .practice-search button[type='submit'] {
     border: 0;
     border-radius: 999px;
-    background: var(--practice-ivory);
+    background: var(--color-action);
     min-height: 3rem;
     padding: 0.9rem 1.5rem;
-    color: var(--practice-ink);
+    color: var(--color-on-action);
     cursor: pointer;
     font-size: 0.8rem;
     font-weight: 500;
@@ -704,7 +719,7 @@
 }
 .practice-media {
     overflow: hidden;
-    background: #1d2420;
+    background: var(--color-band-strong);
 }
 .practice-media img {
     display: block;
@@ -723,7 +738,7 @@
 .practice-wellness-copy > p {
     max-width: 34rem;
     margin: 0 0 1.7rem;
-    color: var(--practice-muted);
+    color: var(--color-stone);
     font-size: 1rem;
     line-height: 1.6;
 }
@@ -752,7 +767,7 @@
     width: min(46%, 40rem);
     flex-direction: column;
     align-items: flex-start;
-    background: rgb(19 24 22 / 90%);
+    background: color-mix(in oklab, var(--color-night) 93%, transparent);
     padding: clamp(2rem, 4.5vw, 5rem);
 }
 .practice-vision-copy .practice-display,
@@ -773,14 +788,14 @@
 }
 .practice-service-list > div {
     padding-block: 0.9rem;
-    border-top: 1px solid var(--practice-line);
+    border-top: 1px solid var(--color-line);
 }
 .practice-service-list dt {
     font-size: 1.05rem;
 }
 .practice-service-list dd {
     margin: 0.25rem 0 0;
-    color: var(--practice-muted);
+    color: var(--color-stone);
     font-size: 0.95rem;
     line-height: 1.55;
 }
@@ -799,14 +814,14 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1px;
-    background: var(--practice-line);
+    background: var(--color-line);
 }
 .practice-mosaic-cards article {
-    background: #131816;
+    background: var(--color-band);
     padding: clamp(1.1rem, 2vw, 2rem);
 }
 .practice-mosaic-cards b {
-    color: var(--practice-muted);
+    color: var(--color-stone);
     font-size: 0.875rem;
     font-weight: 400;
 }
@@ -819,7 +834,7 @@
     line-height: 1;
 }
 .practice-mosaic-cards p {
-    color: var(--practice-muted);
+    color: var(--color-stone);
     font-size: 0.95rem;
     line-height: 1.45;
 }
@@ -838,12 +853,12 @@
         background: none;
     }
     .practice-mosaic-cards article {
-        border-top: 1px solid var(--practice-line);
-        background: rgb(14 18 16 / 80%);
+        border-top: 1px solid var(--color-line);
+        background: color-mix(in oklab, var(--color-night) 90%, transparent);
         backdrop-filter: blur(6px);
     }
     .practice-mosaic-cards article + article {
-        border-left: 1px solid var(--practice-line);
+        border-left: 1px solid var(--color-line);
     }
 }
 @media (width < 50rem) {
@@ -885,7 +900,7 @@
     -webkit-user-drag: none;
 }
 .practice-testimonial {
-    background: var(--practice-ink-2);
+    background: var(--color-band);
     padding-block: var(--band-space);
 }
 .swiper.practice-testimonials {
@@ -906,8 +921,8 @@
     flex-direction: column;
     justify-content: space-between;
     gap: 2rem;
-    border-top: 1px solid var(--practice-line);
-    background: rgb(241 239 231 / 3%);
+    border-top: 1px solid var(--color-line);
+    background: color-mix(in oklab, var(--color-band-strong) 45%, transparent);
     padding: clamp(1.5rem, 2.4vw, 2.25rem);
 }
 .practice-testimonials .practice-testimonial-card {
@@ -918,8 +933,8 @@
         border-color 0.9s ease;
 }
 .practice-testimonials .swiper-slide-active .practice-testimonial-card {
-    border-top-color: var(--practice-ivory);
-    background: #232927;
+    border-top-color: var(--color-brass);
+    background: var(--color-band-strong);
     transform: none;
 }
 .practice-testimonial-card blockquote {
@@ -932,7 +947,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
-    color: var(--practice-muted);
+    color: var(--color-stone);
     font-size: 0.9rem;
     line-height: 1.4;
 }
@@ -944,7 +959,7 @@
     object-fit: cover;
 }
 .practice-testimonial-card figcaption strong {
-    color: var(--practice-ivory);
+    color: var(--color-ivory);
     font-weight: 500;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -973,13 +988,13 @@
 .practice-feature-row {
     display: grid;
     gap: 1px;
-    border: 1px solid var(--practice-line);
-    background: var(--practice-line);
+    border: 1px solid var(--color-line);
+    background: var(--color-line);
 }
 .practice-feature-row > li {
     position: relative;
     overflow: hidden;
-    background: var(--practice-ink-2);
+    background: var(--color-band);
     padding: clamp(1.5rem, 3vw, 3rem);
 }
 .practice-feature-row > li > :not(.practice-feature-mark) {
@@ -992,7 +1007,7 @@
     bottom: -2.5rem;
     width: clamp(11rem, 17vw, 16rem);
     height: auto;
-    color: var(--practice-ivory);
+    color: var(--color-ivory);
     opacity: 0.06;
     stroke-width: 0.6;
     transition:
@@ -1040,9 +1055,9 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 2rem;
-    border-top: 1px solid var(--practice-line);
+    border-top: 1px solid var(--color-line);
     padding-top: 1.5rem;
-    color: #c9cac3;
+    color: var(--color-stone);
     font-size: 0.9rem;
     line-height: 1.5;
 }
@@ -1057,7 +1072,7 @@
     grid-column: 1 / -1;
 }
 .practice-closing-footer strong {
-    color: var(--practice-ivory);
+    color: var(--color-ivory);
     font-family: var(--practice-serif);
     font-size: 1.8rem;
     font-weight: 400;
@@ -1068,14 +1083,14 @@
 }
 .practice-closing-footer div > span {
     margin-bottom: 0.25rem;
-    color: var(--practice-ivory);
+    color: var(--color-ivory);
 }
 .practice-closing-footer a {
     padding-block: 0.3rem;
 }
 .practice-closing-footer a:hover,
 .practice-closing-legal a:hover {
-    color: var(--practice-ivory);
+    color: var(--color-ivory);
     text-decoration: underline;
     text-underline-offset: 4px;
 }
@@ -1086,9 +1101,9 @@
     justify-content: space-between;
     gap: 0.5rem 2rem;
     margin-top: calc(-1 * clamp(1rem, 4.5vw, 4rem));
-    border-top: 1px solid var(--practice-line);
+    border-top: 1px solid var(--color-line);
     padding-top: 0.75rem;
-    color: #c9cac3;
+    color: var(--color-stone);
     font-size: 0.8rem;
 }
 .practice-closing-legal span:last-child {
@@ -1126,22 +1141,8 @@
     }
 }
 
-/* Public pages use the practice palette. The CMS Theme colors are not applied
- * here; the existing utilities (text-ink, bg-sand, border-line ...) are
- * remapped so every public component follows the dark theme. `body:has` also
- * covers portalled content such as dialogs and the mobile menu. */
-body:has(.public-editorial-shell),
-.public-editorial-shell {
-    --color-ink: #f1efe7;
-    --color-paper: #0c0f0e;
-    --color-sand: #0c0f0e;
-    --color-stone: #a9aaa3;
-    --color-line: rgb(241 239 231 / 22%);
-    --color-brass: #f1efe7;
-}
 html:has(.public-editorial-shell) {
-    background-color: #0c0f0e;
-    color-scheme: dark;
+    background-color: var(--color-night);
     /* On very large screens everything grows together instead of staying a
      * small column in the middle. The height keeps short, wide screens sane. */
     font-size: max(
@@ -1160,7 +1161,7 @@ html:has(.public-editorial-shell) {
     padding-inline: clamp(1.15rem, 5vw, 5.5rem);
 }
 .public-editorial-shell .eyebrow {
-    color: var(--practice-muted);
+    color: var(--color-stone);
     font-size: 0.8rem;
     font-weight: 500;
     letter-spacing: 0.06em;
@@ -1187,9 +1188,9 @@ html:has(.public-editorial-shell) {
 }
 .public-editorial-shell .practice-page-header {
     position: relative;
-    border-bottom: 1px solid var(--practice-line);
+    border-bottom: 1px solid var(--color-line);
     padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3.5rem);
-    background: var(--practice-ink);
+    background: var(--color-night);
 }
 /* A page title written over its picture, which reaches up behind the menu. */
 .public-editorial-shell .practice-page-hero {
@@ -1217,12 +1218,12 @@ html:has(.public-editorial-shell) {
     background:
         linear-gradient(
             0deg,
-            rgb(4 6 5 / 88%),
-            rgb(4 6 5 / 45%) 55%,
-            rgb(4 6 5 / 30%) 75%,
-            rgb(4 6 5 / 62%)
+            rgb(11 12 40 / 88%),
+            rgb(11 12 40 / 45%) 55%,
+            rgb(11 12 40 / 30%) 75%,
+            rgb(11 12 40 / 62%)
         ),
-        linear-gradient(90deg, rgb(4 6 5 / 45%), transparent 75%);
+        linear-gradient(90deg, rgb(11 12 40 / 45%), transparent 75%);
 }
 .practice-page-header-top {
     display: flex;
@@ -1230,9 +1231,9 @@ html:has(.public-editorial-shell) {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1.5rem;
-    border-bottom: 1px solid var(--practice-line);
+    border-bottom: 1px solid var(--color-line);
     padding-bottom: 1rem;
-    color: #c9cac3;
+    color: var(--color-stone);
     font-size: 0.875rem;
 }
 .practice-page-header-top nav ol {
@@ -1255,10 +1256,10 @@ html:has(.public-editorial-shell) {
     text-wrap: balance;
 }
 .public-editorial-shell .practice-page-header .text-stone {
-    color: #c9cac3;
+    color: var(--color-stone);
 }
 .public-editorial-shell .practice-page-header a:hover {
-    color: var(--practice-ivory);
+    color: var(--color-ivory);
 }
 /* An explicit width on a container (the Career form card) must survive the
  * wider site-wide container above. */
@@ -1277,7 +1278,7 @@ html:has(.public-editorial-shell) {
  * ------------------------------------------------------------------------- */
 * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(140 142 136 / 55%) transparent;
+    scrollbar-color: rgb(139 143 190 / 65%) transparent;
 }
 /* Set by <FloatingScrollbar>, so without JavaScript the normal one stays. */
 html.has-floating-scrollbar {
@@ -1301,7 +1302,7 @@ html.has-floating-scrollbar::-webkit-scrollbar {
     inset: 4px 4px 4px auto;
     width: 5px;
     border-radius: 999px;
-    background: rgb(150 152 146);
+    background: rgb(139 143 190);
     box-shadow: 0 0 0 1px rgb(0 0 0 / 22%);
     content: '';
     opacity: 0.45;
@@ -1369,6 +1370,11 @@ body[data-scroll-locked] .floating-scrollbar {
             opacity 0.9s var(--ease-out-soft),
             transform 0.9s var(--ease-out-soft);
     }
+}
+
+/* Words that staff coloured for a white page: same colour, lighter, on navy. */
+.dark .prose-site [style*='color'] {
+    filter: invert(1) hue-rotate(180deg);
 }
 
 /* Typography for CMS-managed rich text (sanitized Markdown output). */

@@ -117,7 +117,10 @@ export function FieldInput({
                     <Label htmlFor={id}>
                         {field.label}
                         {field.required && (
-                            <span className="text-destructive"> *</span>
+                            <span className="text-destructive-foreground">
+                                {' '}
+                                *
+                            </span>
                         )}
                     </Label>
                     {field.max !== undefined &&
@@ -458,7 +461,7 @@ function Repeater({
                                 }
                                 aria-label="Remove"
                             >
-                                <Trash2 className="text-destructive" />
+                                <Trash2 className="text-destructive-foreground" />
                             </Button>
                         </div>
                     </div>

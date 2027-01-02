@@ -51,7 +51,7 @@ def logo(name, color):
     im = Image.new('RGBA', (700, 200), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.polygon([(20, 110), (100, 30), (180, 110)], fill='#d99a2b'); d.rectangle((45, 110, 155, 175), fill='#d99a2b')
     d.text((215, 102), 'YOUR LOGO', font=font(72), fill=color, anchor='lm'); im.save(f'{OUT}/{name}')
-logo('logo-dark.png', '#1d2420'); logo('logo-white.png', 'white')
+logo('logo-dark.png', '#1d2420')
 
 # Floor plans: rooms as fractions of one apartment, (name, left, top, right, bottom).
 ROOMS = [('BED 1', 0, 0, .36, .4), ('BATH 1', .36, 0, .54, .22), ('BATH 2', .36, .22, .54, .4), ('BED 2', .54, 0, 1, .4),

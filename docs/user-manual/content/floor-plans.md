@@ -110,7 +110,7 @@ Is one box around two rooms? Click its red bin first. Then draw each room.
 
 ![admin](plans-drag) The blue box while you drag
 
-1. Number **1**: click **Draw rectangle**. The button turns black.
+1. Number **1**: click **Draw rectangle**. The button turns blue.
 2. Put the mouse on **one corner** of the room.
 3. Press the left mouse button and **keep it pressed**.
 4. Move to the **opposite corner**. A blue box grows.

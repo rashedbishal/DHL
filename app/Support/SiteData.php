@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Config\SiteSetting;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Site-wide data shared with every page: brand, navigation, contact details and
@@ -46,7 +47,6 @@ class SiteData
             'tagline' => null,
             'description' => null,
             'logo' => $this->image($settings->logo, $name),
-            'logo_inverse' => $this->image($settings->logo_inverse, $name),
             'favicon' => null,
             'contact' => [
                 'email' => $settings->footer_email,
@@ -66,7 +66,6 @@ class SiteData
                 'trade_license' => $settings->trade_license_number,
                 'copyright' => str_replace('{year}', (string) now()->year, (string) ($settings->copyright_text ?? '© {year} '.$name)),
             ],
-            'theme' => ['primary' => '#1d2a26', 'accent' => '#a67c45', 'surface' => '#f6f2ec'],
             'menus' => [
                 'header' => $this->menu(self::HEADER_MENU),
                 'footer_primary' => $this->menu(self::FOOTER_PRIMARY),
@@ -97,14 +96,17 @@ class SiteData
      */
     private function image(?string $file, string $alt): ?array
     {
+        $path = $file ? Storage::disk('public')->path('branding/'.$file) : null;
+        $size = $path && is_file($path) ? getimagesize($path) : false;
+
         return $file ? [
             'id' => 0,
             'type' => 'image',
             'url' => asset('storage/branding/'.$file),
             'srcset' => null,
             'alt' => $alt,
-            'width' => null,
-            'height' => null,
+            'width' => $size ? $size[0] : null,
+            'height' => $size ? $size[1] : null,
             'mime_type' => 'image/webp',
             'name' => $file,
         ] : null;

@@ -73,7 +73,10 @@ function Cell({ column, value }: { column: Column; value: unknown }) {
             );
         case 'boolean':
             return value ? (
-                <Check className="size-4 text-emerald-600" aria-label="Yes" />
+                <Check
+                    className="size-4 text-emerald-700 dark:text-emerald-400"
+                    aria-label="Yes"
+                />
             ) : (
                 <X
                     className="size-4 text-muted-foreground/50"

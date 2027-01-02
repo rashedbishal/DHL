@@ -28,7 +28,7 @@ export function ResponsiveImage({
         return (
             <div
                 className={cn(
-                    'relative flex items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#1d2420_0%,#131816_70%)]',
+                    'relative flex items-center justify-center overflow-hidden bg-linear-135 from-band-strong to-band to-70%',
                     className,
                 )}
                 role={placeholderLabel ? 'img' : undefined}
@@ -36,7 +36,7 @@ export function ResponsiveImage({
             >
                 <span
                     aria-hidden="true"
-                    className="font-display text-4xl text-ivory/25 italic"
+                    className="font-display text-4xl text-ivory/35 italic"
                 >
                     {placeholderLabel?.charAt(0) ?? ''}
                 </span>
