@@ -8,6 +8,7 @@ import type { FloorPlan } from '@/components/site/sections/floor-plans';
 import { FloorPlans } from '@/components/site/sections/floor-plans';
 import { ImageGallery } from '@/components/site/sections/gallery';
 import { SiteButton } from '@/components/site/site-button';
+import { formatPrice } from '@/lib/format-price';
 import type { MediaItem, SeoData } from '@/types';
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
         address: string | null;
         description: string | null;
         surroundings: string | null;
+        price: number | null;
         size: string | null;
         floors: string | null;
         construction_start_date: string | null;
@@ -117,6 +119,7 @@ export default function ProjectShow({ project }: Props) {
                     <Facts
                         title="At a glance"
                         facts={[
+                            ['Price', formatPrice(project.price)],
                             ['Size', project.size],
                             ['Floors', project.floors],
                             [

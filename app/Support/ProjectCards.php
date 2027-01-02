@@ -40,6 +40,7 @@ class ProjectCards
                 'url' => '/'.$project->getAttribute('slug'),
                 'status' => ['value' => self::typeKey($type), 'label' => self::typeLabel($type)],
                 'address' => $project->getAttribute('address'),
+                'price' => $project->getAttribute('price'),
                 'location' => $project->location?->getAttribute('name'),
                 'location_id' => $project->getAttribute('location_id'),
                 'cover_image' => Media::image($project->image?->getAttribute('path'), $name, $project->id),

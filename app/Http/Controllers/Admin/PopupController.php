@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Concerns\SavesContent;
 use App\Http\Controllers\Controller;
 use App\Models\Releases\Popup;
 use App\Services\FieldLimits;
+use App\Services\ImageOptimizer;
 use App\Support\Field;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class PopupController extends Controller
             ['id' => $popup->id, 'title' => 'Pop-up'],
             [['title' => 'Pop-up', 'fields' => [
                 Field::make('boolean', 'isEnabled', 'Show the pop-up'),
-                Field::image('image', 'Image (leave empty to keep the current one)', 'popup', self::IMAGE_MAX_KB, $popup->getAttribute('imagePath')),
+                Field::image('image', 'Image (leave empty to keep the current one)', 'popup', ImageOptimizer::UPLOAD_KB, $popup->getAttribute('imagePath')),
                 Field::make('url', 'link', 'Page to open when clicked (optional)', 'popup.link', help: 'e.g. /contact or a full https:// address. Empty means not clickable.'),
             ]]],
             ['isEnabled' => (bool) $popup->getAttribute('isEnabled'), 'image' => null, 'link' => (string) $popup->getAttribute('link')],
@@ -36,7 +37,7 @@ class PopupController extends Controller
     {
         $request->validate([
             'isEnabled' => ['nullable', 'boolean'],
-            'image' => $this->webpRules(),
+            'image' => ImageOptimizer::rules(),
             // A page on this site, or a full web address.
             'link' => ['nullable', 'string', FieldLimits::max('popup.link'), 'regex:#^(/(?![/\\\\])|https?://)\S*$#i'],
         ], ['link.regex' => 'Enter a page such as /contact, or a full https:// address.']);

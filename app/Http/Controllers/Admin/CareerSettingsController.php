@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Concerns\SavesContent;
 use App\Http\Controllers\Controller;
 use App\Models\Career\CareerSetting;
 use App\Services\FieldLimits;
+use App\Services\ImageOptimizer;
 use App\Support\Field;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,7 +35,7 @@ class CareerSettingsController extends Controller
                 Field::make('textarea', 'subtitle', 'Sub-line', 'career.subtitle'),
                 Field::make('textarea', 'no_openings_message', 'Message when there are no openings', 'career.no_openings'),
                 Field::make('email', 'default_email', 'Send applications for unlisted positions to', 'career.email'),
-                Field::image('hero_image', 'Banner image', 'careerHero', self::IMAGE_MAX_KB, $settings->getAttribute('hero_image')),
+                Field::image('hero_image', 'Banner image', 'careerHero', ImageOptimizer::UPLOAD_KB, $settings->getAttribute('hero_image')),
                 ...($settings->getRawOriginal('hero_image') ? [Field::make('boolean', 'remove_hero_image', 'Remove the banner image')] : []),
             ]]],
             $values,
@@ -49,7 +50,7 @@ class CareerSettingsController extends Controller
             'subtitle' => ['nullable', 'string', FieldLimits::max('career.subtitle')],
             'no_openings_message' => ['nullable', 'string', FieldLimits::max('career.no_openings')],
             'default_email' => ['nullable', 'email', FieldLimits::max('career.email')],
-            'hero_image' => $this->webpRules(),
+            'hero_image' => ImageOptimizer::rules(),
             'remove_hero_image' => ['nullable', 'boolean'],
         ]);
 

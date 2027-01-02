@@ -28,7 +28,7 @@ photo('hero-exterior.png', 'home-banner.webp', (1920, 1080))
 photo('living-room.png', 'news-picture.webp', (1200, 630))
 photo('interior-composite.png', 'event-photo.webp', (1920, 1080))
 photo('wellness.png', 'career-banner.webp', (1920, 1080))
-Image.open(PICS + 'hero-exterior.png').convert('RGB').save(f'{OUT}/big-photo.jpg', quality=97)
+Image.open(PICS + 'hero-exterior.png').convert('RGB').resize((4000, 2250)).save(f'{OUT}/phone-photo.jpg', quality=95)  # over 1 MB, so the browser shrinks it
 
 def person(name, size, coat):
     w, h = size; im = Image.new('RGB', size, '#d9dfdc'); d = ImageDraw.Draw(im); cx = w / 2

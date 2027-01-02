@@ -282,7 +282,12 @@ function ProjectForm({
                     {text('address', 'Address', 'property.address', {
                         className: 'md:col-span-2',
                     })}
-                    <Field id="price" label="Price (BDT)" error={errors.price}>
+                    <Field
+                        id="price"
+                        label="Price (BDT)"
+                        help="Visitors see this. Leave it empty to hide the price."
+                        error={errors.price}
+                    >
                         <Input
                             id="price"
                             type="number"

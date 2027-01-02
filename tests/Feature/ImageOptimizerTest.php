@@ -16,6 +16,29 @@ test('png and jpeg uploads are stored as resized webp', function (string $name) 
         ->and(array_slice(getimagesize($path), 0, 2))->toBe([1920, 1280]);
 })->with(['photo.png', 'photo.jpg']);
 
+test('quality is lowered until the stored file fits the limit', function () {
+    // Random noise is the hardest picture to compress.
+    $image = imagecreatetruecolor(500, 500);
+    mt_srand(1);
+    for ($x = 0; $x < 500; $x++) {
+        for ($y = 0; $y < 500; $y++) {
+            imagesetpixel($image, $x, $y, mt_rand(0, 0xFFFFFF));
+        }
+    }
+    $path = tempnam(sys_get_temp_dir(), 'noise').'.png';
+    imagepng($image, $path);
+    $store = function (string $name, ?int $maxKb) use ($path): int {
+        ImageOptimizer::optimizeAndStore(new UploadedFile($path, 'noise.png', 'image/png', null, true), 'test', $name, maxKb: $maxKb);
+
+        return Storage::disk('public')->size("test/{$name}");
+    };
+    $free = $store('free.webp', null);
+    $limit = (int) ceil($free / 1024 * 0.8);
+
+    expect($store('limited.webp', $limit))->toBeLessThanOrEqual($limit * 1024);
+    unlink($path);
+});
+
 test('formats that cannot be re-encoded keep their extension', function () {
     expect(ImageOptimizer::extension(UploadedFile::fake()->create('anim.gif', 10, 'image/gif')))->toBe('gif');
 });

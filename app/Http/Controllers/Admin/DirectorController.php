@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Config\Director;
 use App\Models\Config\PageContent;
 use App\Services\FieldLimits;
+use App\Services\ImageOptimizer;
 use App\Support\Field;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -134,7 +135,7 @@ class DirectorController extends Controller
             'phone' => ['nullable', 'string', FieldLimits::max('director.phone')],
             'linkedin' => ['nullable', 'url:http,https', FieldLimits::max('director.link')],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
-            'image' => $this->webpRules(),
+            'image' => ImageOptimizer::rules(),
         ]);
     }
 
@@ -172,7 +173,7 @@ class DirectorController extends Controller
                 ['title' => 'Director', 'fields' => [
                     Field::make('text', 'name', 'Name', 'director.name', true),
                     Field::make('text', 'position', 'Position', 'director.position', true),
-                    Field::image('image', 'Photo', 'director', self::IMAGE_MAX_KB, $director?->imageUrl()),
+                    Field::image('image', 'Photo', 'director', ImageOptimizer::UPLOAD_KB, $director?->imageUrl()),
                     Field::make('number', 'sort_order', 'Display order (lowest first)', min_value: 0),
                     Field::make('textarea', 'bio', 'Short introduction', 'director.bio'),
                 ]],

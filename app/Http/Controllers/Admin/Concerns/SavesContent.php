@@ -15,23 +15,12 @@ use Inertia\Response;
  */
 trait SavesContent
 {
-    /** The size limit, in kilobytes, of most image uploads. */
-    private const IMAGE_MAX_KB = 300;
-
-    /**
-     * @return array<int, mixed>
-     */
-    private function webpRules(bool $required = false, int $maxKb = self::IMAGE_MAX_KB): array
-    {
-        return [$required ? 'required' : 'nullable', 'file', 'mimes:webp', 'max:'.$maxKb];
-    }
-
-    /** Stores an optimised copy on the public disk and returns its file name. */
-    private function storeImage(UploadedFile $file, string $folder, string $prefix, int $maxDimension = 1920): string
+    /** Stores a WebP copy of at most about $storedKb on the public disk and returns its file name. */
+    private function storeImage(UploadedFile $file, string $folder, string $prefix, int $maxDimension = 1920, int $storedKb = 300): string
     {
         $name = $prefix.'-'.time().'-'.Str::random(8).'.'.ImageOptimizer::extension($file);
 
-        if (! ImageOptimizer::optimizeAndStore($file, $folder, $name, 'public', $maxDimension, 80)) {
+        if (! ImageOptimizer::optimizeAndStore($file, $folder, $name, 'public', $maxDimension, 80, $storedKb)) {
             throw new \RuntimeException("Failed to store the image {$folder}/{$name}");
         }
 

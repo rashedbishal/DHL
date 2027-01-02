@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Releases\MediaCoverage;
 use App\Models\Visual\Image;
 use App\Services\FieldLimits;
+use App\Services\ImageOptimizer;
 use App\Support\Field;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -99,7 +100,7 @@ class MediaCoverageController extends Controller
             'media_type' => ['required', 'string', FieldLimits::max('media.type')],
             'news_hyperlink' => ['required', 'string', 'url', FieldLimits::max('media.link')],
             'isFeatured' => ['nullable', 'boolean'],
-            'image' => $this->webpRules($new),
+            'image' => ImageOptimizer::rules($new),
         ], [
             'news_hyperlink.url' => 'Please enter a valid URL (e.g. https://example.com/article).',
         ], ['media_title' => 'title', 'media_type' => 'type', 'news_hyperlink' => 'link']);
@@ -144,7 +145,7 @@ class MediaCoverageController extends Controller
                 Field::make('text', 'media_type', 'Type', 'media.type', true, placeholder: 'e.g. Newspaper'),
                 Field::make('url', 'news_hyperlink', 'Link to the article', 'media.link', true, absolute: true),
                 Field::make('boolean', 'isFeatured', 'Featured (replaces the current featured article)'),
-                Field::image('image', $item ? 'Replace image' : 'Image', 'media', self::IMAGE_MAX_KB, $item?->image?->getAttribute('path'), ! $item),
+                Field::image('image', $item ? 'Replace image' : 'Image', 'media', ImageOptimizer::UPLOAD_KB, $item?->image?->getAttribute('path'), ! $item),
             ]]],
             [
                 'media_title' => (string) $item?->getAttribute('media_title'),

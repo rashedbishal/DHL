@@ -5,8 +5,8 @@
 | What you see | What to do |
 |---|---|
 | I cannot sign in | See [wrong details](#wrong-password) or [forgot password](#forgot-password). |
-| "Only WebP images are allowed" | Change the picture first. See [WebP](#make-webp). |
-| "The limit is 300 KB" | The picture is too heavy. Lower the **Quality** in [Squoosh](#make-webp). |
+| "Only JPG, PNG, WebP images are allowed" | The file is not a photo the website can use. See [refused pictures](#picture-refused). |
+| The price is not on the website | The **Price** box is empty. Open the project and type it. See [basic information](#project-basic). |
 | Red words after saving | Something is missing. See [red words](#red-words). |
 | I saved, but the website looks the same | Press **F5** on the website page. Still the same? Check that you saw the message with a tick. |
 | My picture is cut at the edges | Its shape is different. See the [sizes](#picture-sizes). |

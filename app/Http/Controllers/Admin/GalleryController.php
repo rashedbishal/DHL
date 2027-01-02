@@ -9,6 +9,7 @@ use App\Models\Visual\Gallery;
 use App\Models\Visual\Image;
 use App\Models\Visual\Video;
 use App\Services\FieldLimits;
+use App\Services\ImageOptimizer;
 use App\Support\Field;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -98,7 +99,7 @@ class GalleryController extends Controller
                 Field::select('media_type', 'Kind', [1 => 'Photo', 2 => 'Video'], true),
                 Field::make('text', 'title', 'Title', 'gallery.title', true),
                 Field::make('textarea', 'description', 'Description', 'gallery.description'),
-                [...Field::image('gallery_content', 'Photo', 'gallery', self::IMAGE_MAX_KB, required: true), 'show_if' => ['media_type' => '1']],
+                [...Field::image('gallery_content', 'Photo', 'gallery', ImageOptimizer::UPLOAD_KB, required: true), 'show_if' => ['media_type' => '1']],
                 [...Field::make('video', 'gallery_content', 'Video (MP4, MOV or AVI)', required: true, max_kb: self::VIDEO_MAX_KB, accept: 'video/mp4,video/quicktime,video/x-msvideo'), 'show_if' => ['media_type' => '2']],
             ]]],
             ['gallery_type' => '', 'media_type' => '1', 'title' => '', 'description' => '', 'gallery_content' => null],
@@ -116,7 +117,7 @@ class GalleryController extends Controller
             'title' => ['required', 'string', FieldLimits::max('gallery.title')],
             'description' => ['nullable', 'string', FieldLimits::max('gallery.description')],
             'gallery_content' => $photo
-                ? $this->webpRules(true)
+                ? ImageOptimizer::rules(true)
                 : ['required', 'file', 'mimes:mp4,mov,avi', 'max:'.self::VIDEO_MAX_KB],
         ], [], ['gallery_type' => 'gallery', 'media_type' => 'kind', 'gallery_content' => 'file']);
 

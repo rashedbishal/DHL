@@ -28,7 +28,7 @@ class Field
     /**
      * @return array<int|string, mixed>
      */
-    public static function image(string $name, string $label, string $spec, int $maxKb, ?string $current = null, bool $required = false, string $accept = 'image/webp'): array
+    public static function image(string $name, string $label, string $spec, int $maxKb, ?string $current = null, bool $required = false, string $accept = 'image/jpeg,image/png,image/webp'): array
     {
         return self::make('image', $name, $label, required: $required, spec: $spec, max_kb: $maxKb, current: $current, accept: $accept);
     }

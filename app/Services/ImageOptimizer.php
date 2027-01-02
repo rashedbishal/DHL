@@ -7,6 +7,20 @@ use Illuminate\Support\Facades\Storage;
 
 class ImageOptimizer
 {
+    /** The largest image an admin may send, in kilobytes. It is stored much smaller. */
+    public const UPLOAD_KB = 10240;
+
+    /**
+     * Validation for an admin image upload: any common photo, because the stored
+     * copy is always converted. The side limit keeps GD within the memory limit.
+     *
+     * @return array<int, string>
+     */
+    public static function rules(bool $required = false): array
+    {
+        return [$required ? 'required' : 'nullable', 'file', 'mimes:jpeg,jpg,png,webp', 'max:'.self::UPLOAD_KB, 'dimensions:max_width=8000,max_height=8000'];
+    }
+
     /**
      * Extension to store an uploaded image under: "webp" when GD can re-encode it
      * (optimizeAndStore picks the output format from the filename), otherwise the
@@ -65,8 +79,9 @@ class ImageOptimizer
 
     /**
      * Compress and convert uploaded image to optimized WebP / JPEG with max dimension constraint.
+     * WebP quality is lowered step by step until the file fits in $maxKb.
      */
-    public static function optimizeAndStore(UploadedFile $file, string $path, string $filename, string $disk = 'public', int $maxDim = 1920, int $quality = 80): bool
+    public static function optimizeAndStore(UploadedFile $file, string $path, string $filename, string $disk = 'public', int $maxDim = 1920, int $quality = 80, ?int $maxKb = null): bool
     {
         $realPath = $file->getRealPath();
         $mime = $file->getMimeType();
@@ -107,7 +122,11 @@ class ImageOptimizer
                 $tempPath = tempnam(sys_get_temp_dir(), 'opt_img_').'.'.pathinfo($filename, PATHINFO_EXTENSION);
 
                 if (str_ends_with(strtolower($filename), '.webp')) {
-                    imagewebp($srcImage, $tempPath, $quality);
+                    do {
+                        imagewebp($srcImage, $tempPath, $quality);
+                        clearstatcache(true, $tempPath);
+                        $quality -= 10;
+                    } while ($maxKb !== null && $quality >= 40 && filesize($tempPath) > $maxKb * 1024);
                 } elseif (str_ends_with(strtolower($filename), '.png')) {
                     imagepng($srcImage, $tempPath, 6);
                 } else {

@@ -126,9 +126,24 @@ test('duplicate names, web addresses and project ids are rejected', function () 
 
 test('upload limits are enforced on the server', function () {
     $this->post(route('admin.projects.store'), projectData([
-        'thumbnail' => UploadedFile::fake()->create('t.webp', 301, 'image/webp'),
-        'project_images' => [UploadedFile::fake()->create('g.webp', 2049, 'image/webp')],
+        'thumbnail' => UploadedFile::fake()->create('t.webp', 10241, 'image/webp'),
+        'project_images' => [UploadedFile::fake()->create('g.webp', 10241, 'image/webp')],
     ]))->assertSessionHasErrors(['thumbnail', 'project_images.0']);
+});
+
+test('ordinary photos are accepted and stored as webp', function () {
+    $this->post(route('admin.projects.store'), projectData([
+        'thumbnail' => UploadedFile::fake()->image('phone.jpg', 1500, 2000)->size(5000),
+        'project_images' => [UploadedFile::fake()->image('front.png', 400, 200)],
+    ]))->assertSessionHasNoErrors();
+
+    $project = Project::query()->with(['image', 'projectImages'])->firstOrFail();
+    expect($project->image->getRawOriginal('path'))->toEndWith('.webp')
+        ->and($project->projectImages->first()->getRawOriginal('image'))->toEndWith('.webp');
+
+    $this->post(route('admin.projects.store'), projectData([
+        'thumbnail' => UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf'),
+    ]))->assertSessionHasErrors('thumbnail');
 });
 
 test('unticking every facility and tag removes them', function () {

@@ -36,7 +36,7 @@ You will do three things: upload the drawing, draw boxes on the rooms, and give 
 @index upload a floor plan; pdf of a floor plan
 ![admin](plans-files) Choosing the files
 
-1. Number **8**: choose the picture of the plan. It must be [WebP](#make-webp), up to 2048 KB.
+1. Number **8**: choose the picture of the plan. It must be a picture (JPG, PNG or WebP), not a PDF.
 2. Number **9**: if you have a PDF, choose it here. Visitors can download it. You can skip this.
 3. Number **10**: click **Add floor plan**.
 

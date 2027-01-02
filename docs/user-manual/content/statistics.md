@@ -15,6 +15,8 @@ These numbers do **not** count by themselves. You must change them when a projec
 
 The same numbers are on the About page.
 
+> careful: "12 years of experience" is a sample number. Change it when you know the real one. It is also on [the To confirm list](#to-confirm).
+
 ## When to change them {#stats-when}
 @index when to change statistics
 | What happened | What to change |

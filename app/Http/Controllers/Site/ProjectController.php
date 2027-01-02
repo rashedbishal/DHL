@@ -68,6 +68,7 @@ class ProjectController extends Controller
                 'address' => $project->getAttribute('address') ?: $project->location?->getAttribute('name'),
                 'description' => $project->getAttribute('description'),
                 'surroundings' => $project->getAttribute('surroundings'),
+                'price' => $project->getAttribute('price'),
                 'size' => $project->getAttribute('size'),
                 'floors' => $project->getAttribute('floors'),
                 'construction_start_date' => $project->getAttribute('construction_start_date'),

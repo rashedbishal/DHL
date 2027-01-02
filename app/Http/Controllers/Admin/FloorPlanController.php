@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Properties\Project;
 use App\Models\Visual\FloorPlan;
 use App\Services\FieldLimits;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +22,7 @@ class FloorPlanController extends Controller
     use SavesContent;
 
     /** Upload limits in kilobytes. */
-    private const PLAN_MAX_KB = 2048;
+    private const PLAN_STORED_KB = 2048;
 
     private const PDF_MAX_KB = 10240;
 
@@ -92,7 +93,7 @@ class FloorPlanController extends Controller
             'bedroom' => ['nullable', 'string', FieldLimits::max('plan.rooms')],
             'bathroom' => ['nullable', 'string', FieldLimits::max('plan.rooms')],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'image' => $this->webpRules(! $plan->exists, self::PLAN_MAX_KB),
+            'image' => ImageOptimizer::rules(! $plan->exists),
             'pdf' => ['nullable', 'file', 'mimes:pdf', 'max:'.self::PDF_MAX_KB],
             'remove_pdf' => ['nullable', 'boolean'],
             'areas' => ['nullable', 'array', 'max:60'],
@@ -135,7 +136,7 @@ class FloorPlanController extends Controller
 
         if ($file = $request->file('image')) {
             $replaced[] = $plan->image;
-            $plan->image = $this->storeImage($file, FloorPlan::FOLDER, $prefix, self::MAX_DIMENSION);
+            $plan->image = $this->storeImage($file, FloorPlan::FOLDER, $prefix, self::MAX_DIMENSION, self::PLAN_STORED_KB);
             [$plan->width, $plan->height] = getimagesizefromstring((string) $disk->get(FloorPlan::FOLDER.'/'.$plan->image)) ?: throw new \RuntimeException('The stored plan image could not be read.');
         }
 
@@ -181,7 +182,7 @@ class FloorPlanController extends Controller
             'otherPlans' => $project->floorPlans()->whereKeyNot($plan->id ?? 0)->get()
                 ->map(fn (FloorPlan $other): array => ['value' => $other->id, 'label' => $other->title])->all(),
             'limits' => FieldLimits::LIMITS,
-            'uploadLimits' => ['image' => self::PLAN_MAX_KB, 'pdf' => self::PDF_MAX_KB],
+            'uploadLimits' => ['image' => ImageOptimizer::UPLOAD_KB, 'pdf' => self::PDF_MAX_KB],
         ]);
     }
 }

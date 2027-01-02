@@ -12,6 +12,7 @@ Look at the website, find what you want to change, and click the link on the rig
 | The projects on the home page | [Mark as featured](#project-feature) |
 | The customer quotes | [Testimonials](#testimonials) |
 | A project: words, photos or status | [Projects](#change-project) |
+| A price | [Change the price](#project-price) |
 | A floor plan | [Floor plans](#floor-plans) |
 | The list of things like Lift | [Facilities](#facilities) |
 | The company story | [About page](#about-page) |

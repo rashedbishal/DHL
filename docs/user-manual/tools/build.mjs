@@ -64,7 +64,7 @@ const inline = (text, from) =>
             if (!targets.has(id)) problems.push(`${from}: the link #${id} goes nowhere`);
             return `<a href="#${id}">${words}<span class="ref"> (${targets.get(id)?.no})</span></a>`;
         });
-const LABEL = { admin: 'ADMIN', web: 'WEBSITE', tool: 'SQUOOSH' };
+const LABEL = { admin: 'ADMIN', web: 'WEBSITE' };
 const BOX = { tip: 'Good to know', careful: 'Be careful', check: 'Check' };
 const usedPictures = new Set();
 
@@ -212,5 +212,6 @@ for f in pathlib.Path(sys.argv[1]).glob('*.webp'):
 } finally {
     await new Promise((done) => { chrome.once('exit', done); chrome.kill(); });
     fs.rmSync(temp, { force: true });
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+    // Chrome's helpers may still be writing for a moment; a leftover temp folder is harmless.
+    try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 }); } catch { /* the system clears it */ }
 }

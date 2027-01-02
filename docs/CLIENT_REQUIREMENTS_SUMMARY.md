@@ -12,7 +12,7 @@ Provide a complete spreadsheet with one row per project:
 - status: Handover, Ongoing or Upcoming;
 - full address and location/district;
 - project size and floor count;
-- price or confirm that price should not be public;
+- price (visitors see it; leave it empty for projects whose price should stay private);
 - construction start and handover date;
 - description and surroundings;
 - apartment/unit size;

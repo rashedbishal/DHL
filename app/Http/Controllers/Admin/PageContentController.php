@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Concerns\SavesContent;
 use App\Http\Controllers\Controller;
 use App\Models\Config\PageContent;
 use App\Services\FieldLimits;
+use App\Services\ImageOptimizer;
 use App\Support\Field;
 use App\Support\Seo;
 use Illuminate\Http\RedirectResponse;
@@ -16,8 +17,6 @@ use Inertia\Response;
 class PageContentController extends Controller
 {
     use SavesContent;
-
-    private const ABOUT_MAX_KB = 4096;
 
     private const MD_MESSAGE = ['md_message_heading', 'md_message_greeting', 'md_message_body', 'md_message_signoff'];
 
@@ -78,7 +77,7 @@ class PageContentController extends Controller
         $optional = fn (string $limit): array => ['nullable', 'string', FieldLimits::max($limit)];
         $value = ['required', 'string', FieldLimits::max('page.stat_value')];
         $label = ['required', 'string', FieldLimits::max('page.stat_label')];
-        $photo = ['nullable', 'file', 'mimes:jpeg,jpg,png,webp', 'max:'.self::ABOUT_MAX_KB];
+        $photo = ImageOptimizer::rules();
 
         return match ($key) {
             'company_stats' => [
@@ -229,7 +228,7 @@ class PageContentController extends Controller
         $text = fn (string $name, string $label, bool $required = true): array => Field::make('text', $name, $label, 'page.text', $required);
         $long = fn (string $name, string $label): array => Field::make('textarea', $name, $label, 'page.long', true);
         $photo = fn (string $field, string $label, string $spec): array => Field::image(
-            $field.'_file', $label, $spec, self::ABOUT_MAX_KB,
+            $field.'_file', $label, $spec, ImageOptimizer::UPLOAD_KB,
             empty($content[$field]) ? null : asset('storage/about/'.$content[$field]),
             accept: 'image/jpeg,image/png,image/webp',
         );

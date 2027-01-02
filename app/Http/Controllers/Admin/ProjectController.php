@@ -36,9 +36,9 @@ class ProjectController extends Controller
     use ListsRecords;
 
     /** Upload limits in kilobytes. */
-    private const THUMBNAIL_MAX_KB = 300;
+    private const THUMBNAIL_STORED_KB = 300;
 
-    private const GALLERY_MAX_KB = 2048;
+    private const GALLERY_STORED_KB = 2048;
 
     private const DETAIL_FIELDS = [
         'apartment_size', 'bedroom', 'bathroom', 'balcony', 'kitchen', 'living_dining',
@@ -276,9 +276,9 @@ class ProjectController extends Controller
             'facilities.*' => ['integer', Rule::exists('facilities', 'id')],
             'tags' => ['array'],
             'tags.*' => ['integer', Rule::exists('tags', 'id')],
-            'thumbnail' => ['nullable', 'file', 'mimes:webp', 'max:'.self::THUMBNAIL_MAX_KB],
+            'thumbnail' => ImageOptimizer::rules(),
             'project_images' => ['array'],
-            'project_images.*' => ['file', 'mimes:webp', 'max:'.self::GALLERY_MAX_KB],
+            'project_images.*' => ImageOptimizer::rules(),
         ], [
             'project_id.unique' => 'Another project already uses this Project ID.',
             'floors.regex' => 'Please enter a valid number of floors (0-99).',
@@ -363,7 +363,7 @@ class ProjectController extends Controller
         $previous = $project->image?->getRawOriginal('path');
         $name = $project->getAttribute('slug').'-thumbnail-'.time().'-'.Str::random(8).'.'.ImageOptimizer::extension($file);
 
-        if (! ImageOptimizer::optimizeAndStore($file, 'properties/propertyThumbs', $name, 'public', 1000, 80)) {
+        if (! ImageOptimizer::optimizeAndStore($file, 'properties/propertyThumbs', $name, 'public', 1000, 80, self::THUMBNAIL_STORED_KB)) {
             throw new \RuntimeException("Failed to store thumbnail image: {$name}");
         }
 
@@ -382,7 +382,7 @@ class ProjectController extends Controller
         foreach ((array) $request->file('project_images') as $file) {
             $name = $project->getAttribute('slug').'-'.time().'-'.uniqid().'.'.ImageOptimizer::extension($file);
 
-            if (! ImageOptimizer::optimizeAndStore($file, $project->projectType->storageFolder(), $name, 'public', 1920, 80)) {
+            if (! ImageOptimizer::optimizeAndStore($file, $project->projectType->storageFolder(), $name, 'public', 1920, 80, self::GALLERY_STORED_KB)) {
                 throw new \RuntimeException("Failed to store project image: {$name}");
             }
 
@@ -511,7 +511,7 @@ class ProjectController extends Controller
             'tags' => $this->options(Tag::query()->orderBy('name')->get()),
             'directions' => self::DIRECTIONS,
             'limits' => FieldLimits::LIMITS,
-            'uploadLimits' => ['thumbnail' => self::THUMBNAIL_MAX_KB, 'gallery' => self::GALLERY_MAX_KB],
+            'uploadLimits' => ['thumbnail' => ImageOptimizer::UPLOAD_KB, 'gallery' => ImageOptimizer::UPLOAD_KB],
         ]);
     }
 }

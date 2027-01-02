@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Concerns\SavesContent;
 use App\Http\Controllers\Controller;
 use App\Models\Visual\Testimonial;
 use App\Services\FieldLimits;
+use App\Services\ImageOptimizer;
 use App\Support\Field;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -96,7 +97,7 @@ class TestimonialController extends Controller
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'quote' => ['required', 'string', FieldLimits::max('testimonial.quote')],
             'property_type' => ['nullable', 'string', FieldLimits::max('testimonial.property_type')],
-            'image' => $this->webpRules(),
+            'image' => ImageOptimizer::rules(),
         ]);
     }
 
@@ -134,7 +135,7 @@ class TestimonialController extends Controller
                 Field::make('text', 'property_type', 'Property type', 'testimonial.property_type'),
                 Field::make('number', 'rating', 'Rating (1 to 5)', required: true, min_value: 1, max_value: 5),
                 Field::make('textarea', 'quote', 'Quote', 'testimonial.quote', true),
-                Field::image('image', 'Photo', 'testimonial', self::IMAGE_MAX_KB, $item?->getAttribute('image')),
+                Field::image('image', 'Photo', 'testimonial', ImageOptimizer::UPLOAD_KB, $item?->getAttribute('image')),
             ]]],
             $values,
             $item ? null : route('admin.testimonials.store', absolute: false),

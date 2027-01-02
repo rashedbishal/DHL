@@ -75,8 +75,8 @@ Supporting reports:
 
 | Check | Result |
 |---|---|
-| Backend Pest suite | 139 tests passed, 977 assertions |
-| Frontend Vitest suite | 53 tests passed |
+| Backend Pest suite | 141 tests passed, 984 assertions |
+| Frontend Vitest suite | 56 tests passed |
 | Frontend TypeScript | `tsc --noEmit` passed |
 | PHPStan, Pint, `vp check resources` | Passed |
 | Production frontend build | Passed |
@@ -105,12 +105,13 @@ Found and fixed during this QA:
 - The featured-project slider ignored the project photos.
 - Home service cards, the "why" heading, the last home text and the trade license were editable but never shown. They now appear.
 - The header showed the dark logo on the dark theme, and the menu wrapped on medium screens.
-- Picture fields did not say that only WebP is accepted.
+- Picture fields accepted only WebP under 300 KB. They now take JPG, PNG or WebP up to 10 MB: the browser makes large photos smaller before sending, and the server stores WebP of about 300 KB (gallery photos and floor plans: up to 2 MB).
 
 Known and still open:
 
-- **Price** is stored but not shown to visitors. Needs a client decision.
-- **Years of experience (12)** on the home page is a sample figure.
+- **Years of experience (12)** on the home page is a sample figure. TO BE CHANGED when the client gives the real one (Statistics, both groups, and the About page badge). It is open in the To confirm list as "Home banners and statistics".
+- **Prices** are shown to visitors on project cards and project pages (decided 2027-01-02), but no project has a price yet. An empty price is hidden.
+- The production server must allow uploads of at least 10 MB per file (`upload_max_filesize`, `post_max_size`), and 50 MB for gallery videos.
 - Project tags, testimonial rating and property type, and gallery descriptions are stored but not shown.
 - The round chat buttons can cover the full-screen button of a floor plan on a phone.
 - Not tested: the chatbot (needs an API key), real email delivery, other browsers, load and security testing.
@@ -679,7 +680,7 @@ For this project to remain maintainable:
 
 | Item | Location |
 |---|---|
-| Manual to give to the client | `docs/user-manual/DHL-User-Manual.pdf` (127 pages, clickable contents, index and links) |
+| Manual to give to the client | `docs/user-manual/DHL-User-Manual.pdf` (124 pages, clickable contents, index and links) |
 | Same manual for a browser | `docs/user-manual/DHL-User-Manual.html` (keep it beside the `images` folder) |
 | Order of parts and chapters | `docs/user-manual/contents.txt` |
 | Text, one file per chapter | `docs/user-manual/content/` |
@@ -692,7 +693,7 @@ The PDF and the HTML are generated. Do not edit them by hand.
 
 | Part | Chapters |
 |---|---|
-| 1 Start here | Welcome, signing in, the admin screen, everyday actions, getting pictures ready |
+| 1 Start here | Welcome, signing in, the admin screen, everyday actions, choosing good pictures |
 | 2 Your projects | Add a project, floor plans, change a project, facilities and tags |
 | 3 The home page | Banners, words, statistics |
 | 4 The other pages | About and MD message, services, directors, legal pages, SEO |
@@ -715,7 +716,7 @@ Not covered: the chatbot (no admin screen) and server work such as email set-up 
 7. Run `node docs/user-manual/tools/build.mjs`. It refuses to build when a link or picture is missing, a picture is unused, or a chapter is not in the order file.
 8. Record the change in 13.4.
 
-Writing format: `![admin](name) caption` shows a picture (`admin`, `web`, `tool`, with `-phone` for phone pictures). `> tip:`, `> careful:` and `> check:` make the coloured boxes. In steps, `Number **3**: click Save` prints a red circle 3, matching the circle in the picture.
+Writing format: `![admin](name) caption` shows a picture (`admin` or `web`, with `-phone` for phone pictures). `> tip:`, `> careful:` and `> check:` make the coloured boxes. In steps, `Number **3**: click Save` prints a red circle 3, matching the circle in the picture.
 
 ### 13.3 Retaking screenshots
 
@@ -724,16 +725,15 @@ The scripts in `tools/capture/` use the admin like a person, draw the red boxes 
 - **Never run them on the real website or a shared database.** They add and delete content.
 - Use a separate copy of the app with its own database and storage, and a demo admin called `admin@example.com`. The scripts refuse any other login.
 - Make the sample files with `tools/demo-files.py`, set `DEMO_URL`, `DEMO_EMAIL`, `DEMO_PASSWORD` and `DEMO_FILES`, then run `tools/run.sh` (all) or `tools/run.sh projects+plans` (some).
-- `pictures.mjs` uses the public website squoosh.app. Check chapter 5 when that website changes.
 
 ### 13.4 Manual history
 
 | Date | Change |
 |---|---|
 | 2027-01-02 | First version: 7 parts, 30 chapters, 93 sections, 134 pictures, 245 index words |
+| 2027-01-02 | Photos convert by themselves: chapter 5 rewritten and the converter steps removed. Prices are public: new section "Change or hide the price". Affected screenshots retaken. Now 94 sections, 131 pictures, 253 index words |
 
 ### 13.5 Ideas for later
 
-- A Bangla version.
-- If the CMS converts pictures to WebP by itself, chapter 5 becomes much shorter.
+- A Bangla version (English only for now, decided 2027-01-02).
 - Replace the sample website address in "Sign in" when the real domain is known.

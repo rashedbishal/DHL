@@ -28,7 +28,7 @@ function webp(string $name = 'a.webp'): UploadedFile
 
 function tooBig(): UploadedFile
 {
-    return UploadedFile::fake()->create('big.webp', 301, 'image/webp');
+    return UploadedFile::fake()->create('big.webp', 10241, 'image/webp');
 }
 
 test('every content screen opens', function () {

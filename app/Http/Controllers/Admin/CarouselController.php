@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Properties\Project;
 use App\Models\Visual\Carousel;
 use App\Services\FieldLimits;
+use App\Services\ImageOptimizer;
 use App\Support\Field;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,7 +55,7 @@ class CarouselController extends Controller
                 Field::make('text', 'property_name', 'Headline', 'carousel.property_name', true),
                 Field::make('textarea', 'description', 'Description', 'carousel.description', true),
                 Field::select('project_id', 'Project it links to', Project::query()->orderBy('name')->pluck('name', 'id')),
-                Field::image('image', 'Image (leave empty to keep the current one)', 'carousel', self::IMAGE_MAX_KB, $slot->getAttribute('image')),
+                Field::image('image', 'Image (leave empty to keep the current one)', 'carousel', ImageOptimizer::UPLOAD_KB, $slot->getAttribute('image')),
             ]]],
             [
                 'property_name' => $slot->getAttribute('property_name'),
@@ -73,7 +74,7 @@ class CarouselController extends Controller
             'property_name' => ['required', 'string', FieldLimits::max('carousel.property_name')],
             'description' => ['required', 'string', FieldLimits::max('carousel.description')],
             'project_id' => ['nullable', 'integer', Rule::exists('projects', 'id')],
-            'image' => $this->webpRules(),
+            'image' => ImageOptimizer::rules(),
         ]);
 
         $this->attempt(function () use ($request, $slot, $validated): void {

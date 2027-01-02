@@ -38,7 +38,6 @@ figcaption { padding: 8px 12px; font-size: .95rem; background: #f3f5f4; }
 figcaption b { display: inline-block; font-size: .75rem; letter-spacing: .04em; color: #fff; background: #4a4f4d; padding: 2px 8px; border-radius: 4px; margin-right: 6px; }
 figure.web figcaption { background: #e9f0fa; }
 figure.web figcaption b { background: var(--blue); }
-figure.tool figcaption b { background: #8a3d70; }
 figure img { margin: 0 auto; }
 figure.phone { max-width: 340px; }
 .pair { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }

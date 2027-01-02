@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ImageSpec } from '@/lib/image-specs';
 import { recommendedText, useImageSizeCheck } from '@/lib/image-specs';
+import { shrinkImage } from '@/lib/shrink-image';
 
 const FORMAT_NAMES: Record<string, string> = {
     'image/webp': 'WebP',
@@ -12,15 +13,16 @@ const FORMAT_NAMES: Record<string, string> = {
 };
 
 /**
- * File input for one or more images. Files of the wrong format or over the size
- * limit are refused; a wrong shape only warns. The server checks the same limits.
+ * File input for one or more images. Large photos are made smaller before they are
+ * sent, and the server stores every image as WebP. Files of the wrong format or
+ * still over the limit are refused; a wrong shape only warns.
  */
 export function ImageInput({
     id,
     label,
     spec,
     maxKb,
-    accept = 'image/webp',
+    accept = 'image/jpeg,image/png,image/webp',
     multiple = false,
     files,
     onChange,
@@ -38,6 +40,8 @@ export function ImageInput({
 }) {
     const { warnings, check } = useImageSizeCheck(spec);
     const [refused, setRefused] = useState<string>();
+    const [preparing, setPreparing] = useState(false);
+    const latestPick = useRef(0);
     const previews = useMemo(
         () => files.map((file) => URL.createObjectURL(file)),
         [files],
@@ -53,14 +57,30 @@ export function ImageInput({
         .map((format) => FORMAT_NAMES[format] ?? format)
         .join(', ');
 
-    function pick(input: HTMLInputElement) {
-        const picked = Array.from(input.files ?? []);
-        const wrongFormat = picked.find((f) => !formats.includes(f.type));
+    async function pick(input: HTMLInputElement) {
+        const chosen = Array.from(input.files ?? []);
+        const thisPick = ++latestPick.current;
+        const wrongFormat = chosen.find((f) => !formats.includes(f.type));
+        let picked = chosen;
+
+        if (!wrongFormat) {
+            // Saving before this is done sends the originals.
+            onChange(chosen);
+            setPreparing(true);
+            picked = await Promise.all(chosen.map(shrinkImage));
+
+            if (thisPick !== latestPick.current) {
+                return;
+            }
+        }
+
+        setPreparing(false);
+
         const tooBig = picked.find((f) => f.size > maxKb * 1024);
         const problem = wrongFormat
             ? `Only ${formatNames} images are allowed.`
             : tooBig
-              ? `${tooBig.name} is ${Math.round(tooBig.size / 1024)} KB. The limit is ${maxKb} KB.`
+              ? `${tooBig.name} is too big. The limit is ${maxKb / 1024} MB.`
               : undefined;
 
         setRefused(problem);
@@ -74,7 +94,7 @@ export function ImageInput({
         }
 
         onChange(picked);
-        void check(picked);
+        void check(chosen);
     }
 
     return (
@@ -85,12 +105,17 @@ export function ImageInput({
                 type="file"
                 accept={accept}
                 multiple={multiple}
-                onChange={(event) => pick(event.target)}
+                onChange={(event) => void pick(event.target)}
             />
             <p className="text-xs text-muted-foreground">
-                {formatNames} only · max {maxKb} KB each ·{' '}
+                {formatNames} · made smaller automatically ·{' '}
                 {recommendedText(spec)}
             </p>
+            {preparing && (
+                <p role="status" className="text-xs">
+                    Preparing the picture…
+                </p>
+            )}
             {previews.length > 0 && (
                 <ul className="flex flex-wrap gap-3">
                     {previews.map((url, index) => (

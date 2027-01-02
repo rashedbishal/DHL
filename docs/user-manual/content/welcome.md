@@ -34,7 +34,6 @@ It is like a shop. The **website** is the shop window. The **admin** is the back
 | **Upload** | Send a picture or file from your computer to the website. |
 | **Save** | Keep your change and show it on the website. |
 | **Link** | An address you can click to open another page. |
-| **WebP** | A kind of picture file that is small and fast. Your website needs this kind. |
 
 ## Three golden rules {#golden-rules}
 @index rules; undo

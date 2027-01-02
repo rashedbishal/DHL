@@ -10,6 +10,12 @@
 3. Number **2**: click the **pencil**.
 4. Change what you want. Click **Save changes** at the top right.
 
+## Change or hide the price {#project-price}
+@index change the price; hide the price
+1. Open the project.
+2. Type the new price in **Price (BDT)**. To hide the price, leave the box empty.
+3. Click **Save changes**. The price shows on the project card and on the project page.
+
 ## Add or remove photos {#project-edit-photos}
 @index add photos; delete a photo; replace thumbnail
 ![admin](change-add-photo) The Photos part of a project

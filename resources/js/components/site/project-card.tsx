@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
+import { formatPrice } from '@/lib/format-price';
 import { cn } from '@/lib/utils';
 import type { ProjectCard as ProjectCardData } from '@/types';
 import { ResponsiveImage } from './responsive-image';
@@ -58,6 +59,11 @@ export function ProjectCard({
                             {project.title}
                         </Link>
                     </h3>
+                    {!!project.price && (
+                        <p className="mt-3 text-ivory/80">
+                            {formatPrice(project.price)}
+                        </p>
+                    )}
                 </div>
                 <span className="hidden size-12 shrink-0 items-center justify-center rounded-full border border-ivory/40 transition-colors duration-300 group-hover:bg-ivory group-hover:text-night sm:inline-flex">
                     <ArrowUpRight

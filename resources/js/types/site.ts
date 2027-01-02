@@ -85,6 +85,7 @@ export type ProjectCard = {
     url: string;
     status: Labelled;
     address?: string | null;
+    price?: number | null;
     location?: string | null;
     location_id?: number;
     cover_image?: MediaItem | null;

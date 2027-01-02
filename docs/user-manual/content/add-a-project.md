@@ -1,7 +1,7 @@
 # Add a new project {#add-project}
 We will add a practice project called "Lake View Residence" together, from start to finish.
 
-> tip: Have these ready: the name, the address, the sizes, one tall photo and a few wide photos. See [Getting pictures ready](#pictures).
+> tip: Have these ready: the name, the address, the sizes, one tall photo and a few wide photos. See [Choosing good pictures](#pictures).
 
 ## Step 1: Open a new form {#project-open}
 @index new project; add a project
@@ -29,7 +29,7 @@ We will add a practice project called "Lake View Residence" together, from start
 | Number | Box | What to write |
 |---|---|---|
 | **5** | Address | The full address. |
-| **6** | Price (BDT) | Numbers only. This is for your own records. **Visitors do not see it.** |
+| **6** | Price (BDT) | Numbers only, such as `8500000`. **Visitors see it.** Leave it empty to hide the price. |
 | **7** | Size | The size of the land or building, such as `5 Katha`. |
 | **8** | Floors | Only the number above the ground floor. For G+9, type `9`. |
 | **9** | Construction start date | Any style: `2027` or `Jan 2027`. |
@@ -98,7 +98,7 @@ Look at each place. Is every word right?
 
 Now click **Properties** at the top of the website.
 
-![web](projects-web-list) 1: the project card, with your thumbnail
+![web](projects-web-list) 1: the project card, with your thumbnail and the price
 
 If you ticked "featured", look at the home page too.
 
