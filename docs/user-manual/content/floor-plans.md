@@ -7,6 +7,20 @@ You will do three things: upload the drawing, draw boxes on the rooms, and give 
 
 > tip: Do this on a computer with a mouse. The project must be [saved first](#project-save).
 
+## Which file to use {#plan-file}
+@index ai file; illustrator; cdr file; coreldraw; file from the designer
+Your designer may send the same drawing as different files. Look at the last letters of the file name.
+
+| File | What to do with it |
+|---|---|
+| **.jpg**, **.jpeg** or **.png** | Use this one. Upload it to the website. |
+| **.pdf** | You can add it too, so visitors can download it. It must be under 2 MB. |
+| **.ai** or **.cdr** | Do **not** upload it. Keep it safe on your computer. The designer needs it to change the drawing later. |
+
+Did you get only an **.ai** or **.cdr** file? Send the designer this message: "Please send each floor plan as a JPG, at least 2400 pixels wide."
+
+> tip: Ask for one picture of each apartment type, and one picture of the full floor.
+
 ## Step 1: Open the floor plan form {#plan-open}
 @index floor plan; add a floor plan
 1. Click **Projects** in the menu. Click the **pencil** of your project.

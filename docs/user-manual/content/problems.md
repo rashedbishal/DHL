@@ -12,6 +12,7 @@
 | My picture is cut at the edges | Its shape is different. See the [sizes](#picture-sizes). |
 | My project is not on the home page | Tick **Mark as featured**. See [here](#project-feature). |
 | The numbers on the home page are wrong | They do not count by themselves. See [Statistics](#statistics). |
+| My floor plan is an .ai or .cdr file | The website cannot use it. Ask the designer for a JPG. See [which file to use](#plan-file). |
 | A room does not light up | Its box is missing or in the wrong place. See [floor plans](#plan-adjust). |
 | I cannot save a floor plan | You started a shape. Click **Finish shape** or **Cancel shape** first. |
 | I do not see the pop-up | It shows once per visit. Close the browser fully and open it again. |

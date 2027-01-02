@@ -693,7 +693,7 @@ For this project to remain maintainable:
 
 | Item | Location |
 |---|---|
-| Manual to give to the client | `docs/user-manual/DHL-User-Manual.pdf` (124 pages, clickable contents, index and links) |
+| Manual to give to the client | `docs/user-manual/DHL-User-Manual.pdf` (125 pages, clickable contents, index and links) |
 | Same manual for a browser | `docs/user-manual/DHL-User-Manual.html` (keep it beside the `images` folder) |
 | Order of parts and chapters | `docs/user-manual/contents.txt` |
 | Text, one file per chapter | `docs/user-manual/content/` |
@@ -746,6 +746,7 @@ The scripts in `tools/capture/` use the admin like a person, draw the red boxes 
 | 2027-01-02 | First version: 7 parts, 30 chapters, 93 sections, 134 pictures, 245 index words |
 | 2027-01-02 | Photos convert by themselves: chapter 5 rewritten and the converter steps removed. Prices are public: new section "Change or hide the price". Affected screenshots retaken. Now 94 sections, 131 pictures, 253 index words |
 | 2027-01-02 | New size limits for videos and PDFs; floor plan pictures on a phone retaken |
+| 2027-01-02 | Floor plans chapter: new first section "Which file to use" (JPG or PNG, not AI or CDR). Now 95 sections, 259 index words |
 
 ### 13.5 Ideas for later
 
