@@ -76,7 +76,7 @@ Supporting reports:
 | Check | Result |
 |---|---|
 | Backend Pest suite | 145 tests passed, 991 assertions |
-| Frontend Vitest suite | 56 tests passed |
+| Frontend Vitest suite | 64 tests passed |
 | Frontend TypeScript | `tsc --noEmit` passed |
 | PHPStan, Pint, `vp check resources` | Passed |
 | Production frontend build | Passed |
@@ -92,7 +92,7 @@ Done in headless Chrome against an isolated copy of the app with its own databas
 | All 44 public pages, desktop and phone size | No errors, broken images, missing alt texts or sideways scroll |
 | 52 admin pages on desktop, 38 admin screens at phone size | No errors |
 | Project create, edit, photos, status change, delete | Passed |
-| Floor plans: upload, rectangles, shapes, links between plans, delete, public view | Passed |
+| Floor plans: upload, Find rooms, join, undo, rectangles, shapes, links between plans, delete, public view | Passed |
 | Facilities, tags, banners, home text, statistics, About, MD message, services, directors, legal pages, SEO | Saved and seen on the website |
 | News, gallery photo and video, testimonials, pop-up on and off | Passed |
 | Enquiry form, Excel download, job post, application with CV, closing a job | Passed |
@@ -128,6 +128,24 @@ Known and still open:
 | CV from an applicant | 5 MB | Never public |
 
 Home page on a phone after these changes: 2.6 MB in all, of which 1.6 MB pictures, when scrolled to the end.
+
+### 2.6 Automatic room detection (Find rooms)
+
+In the floor plan editor, **Find rooms** marks the rooms of an uploaded plan. Staff then name them, join or redraw the wrong ones, and save.
+
+- It runs in the admin's browser (`resources/js/lib/detect-rooms.ts`, in a Web Worker). The server does no work, so it runs on shared hosting. No AI service, key, fee or extra package.
+- It is image analysis, not a trained model: find the walls, close the doors and windows in them, and every enclosed space is a room.
+- It never changes areas that already exist. It skips rooms that already have one.
+- It does not read room names or sizes from the picture. Staff type them.
+
+Tried on the 16 plans received and 2 demo plans (2027-01-02), judged by eye:
+
+| Plans | Result |
+|---|---|
+| Plain drawings (demo) | Every room right |
+| Apartment and typical floors | Most rooms right. Usually a few to fix: a room cut in two, or two rooms in one box |
+| Green typical floor and Type B | Weakest of these: some bedrooms, baths and the kitchen need redrawing |
+| Ground floors | Partial. Small rooms only; on one plan (Rojonigondha) nothing was found. Draw these by hand |
 
 ---
 
@@ -693,7 +711,7 @@ For this project to remain maintainable:
 
 | Item | Location |
 |---|---|
-| Manual to give to the client | `docs/user-manual/DHL-User-Manual.pdf` (125 pages, clickable contents, index and links) |
+| Manual to give to the client | `docs/user-manual/DHL-User-Manual.pdf` (129 pages, clickable contents, index and links) |
 | Same manual for a browser | `docs/user-manual/DHL-User-Manual.html` (keep it beside the `images` folder) |
 | Order of parts and chapters | `docs/user-manual/contents.txt` |
 | Text, one file per chapter | `docs/user-manual/content/` |
@@ -747,6 +765,7 @@ The scripts in `tools/capture/` use the admin like a person, draw the red boxes 
 | 2027-01-02 | Photos convert by themselves: chapter 5 rewritten and the converter steps removed. Prices are public: new section "Change or hide the price". Affected screenshots retaken. Now 94 sections, 131 pictures, 253 index words |
 | 2027-01-02 | New size limits for videos and PDFs; floor plan pictures on a phone retaken |
 | 2027-01-02 | Floor plans chapter: new first section "Which file to use" (JPG or PNG, not AI or CDR). Now 95 sections, 259 index words |
+| 2027-01-02 | Floor plans chapter reorganised around **Find rooms**: find, name, join, then draw only what was missed. Pictures retaken. Now 97 sections, 134 pictures, 265 index words |
 
 ### 13.5 Ideas for later
 

@@ -3,7 +3,7 @@ A floor plan is a drawing of the rooms. On your website it can be **clickable**:
 
 ![web](plans-web-room) What we are going to make. 1: a lit-up room. 2: zoom in. 3: full screen
 
-You will do three things: upload the drawing, draw boxes on the rooms, and give each box a name.
+You will do three things: upload the drawing, let the website **find the rooms**, and give each room a name.
 
 > tip: Do this on a computer with a mouse. The project must be [saved first](#project-save).
 
@@ -56,32 +56,61 @@ Did you get only an **.ai** or **.cdr** file? Send the designer this message: "P
 
 > check: You see the message with a tick, and your drawing appears lower on the page.
 
-## Step 4: Draw a box on a room {#plan-rectangle}
-@index draw rectangle; clickable room; draw a room
-![admin](plans-ready) 1 and 2: the drawing tools. 3: your plan
+## Step 4: Let the website find the rooms {#plan-find}
+@index find rooms; automatic rooms; ai for floor plans; clickable room
+The website can look at your drawing and mark the rooms for you. It is free, and it works inside your own browser.
 
-1. Number **1**: click **Draw rectangle**. The button turns black.
-2. Put the mouse on **one corner** of a room.
-3. Press the left mouse button and **keep it pressed**.
-4. Move to the **opposite corner**. A blue box grows.
+![admin](plans-ready) 1: find the rooms. 2 and 3: draw by hand. 4: your plan
+
+1. Number **1**: click **Find rooms**.
+2. Wait a few seconds. Do not close the page.
+
+![admin](plans-found) The rooms are marked
+
+3. Number **1**: this line tells you how many rooms were found.
+4. Number **2**: every room now has an orange box. Look at the whole plan. Is every room marked?
+5. Number **3** removes the boxes that have no name yet. Do not click it now. You may need it in Step 5.
+
+> careful: The website is good at this, but not perfect. It may miss a room, cut one room in two, or mark something that is not a room. Always look at every box. The next steps show how to fix them.
+
+## Step 5: Give each room a name {#plan-name}
+@index name a room; room size; remove areas without a name
+![admin](plans-name) Naming a room
+
+1. Number **1**: click a room on the plan. It turns blue.
+2. Number **2**: type its name, such as `Bed 1`. You can also pick one from the list that opens.
+3. Number **3**: type the size, such as `12' x 14'`. You can leave it empty.
+4. Do the same for every room.
+
+Is a box not needed? Number **4**: click its red bin. To remove all the boxes you did not name in one go, click **Remove … without a name** above the list (number 3 in the picture before this one).
+
+> careful: Every box must have a name, or the plan cannot be saved.
+
+## One room was cut in two {#plan-join}
+@index join two boxes; undo on a floor plan
+![admin](plans-join) Making one room from two boxes
+
+1. Number **1**: click the first box. It turns blue.
+2. Number **2**: click **Join**.
+3. Click the second box, next to the first.
+
+![admin](plans-joined) 1: Undo. 2: the two boxes are now one
+
+Was that wrong? Number **1**: click **Undo**. It takes back the last **Find rooms**, **Join** or **remove**.
+
+## A room was missed: draw it {#plan-rectangle}
+@index draw rectangle; draw a room
+Is one box around two rooms? Click its red bin first. Then draw each room.
 
 ![admin](plans-drag) The blue box while you drag
 
-5. Let go of the button.
+1. Number **1**: click **Draw rectangle**. The button turns black.
+2. Put the mouse on **one corner** of the room.
+3. Press the left mouse button and **keep it pressed**.
+4. Move to the **opposite corner**. A blue box grows.
+5. Let go of the button. Then type the name.
 
-Not good? Click the red bin beside its name and draw again.
-
-## Step 5: Give the room a name {#plan-name}
-@index name a room; room size
-![admin](plans-name) Naming the box
-
-1. Number **1**: type the room name, such as `Bed 1`.
-2. Number **2**: type the size, such as `12' x 14'`. You can leave it empty.
-3. Number **3**: this red bin removes the box.
-
-Now do **Step 4** and **Step 5** again for every room.
-
-## Rooms that are not a simple box {#plan-shape}
+## A room that is not a simple box {#plan-shape}
 @index draw shape; L-shaped room
 Some rooms are L-shaped. Use **Draw shape** for them.
 
@@ -119,7 +148,7 @@ Many buildings have two or more apartments on one floor. You can show the **whol
 
 1. First add a plan for **each apartment** (Type A, Type B), as in the steps above. Give them positions `2` and `3`.
 2. Add one more plan with the title `Full floor` and position `1`. Upload the full-floor drawing.
-3. Draw one big box around the **whole** of apartment Type A.
+3. Do not use **Find rooms** here. Click **Draw rectangle** and draw one big box around the **whole** of apartment Type A.
 
 ![admin](plans-link) Joining the full floor to the Type A plan
 
