@@ -14,6 +14,7 @@
 | The numbers on the home page are wrong | They do not count by themselves. See [Statistics](#statistics). |
 | My floor plan is an .ai or .cdr file | The website cannot use it. Ask the designer for a JPG. See [which file to use](#plan-file). |
 | **Find rooms** missed a room, or cut one in two | That can happen. [Draw the missed room](#plan-rectangle), or [join the two boxes](#plan-join). |
+| **Find rooms** left a name or size empty | It could not read the letters. [Type it yourself](#plan-name). A larger, sharper picture helps. |
 | A room does not light up | Its box is missing or in the wrong place. See [floor plans](#plan-adjust). |
 | I cannot save a floor plan | Every box needs a [name](#plan-name). Or you started a shape: click **Finish shape** or **Cancel shape** first. |
 | I do not see the pop-up | It shows once per visit. Close the browser fully and open it again. |

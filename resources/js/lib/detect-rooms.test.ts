@@ -69,6 +69,112 @@ describe('detectRooms', () => {
         expect(isCovered(rooms[0], [rooms[1]])).toBe(false);
     });
 
+    it('splits open floor by its colours and leaves the grass out', () => {
+        const [width, height] = [800, 600];
+        const data = new Uint8ClampedArray(width * height * 4).fill(255);
+        const fill = (
+            [x, y, w, h]: number[],
+            [r, g, b]: [number, number, number],
+        ) => {
+            for (let row = y; row < y + h; row++) {
+                for (let i = x; i < x + w; i++) {
+                    data.set([r, g, b], (row * width + i) * 4);
+                }
+            }
+        };
+        fill([50, 50, 700, 500], [40, 40, 40]);
+        fill([56, 56, 688, 488], [234, 234, 214]);
+        fill([56, 56, 300, 488], [208, 184, 144]);
+        fill([56, 450, 688, 94], [88, 128, 64]);
+        // A car in the parking bay.
+        fill([150, 150, 60, 120], [190, 190, 190]);
+
+        const rooms = detectRooms({ data, width, height });
+        const at = (x: number, y: number) =>
+            rooms.findIndex((room) => contains(room, [x / width, y / height]));
+
+        expect(rooms).toHaveLength(2);
+        expect(at(100, 200)).toBe(at(180, 200));
+        expect(at(100, 200)).not.toBe(at(600, 200));
+        expect(at(100, 500)).toBe(-1);
+    });
+
+    it('continues the line between two floors straight under the cars', () => {
+        const [width, height] = [800, 600];
+        const data = new Uint8ClampedArray(width * height * 4).fill(255);
+        // Two rows of cars, close together, cover most of the left floor.
+        const isCar = (x: number, y: number) =>
+            x > 110 && x < 346 && y > 210 && y < 530;
+
+        for (let y = 50; y < 550; y++) {
+            for (let x = 50; x < 750; x++) {
+                const isWall = x < 56 || x >= 744 || y < 56 || y >= 544;
+                const shine = 90 + ((x * 7 + y * 13) % 120);
+                data.set(
+                    isWall
+                        ? [40, 40, 40]
+                        : isCar(x, y)
+                          ? [shine, shine, shine]
+                          : x < 350
+                            ? [208, 184, 144]
+                            : [234, 234, 214],
+                    (y * width + x) * 4,
+                );
+            }
+        }
+
+        const rooms = detectRooms({ data, width, height });
+
+        expect(rooms).toHaveLength(2);
+        // Two plain rectangles that meet where the floors do.
+        rooms.forEach((room) => expect(room).toHaveLength(4));
+        const edges = rooms.map((room) => room.map(([x]) => x * width));
+        expect(Math.abs(Math.max(...edges[0]) - 350)).toBeLessThan(12);
+        expect(Math.abs(Math.min(...edges[1]) - 350)).toBeLessThan(12);
+    });
+
+    it('does not take the shine on a car for a floor', () => {
+        const [width, height] = [500, 600];
+        const data = new Uint8ClampedArray(width * height * 4).fill(255);
+
+        for (let y = 50; y < 550; y++) {
+            for (let x = 50; x < 450; x++) {
+                const isWall = x < 56 || x >= 444 || y < 56 || y >= 544;
+                // Cars fill the bay above the driveway, except on the left.
+                const isCar = x > 110 && y < 296;
+                const bend = Math.hypot(x - 300, y - 200);
+                const isShine = bend > 60 && bend < 84 && x > 300 && y < 200;
+                const paint = 90 + ((x * 7 + y * 13) % 120);
+                let colour = y < 300 ? [208, 184, 144] : [234, 234, 214];
+                if (isCar) colour = [paint, paint, paint];
+                if (isShine) colour = [224, 222, 205];
+                if (isWall) colour = [40, 40, 40];
+                data.set(colour, (y * width + x) * 4);
+            }
+        }
+
+        expect(detectRooms({ data, width, height })).toHaveLength(2);
+    });
+
+    it('finds the same rooms in a picture that is too large', () => {
+        const small = plan(true);
+        const [width, height] = [small.width * 4, small.height * 4];
+        const data = new Uint8ClampedArray(width * height * 4);
+
+        for (let i = 0; i < width * height; i++) {
+            const x = (i % width) >> 2;
+            const y = Math.floor(i / width) >> 2;
+            const p = (y * small.width + x) * 4;
+            for (let k = 0; k < 4; k++) data[i * 4 + k] = small.data[p + k];
+        }
+
+        const rooms = detectRooms({ data, width, height });
+
+        expect(rooms).toHaveLength(2);
+        expect(contains(rooms[0], [0.3, 0.5])).toBe(true);
+        expect(contains(rooms[1], [0.7, 0.5])).toBe(true);
+    }, 20_000);
+
     it('finds nothing on an empty page', () => {
         const data = new Uint8ClampedArray(300 * 200 * 4).fill(255);
 

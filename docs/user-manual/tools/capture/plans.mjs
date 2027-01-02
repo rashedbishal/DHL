@@ -23,12 +23,12 @@ await p.show('#pdf'); await p.shot('files', [['#image', 8, { at: 'tl' }], ['#pdf
 await p.save('text=Add floor plan'); const planA = await p.js(() => location.pathname);
 const centre = async ([x0, y0, x1, y1]) => at((x0 + x1) / 2, (y0 + y1) / 2);
 const press = async ([x, y]) => { await p.mouse('mousePressed', x, y); await p.mouse('mouseReleased', x, y); await sleep(80); };
-async function findRooms() { await p.show(board); await p.click('text=Find rooms', false); for (let i = 0; i < 150; i++) { await sleep(100); if (await p.js(() => /^Added/.test(window.__find('form [role=status]').textContent))) return; } throw new Error('Find rooms did not finish'); }
-// A click on a room puts the cursor in its name box.
-async function nameFound(list, flip) { for (const [name, size, b] of list) { await p.show(board); await press(await centre(box(flip, b))); await p.send('Input.insertText', { text: name }); await p.fill({ [`[aria-label="Size of ${name}"]`]: size }); } }
+async function findRooms() { await p.show(board); await p.click('text=Find rooms', false); for (let i = 0; i < 600; i++) { await sleep(100); if (await p.js(() => /^Added/.test(window.__find('form [role=status]').textContent))) return; } throw new Error('Find rooms did not finish'); }
+// A click on a room puts the cursor in its name box. A name that was read is typed over.
+async function nameFound(list, flip) { for (const [name, size, b] of list) { await p.show(board); await press(await centre(box(flip, b))); await p.js(() => document.activeElement.select()); await p.send('Input.insertText', { text: name }); await p.fill({ [`[aria-label="Size of ${name}"]`]: size }); } }
 await p.show(board); await p.shot('ready', [['text=Find rooms', 1, { at: 't' }], ['text=Draw rectangle', 2, { at: 't' }], ['text=Draw shape', 3, { at: 't' }], [board, 4, { at: 'bl', pad: -3 }]], { crop: ['text=Find rooms', board, '~None yet'], pad: 30 });
 await findRooms(); await p.show(board);
-await p.shot('found', [['form [role=status]', 1, { at: 'tl' }], [`${board} polygon@@1`, 2, { at: 'tl', pad: -3 }], ['~without a name', 3, { at: 't', len: 14 }]], { crop: ['text=Find rooms', board, '~without a name', '[aria-label="Remove area 1"]'], pad: 30 });
+await p.shot('found', [['form [role=status]', 1, { at: 'tl' }], [`${board} polygon@@1`, 2, { at: 'tl', pad: -3 }], ['[aria-label="Name of area 1"]', 3, { at: 'b', len: 20 }]], { crop: ['text=Find rooms', board, '[aria-label="Name of area 1"]', '[aria-label^="Size of"]'], pad: 30 });
 await nameFound(rooms.slice(0, 1), false); await p.show(board);
 await p.shot('name', [[`${board} polygon.stroke-sky-700`, 1, { at: 'tl', pad: -3 }], ['[aria-label="Name of area 1"]', 2, { at: 'b', len: 20 }], ['[aria-label="Size of Bed 1"]', 3, { at: 'b', len: 20 }], ['[aria-label="Remove Bed 1"]', 4, { at: 't', len: 14 }]], { crop: ['text=Find rooms', board, '[aria-label="Remove Bed 1"]'], pad: 30 });
 await nameFound(rooms.slice(1), false);

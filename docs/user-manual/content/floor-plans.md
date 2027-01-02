@@ -3,7 +3,7 @@ A floor plan is a drawing of the rooms. On your website it can be **clickable**:
 
 ![web](plans-web-room) What we are going to make. 1: a lit-up room. 2: zoom in. 3: full screen
 
-You will do three things: upload the drawing, let the website **find the rooms**, and give each room a name.
+You will do three things: upload the drawing, let the website **find the rooms and read their names**, and check its work.
 
 > tip: Do this on a computer with a mouse. The project must be [saved first](#project-save).
 
@@ -58,31 +58,37 @@ Did you get only an **.ai** or **.cdr** file? Send the designer this message: "P
 
 ## Step 4: Let the website find the rooms {#plan-find}
 @index find rooms; automatic rooms; ai for floor plans; clickable room
-The website can look at your drawing and mark the rooms for you. It is free, and it works inside your own browser.
+The website can look at your drawing, mark the rooms, and read the names and sizes written in them. It is free, and it works inside your own browser.
 
 ![admin](plans-ready) 1: find the rooms. 2 and 3: draw by hand. 4: your plan
 
 1. Number **1**: click **Find rooms**.
-2. Wait a few seconds. Do not close the page.
+2. Wait. It can take **up to half a minute**. Do not close the page.
 
 ![admin](plans-found) The rooms are marked
 
-3. Number **1**: this line tells you how many rooms were found.
+3. Number **1**: this line tells you how many rooms were found, and how many names were read.
 4. Number **2**: every room now has an orange box. Look at the whole plan. Is every room marked?
-5. Number **3** removes the boxes that have no name yet. Do not click it now. You may need it in Step 5.
+5. Number **3**: the names it could read are already filled in.
+
+It also marks parking, driveways and stairs on a ground floor plan.
 
 > careful: The website is good at this, but not perfect. It may miss a room, cut one room in two, or mark something that is not a room. Always look at every box. The next steps show how to fix them.
 
-## Step 5: Give each room a name {#plan-name}
-@index name a room; room size; remove areas without a name
-![admin](plans-name) Naming a room
+## Step 5: Check every name and size {#plan-name}
+@index name a room; room size; remove areas without a name; read names from a floor plan
+![admin](plans-name) Checking a room
 
 1. Number **1**: click a room on the plan. It turns blue.
-2. Number **2**: type its name, such as `Bed 1`. You can also pick one from the list that opens.
-3. Number **3**: type the size, such as `12' x 14'`. You can leave it empty.
+2. Number **2**: is the name right? If it is empty or wrong, type it, such as `Bed 1`. You can also pick one from the list that opens.
+3. Number **3**: is the size right? If it is empty, type it, such as `12' x 14'`, or leave it empty.
 4. Do the same for every room.
 
-Is a box not needed? Number **4**: click its red bin. To remove all the boxes you did not name in one go, click **Remove … without a name** above the list (number 3 in the picture before this one).
+What the website cannot read well, it leaves **empty**. Small or blurred letters are hard to read. If two rooms have the same name, add a number, such as `Bath 1` and `Bath 2`.
+
+Is a box not needed? Number **4**: click its red bin. To remove all the boxes that have no name in one go, click **Remove … without a name** above the list. You only see it when a name is missing.
+
+> tip: Did you type some names first? **Find rooms** never changes what you typed.
 
 > careful: Every box must have a name, or the plan cannot be saved.
 

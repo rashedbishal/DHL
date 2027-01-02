@@ -5,6 +5,9 @@
  * How it works: find the walls, close the doors and windows in them, and every
  * space that is still enclosed is a room.
  */
+/** Large enough to see the walls, small enough to finish in a few seconds. */
+const MAX_SIDE = 1600;
+
 export type Point = [number, number];
 export type Pixels = {
     data: Uint8ClampedArray | Uint8Array;
@@ -14,15 +17,31 @@ export type Pixels = {
 
 type Mask = Uint8Array;
 type Grid = { w: number; h: number };
+/** A closed doorway. It is doubtful when something is drawn across it. */
+type Strip = {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+    isDoubtful: boolean;
+};
 type Segment = { from: number; to: number; low: number; high: number };
 
 /** The same grid seen with rows and columns swapped, so one routine serves both directions. */
 const transpose = (mask: Mask, { w, h }: Grid): Mask => {
     const out = new Uint8Array(mask.length);
 
-    for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-            out[x * h + y] = mask[y * w + x];
+    // In small blocks, which is several times faster on a large picture.
+    for (let top = 0; top < h; top += 32) {
+        for (let left = 0; left < w; left += 32) {
+            const bottom = Math.min(h, top + 32);
+            const right = Math.min(w, left + 32);
+
+            for (let y = top; y < bottom; y++) {
+                for (let x = left; x < right; x++) {
+                    out[x * h + y] = mask[y * w + x];
+                }
+            }
         }
     }
 
@@ -84,7 +103,7 @@ function spread(mask: Mask, grid: Grid, r: number, value: 0 | 1): Mask {
         const out = new Uint8Array(source.length);
 
         for (let y = 0; y < h; y++) {
-            let last = -Infinity;
+            let last = -1e6;
             const row = y * w;
 
             for (let x = 0; x < w; x++) {
@@ -95,7 +114,7 @@ function spread(mask: Mask, grid: Grid, r: number, value: 0 | 1): Mask {
                 out[row + x] = x - last <= r ? value : 1 - value;
             }
 
-            last = Infinity;
+            last = 1e6;
 
             for (let x = w - 1; x >= 0; x--) {
                 if (source[row + x] === value) {
@@ -202,26 +221,29 @@ function sandwiches(
     }
 }
 
+/** The smallest box around an area. */
+function box(pixels: Int32Array, w: number): Segment {
+    let from = Infinity,
+        to = 0,
+        low = Infinity,
+        high = 0;
+
+    for (const p of pixels) {
+        const x = p % w;
+        const y = (p - x) / w;
+        from = Math.min(from, x);
+        to = Math.max(to, x);
+        low = Math.min(low, y);
+        high = Math.max(high, y);
+    }
+
+    return { from, to, low, high };
+}
+
 /** The straight pieces of a mask of horizontal walls. */
 function segments(mask: Mask, grid: Grid, wall: number): Segment[] {
     return components(mask, grid)
-        .map((pixels) => {
-            let from = Infinity,
-                to = 0,
-                low = Infinity,
-                high = 0;
-
-            for (const p of pixels) {
-                const x = p % grid.w;
-                const y = (p - x) / grid.w;
-                from = Math.min(from, x);
-                to = Math.max(to, x);
-                low = Math.min(low, y);
-                high = Math.max(high, y);
-            }
-
-            return { from, to, low, high };
-        })
+        .map((pixels) => box(pixels, grid.w))
         .filter(
             (s) => s.to - s.from >= wall * 0.8 && s.high - s.low < wall * 2.2,
         );
@@ -232,13 +254,48 @@ function segments(mask: Mask, grid: Grid, wall: number): Segment[] {
  * `along` are the walls that run this way, `across` the ones that run the other way.
  */
 function closeDoors(
+    shade: Uint8Array,
     along: Segment[],
     across: Segment[],
+    columns: Segment[],
     walls: Mask,
     { w, h }: Grid,
     wall: number,
     out: Mask,
-) {
+): Strip[] {
+    const doorways: Strip[] = [];
+    /** Nothing is drawn across a real doorway. Letters or furniture mean open floor. */
+    const isDrawnOn = (
+        low: number,
+        high: number,
+        start: number,
+        end: number,
+        step: number,
+    ) => {
+        const edge = Math.round((high - low) * 0.25);
+        let lightest = 0;
+        let strokes = 0;
+        let before = false;
+
+        for (let i = start; i !== end; i += step) {
+            for (let y = low + edge; y <= high - edge; y++) {
+                lightest = Math.max(lightest, shade[y * w + i]);
+            }
+        }
+
+        for (let i = start; i !== end; i += step) {
+            let drawn = false;
+
+            for (let y = low + edge; y <= high - edge; y++) {
+                drawn ||= shade[y * w + i] < lightest - 90;
+            }
+
+            strokes += +(drawn && !before);
+            before = drawn;
+        }
+
+        return strokes >= 3;
+    };
     const look = (
         low: number,
         high: number,
@@ -258,6 +315,14 @@ function closeDoors(
             }
 
             if (solid > (high - low) * 0.3) {
+                doorways.push({
+                    left: Math.min(start, x),
+                    right: Math.max(start, x),
+                    top: low,
+                    bottom: high,
+                    isDoubtful: isDrawnOn(low, high, start, x, step),
+                });
+
                 for (let y = low; y <= high; y++) {
                     for (let i = start; i !== x; i += step) {
                         out[y * w + i] = 1;
@@ -307,6 +372,38 @@ function closeDoors(
             look(Math.max(0, top), bottom, high + 1, 1, wall * 8);
         }
     }
+
+    // A door that hangs on a column, in line with the wall on its other side.
+    for (const { from, to, low, high } of columns) {
+        for (const top of [low, high - wall + 1]) {
+            for (const [end, step] of [
+                [from - 1, -1],
+                [to + 1, 1],
+            ]) {
+                const bottom = top + wall - 1;
+                let x = end;
+                const solid = (at: number) => {
+                    let n = 0;
+                    for (let y = top; y <= bottom; y++) n += walls[y * w + at];
+
+                    return at >= 0 && at < w && n > wall * 0.6;
+                };
+                while (!solid(x) && Math.abs(x - end) <= wall * 12) x += step;
+                let length = 0;
+                while (solid(x + length * step)) length++;
+
+                if (
+                    Math.abs(x - end) > wall * 3 &&
+                    Math.abs(x - end) <= wall * 12 &&
+                    length > wall * 2
+                ) {
+                    look(top, bottom, end, step, wall * 12);
+                }
+            }
+        }
+    }
+
+    return doorways;
 }
 
 /** Closes windows and sliding doors: thin parallel lines that run from wall to wall. */
@@ -543,6 +640,8 @@ export function analyse({ data, width: w, height: h }: Pixels) {
     const dark = new Uint8Array(w * h);
     const grey = new Uint8Array(w * h);
     const shade = new Uint8Array(w * h);
+    // The same without red: entrance arrows and door leaves do belong in a doorway.
+    const ink = new Uint8Array(w * h);
     const white = new Uint8Array(w * h);
 
     for (let i = 0, p = 0; i < w * h; i++, p += 4) {
@@ -554,6 +653,7 @@ export function analyse({ data, width: w, height: h }: Pixels) {
         dark[i] = +(high < 125 && high - low < 45);
         grey[i] = +(high - low < 22 && low > 110);
         shade[i] = (r + g + b) / 3;
+        ink[i] = r > g + 50 ? 255 : shade[i];
         white[i] = +(low > 250);
     }
 
@@ -661,12 +761,16 @@ export function analyse({ data, width: w, height: h }: Pixels) {
 
         // Add the rest of each wall: strips of the same shade that touch what was found.
         const strips = open(grey, grid, Math.max(1, Math.round(wall * 0.18)));
-        const floors = spread(
-            open(grey, grid, Math.round(wall * 0.85)),
-            grid,
-            2,
-            1,
-        );
+        const thick = open(grey, grid, Math.round(wall * 0.85));
+
+        // A small block is a piece of wall too. A large one is a floor of the same shade.
+        for (const pixels of components(thick, grid)) {
+            if (pixels.length < wall * wall * 12) {
+                for (const p of pixels) thick[p] = 0;
+            }
+        }
+
+        const floors = spread(thick, grid, 2, 1);
 
         for (let i = 0; i < strips.length; i++) {
             strips[i] &= 1 - floors[i];
@@ -737,10 +841,40 @@ export function analyse({ data, width: w, height: h }: Pixels) {
     };
     const levels = straight(walls, wallsT, grid, turned);
     const uprights = straight(wallsT, walls, turned, grid);
-    closeDoors(levels, uprights, walls, grid, wall, closed);
+    // Columns that stand in or against a wall.
+    const posts = components(open(walls, grid, Math.round(wall * 0.7)), grid)
+        .map((pixels) => box(pixels, w))
+        .filter(
+            ({ from, to, low, high }) =>
+                Math.max(to - from, high - low) < wall * 5,
+        );
+    const doorways = closeDoors(
+        ink,
+        levels,
+        uprights,
+        posts,
+        walls,
+        grid,
+        wall,
+        closed,
+    );
     closeWindows(shade, walls, grid, wall, closed);
     const closedT = transpose(closed, grid);
-    closeDoors(uprights, levels, wallsT, turned, wall, closedT);
+    const turnedDoorways = closeDoors(
+        transpose(ink, grid),
+        uprights,
+        levels,
+        posts.map(({ from, to, low, high }) => ({
+            from: low,
+            to: high,
+            low: from,
+            high: to,
+        })),
+        wallsT,
+        turned,
+        wall,
+        closedT,
+    );
     closeWindows(transpose(shade, grid), wallsT, turned, wall, closedT);
 
     return {
@@ -750,12 +884,535 @@ export function analyse({ data, width: w, height: h }: Pixels) {
         walls,
         closed: transpose(closedT, turned),
         white,
+        doorways: [
+            ...doorways,
+            ...turnedDoorways.map(
+                ({ left, right, top, bottom, isDoubtful }) => ({
+                    isDoubtful,
+                    left: top,
+                    right: bottom,
+                    top: left,
+                    bottom: right,
+                }),
+            ),
+        ],
     };
 }
 
+const isGrass = ([r, g, b]: number[]) => g > r + 20 && g > b + 30;
+const isRoad = ([r, g, b]: number[]) =>
+    Math.max(r, g, b) - Math.min(r, g, b) < 8 && r < 225;
+
+/** Colours that cover a good part of an area: its floors. */
+function floorColours(data: Pixels['data'], area: Mask): number[][] {
+    const SIDE = 64;
+    const counts = new Float64Array(SIDE ** 3);
+    let total = 0;
+
+    for (let i = 0, p = 0; i < area.length; i++, p += 4) {
+        if (area[i]) {
+            total++;
+            counts[
+                ((data[p] >> 2) * SIDE + (data[p + 1] >> 2)) * SIDE +
+                    (data[p + 2] >> 2)
+            ]++;
+        }
+    }
+
+    const near = (bin: number, each: (bin: number) => void) => {
+        for (let r = -1; r <= 1; r++) {
+            for (let g = -1; g <= 1; g++) {
+                for (let b = -1; b <= 1; b++) {
+                    const at = bin + (r * SIDE + g) * SIDE + b;
+                    if (at >= 0 && at < counts.length) each(at);
+                }
+            }
+        }
+    };
+    const found: number[][] = [];
+
+    while (found.length < 12) {
+        const top = counts.indexOf(counts.reduce((a, b) => Math.max(a, b), 0));
+        let sum = 0;
+        const mean = [0, 0, 0];
+        near(top, (bin) => {
+            const n = counts[bin];
+            sum += n;
+            mean[0] += n * (Math.floor(bin / SIDE / SIDE) * 4 + 2);
+            mean[1] += n * ((Math.floor(bin / SIDE) % SIDE) * 4 + 2);
+            mean[2] += n * ((bin % SIDE) * 4 + 2);
+            counts[bin] = 0;
+        });
+
+        if (sum < total * 0.008) {
+            break;
+        }
+
+        const colour = mean.map((value) => value / sum);
+
+        // The edge of a colour that was already found is not another colour.
+        if (
+            !found.some((c) => c.every((v, k) => Math.abs(v - colour[k]) < 8))
+        ) {
+            found.push(colour);
+        }
+    }
+
+    return found;
+}
+
+/**
+ * Splits what walls do not divide, such as a ground floor, by the colour of its
+ * floors. Cars, letters and lines go to the floor around them.
+ */
+function splitByFloor(
+    data: Pixels['data'],
+    ground: Mask,
+    grid: Grid,
+    wall: number,
+): Int32Array[] {
+    const { w } = grid;
+    const grass = new Uint8Array(ground.length);
+    const tar = new Uint8Array(ground.length);
+
+    for (let i = 0, p = 0; i < grass.length; i++, p += 4) {
+        const colour = [data[p], data[p + 1], data[p + 2]];
+        grass[i] = +isGrass(colour);
+        tar[i] = +(isRoad(colour) && colour[0] > 150);
+    }
+
+    const fill = (mask: Mask, r: number) =>
+        spread(spread(mask, grid, r, 1), grid, r, 0);
+    const blades = Math.max(2, Math.round(wall * 0.5));
+    const lawn = open(fill(grass, blades), grid, blades);
+    const area = ground.map((v, p) => v & (1 - lawn[p]));
+
+    // A road runs across the whole picture, with its name and arrows on it.
+    for (const pixels of components(open(tar, grid, blades), grid)) {
+        const { from, to, low, high } = box(pixels, w);
+
+        if (to - from > w * 0.9) {
+            const inRow = new Uint32Array(high + 1);
+            for (const p of pixels) inRow[Math.floor(p / w)]++;
+
+            for (let y = low; y <= high; y++) {
+                if (inRow[y] > w * 0.5) area.fill(0, y * w, (y + 1) * w);
+            }
+        }
+    }
+
+    const colours = floorColours(data, area).filter((c) => !isGrass(c));
+    const near = [2, -2, 2 * w, -2 * w];
+    const kind = new Uint8Array(area.length);
+
+    for (let i = 0, p = 0; i < area.length; i++, p += 4) {
+        if (!area[i]) continue;
+
+        // A floor is even. The sides of a car are not.
+        if (near.some((n) => Math.abs(data[p + n * 4] - data[p]) > 5)) continue;
+        let best = 11;
+
+        colours.forEach((colour, k) => {
+            const off = Math.max(
+                Math.abs(data[p] - colour[0]),
+                Math.abs(data[p + 1] - colour[1]),
+                Math.abs(data[p + 2] - colour[2]),
+            );
+
+            if (off < best) {
+                best = off;
+                kind[i] = k + 1;
+            }
+        });
+    }
+
+    const label = new Uint8Array(area.length);
+    const small: [number, Int32Array][] = [];
+    const outdoors = colours.map(isRoad);
+
+    // Tiles join across the lines between them into one floor. The odd patch of the
+    // same colour in a car stays alone, and is too small to count.
+    colours.forEach((_, k) => {
+        const tiles = open(
+            kind.map((v) => +(v === k + 1)),
+            grid,
+            Math.max(1, Math.round(wall * 0.15)),
+        );
+        const joint = 2 + Math.max(1, Math.round(wall * 0.25));
+        const patches = spread(spread(tiles, grid, joint, 1), grid, joint, 0);
+
+        for (const pixels of components(patches, grid)) {
+            // Cars are as grey as a road, but smaller.
+            const isLarge =
+                pixels.length >= wall * wall * (isRoad(colours[k]) ? 300 : 30);
+
+            if (isLarge) {
+                for (const p of pixels) label[p] = k + 1;
+            } else if (
+                !isRoad(colours[k]) &&
+                pixels.length >= wall * wall * 12
+            ) {
+                small.push([k + 1, pixels]);
+            }
+        }
+    });
+
+    const seen = label.slice();
+
+    // A floor on both sides of a car goes on underneath it.
+    const under = new Uint8Array(area.length);
+    const across = Math.round(wall * 8);
+    colours.forEach((_, k) => {
+        if (outdoors[k]) return;
+        const own = label.map((v) => +(v === k + 1));
+
+        if (own.includes(1)) {
+            spread(spread(own, grid, across, 1), grid, across, 0).forEach(
+                (v, p) => {
+                    // Claimed by two floors: decided by distance, below.
+                    if (v) under[p] = under[p] ? 255 : k + 1;
+                },
+            );
+        }
+    });
+    under.forEach((v, p) => {
+        if (v && v < 255 && area[p] && !label[p]) label[p] = v;
+    });
+
+    const visible = seen.slice();
+    const floors = new Set(seen);
+
+    for (const [k, pixels] of small) {
+        const { from, to, low, high } = box(pixels, w);
+        const isBlock =
+            pixels.length > (to - from + 1) * (high - low + 1) * 0.6;
+
+        // The shine on a car is a curved streak in a colour that no floor has.
+        if (!floors.has(k) && !isBlock) continue;
+
+        for (const p of pixels) {
+            label[p] ||= k;
+            visible[p] ||= k;
+        }
+    }
+
+    const grow = () => {
+        const queue = new Int32Array(area.length);
+        let size = 0;
+        label.forEach((v, p) => {
+            // A road is where it is seen, not under cars.
+            if (v && !outdoors[v - 1]) queue[size++] = p;
+        });
+
+        for (let i = 0; i < size; i++) {
+            const p = queue[i];
+            const x = p % w;
+
+            for (const next of [
+                x > 0 ? p - 1 : -1,
+                x < w - 1 ? p + 1 : -1,
+                p - w,
+                p + w,
+            ]) {
+                if (area[next] && !label[next]) {
+                    label[next] = label[p];
+                    queue[size++] = next;
+                }
+            }
+        }
+    };
+    const pieces = (k: number) =>
+        components(
+            label.map((v) => +(v === k + 1)),
+            grid,
+        );
+
+    grow();
+    // Floors have straight edges: narrow tongues, as around a car, go to the floor beside them.
+    const broad = new Uint8Array(area.length);
+    colours.forEach((_, k) => {
+        const own = label.map((v) => +(v === k + 1));
+        const wide = open(own, grid, Math.round(wall * 3));
+        const narrow = open(own, grid, Math.round(wall * 1.8));
+
+        for (const pixels of components(own, grid)) {
+            const isWide = pixels.some((p) => wide[p]);
+
+            if (!isWide && !pixels.some((p) => narrow[p])) continue;
+            const keep = isWide ? wide : own;
+            for (const p of pixels) if (keep[p]) broad[p] = k + 1;
+        }
+    });
+    label.set(broad);
+    grow();
+    // Small leftovers join the floor around them.
+    colours.forEach((_, k) => {
+        for (const pixels of pieces(k)) {
+            if (pixels.length < wall * wall * 36) {
+                for (const p of pixels) label[p] = 0;
+            }
+        }
+    });
+    grow();
+
+    // A patch with another floor nearly all around it is the roof of a car.
+    colours.forEach((_, k) => {
+        for (const pixels of pieces(k)) {
+            if (pixels.length > wall * wall * 400) continue;
+            let edge = 0;
+            let open = 0;
+
+            for (const p of pixels) {
+                for (const next of [p - 1, p + 1, p - w, p + w]) {
+                    if (label[next] !== k + 1) {
+                        edge++;
+                        open += +(label[next] > 0);
+                    }
+                }
+            }
+
+            if (open > edge * 0.5) {
+                for (const p of pixels) label[p] = 0;
+            }
+        }
+    });
+    grow();
+
+    // Straight edges again, where a car covers the line between two floors.
+    colours.forEach((_, k) => {
+        if (outdoors[k]) return;
+        const own = label.map((v) => +(v === k + 1));
+
+        if (own.includes(1)) {
+            spread(spread(own, grid, across, 1), grid, across, 0).forEach(
+                (v, p) => {
+                    if (v && area[p] && !seen[p]) label[p] = k + 1;
+                },
+            );
+        }
+    });
+
+    continueEdges(
+        label,
+        visible.map((v, p) => (v === label[p] ? v : 0)),
+        area,
+        grid,
+        wall,
+    );
+
+    return colours.flatMap((_, k) => (outdoors[k] ? [] : pieces(k)));
+}
+
+/**
+ * Continues the straight line between two floors under the cars that cover it.
+ * What is covered goes to the floor that is seen around it on its side of the line.
+ */
+function continueEdges(
+    label: Uint8Array,
+    seen: Uint8Array,
+    area: Mask,
+    grid: Grid,
+    wall: number,
+) {
+    const { w, h } = grid;
+    const gap = Math.round(wall * 3);
+    const letters = Math.round(wall * 1.5);
+
+    // Letters stay with the floor they are written on.
+    for (const k of new Set(seen)) {
+        if (!k) continue;
+        const own = seen.map((v) => +(v === k));
+        spread(spread(own, grid, letters, 1), grid, letters, 0).forEach(
+            (v, p) => {
+                if (v && label[p] === k) seen[p] = k;
+            },
+        );
+    }
+
+    const lines = new Uint8Array(area.length);
+
+    for (const [step, length, count, stride] of [
+        [w, h, w, 1],
+        [1, w, h, w],
+    ]) {
+        const edges = new Uint32Array(length);
+
+        for (let line = 0; line < count; line++) {
+            let last = -1;
+
+            for (let at = 0; at < length; at++) {
+                const v = seen[line * stride + at * step];
+                if (!v) continue;
+
+                if (
+                    last >= 0 &&
+                    at - last <= gap &&
+                    v !== seen[line * stride + last * step]
+                ) {
+                    edges[(at + last + 1) >> 1]++;
+                }
+
+                last = at;
+            }
+        }
+
+        const sums = edges.map(
+            (v, at) => v + (edges[at - 1] ?? 0) + (edges[at + 1] ?? 0),
+        );
+        sums.forEach((sum, at) => {
+            const around = sums.subarray(Math.max(0, at - gap), at + gap + 1);
+
+            if (sum < wall * 6 || around.some((v) => v > sum)) return;
+
+            for (let line = 0; line < count; line++) {
+                lines[line * stride + at * step] = 1;
+            }
+        });
+    }
+
+    // A small room, such as a guard's, is mostly hidden by its own name.
+    for (const k of new Set(label)) {
+        if (!k) continue;
+        const small = new Uint8Array(area.length);
+
+        for (const pixels of components(
+            label.map((v) => +(v === k)),
+            grid,
+        )) {
+            if (pixels.length > wall * wall * 300) continue;
+            for (const p of pixels) small[p] = 1 - lines[p];
+        }
+
+        const core = open(small, grid, Math.round(wall * 1.2));
+
+        for (const pixels of components(core, grid)) {
+            const size = pixels.length / wall / wall;
+            if (size < 20 || size > 150) continue;
+            for (const p of pixels) seen[p] = k;
+        }
+    }
+
+    const covered = area.map((v, p) => +(v && !seen[p] && !lines[p]));
+
+    for (const pixels of components(covered, grid)) {
+        const votes = new Uint32Array(256);
+
+        for (const p of pixels) {
+            for (const next of [p - 1, p + 1, p - w, p + w])
+                votes[seen[next]]++;
+        }
+
+        votes[0] = 0;
+        const most = votes.reduce((a, b) => Math.max(a, b), 0);
+
+        // Without a clear answer the nearest floor stays.
+        if (most > votes.reduce((a, b) => a + b, 0) * 0.75) {
+            for (const p of pixels) label[p] = votes.indexOf(most);
+        }
+    }
+}
+
+/** Puts a small room together again where a doubtful doorway cut it in two. */
+function rejoin(
+    areas: Int32Array[],
+    doorways: Strip[],
+    walls: Mask,
+    grid: Grid,
+    wall: number,
+): Int32Array[] {
+    const { w, h } = grid;
+    const all = [...areas];
+    const owner = new Int32Array(w * h).fill(-1);
+    all.forEach((area, k) => area.forEach((p) => (owner[p] = k)));
+    const reach = Math.round(wall * 1.5);
+
+    for (const { left, right, top, bottom, isDoubtful } of doorways) {
+        const x = (left + right) >> 1;
+        const y = (top + bottom) >> 1;
+        const level = right - left >= bottom - top;
+        const at = (px: number, py: number) =>
+            px >= 0 && px < w && py >= 0 && py < h ? owner[py * w + px] : -1;
+        const a = level ? at(x, top - reach) : at(left - reach, y);
+        const b = level ? at(x, bottom + reach) : at(right + reach, y);
+
+        if (
+            a < 0 ||
+            b < 0 ||
+            a === b ||
+            all[a].length + all[b].length > wall * wall * 250 ||
+            // No room is this tiny.
+            (!isDoubtful &&
+                Math.min(all[a].length, all[b].length) >= wall * wall * 36)
+        ) {
+            continue;
+        }
+
+        const both = new Uint8Array(w * h);
+        for (const p of all[a]) both[p] = 1;
+        for (const p of all[b]) both[p] = 1;
+        const filled = spread(spread(both, grid, reach, 1), grid, reach, 0).map(
+            (v, p) => v & (both[p] | (1 - walls[p])),
+        );
+        const [joined] = components(filled, grid).sort(
+            (m, n) => n.length - m.length,
+        );
+        const { from, to, low, high } = box(joined, w);
+
+        // The two halves of a room make a rectangle.
+        if (joined.length < (to - from + 1) * (high - low + 1) * 0.82) continue;
+
+        all[a] = joined;
+        all[b] = new Int32Array();
+        for (const p of joined) owner[p] = a;
+    }
+
+    return all.filter((area) => area.length > 0);
+}
+
+/** Every browser shrinks a picture differently, so that is done here: each pixel is the average of what it covers. */
+function shrink({ data, width, height }: Pixels): Pixels {
+    const scale = Math.max(width, height) / MAX_SIDE;
+    if (scale <= 1) return { data, width, height };
+    const w = Math.round(width / scale);
+    const h = Math.round(height / scale);
+    const across = average(data, width, height, w);
+    const turned = average(across, height, w, h);
+
+    return { data: new Uint8ClampedArray(turned), width: w, height: h };
+}
+
+/** Averages each row down to `size` pixels, and turns the picture on its side. */
+function average(
+    data: ArrayLike<number>,
+    width: number,
+    height: number,
+    size: number,
+): Float32Array {
+    const out = new Float32Array(size * height * 4);
+    const step = width / size;
+
+    for (let i = 0; i < size; i++) {
+        const from = i * step;
+        const to = Math.min(width, from + step);
+
+        for (let x = Math.floor(from); x < to; x++) {
+            const share = (Math.min(x + 1, to) - Math.max(x, from)) / step;
+
+            for (let y = 0; y < height; y++) {
+                const p = (y * width + x) * 4;
+                const q = (i * height + y) * 4;
+                for (let k = 0; k < 4; k++) out[q + k] += data[p + k] * share;
+            }
+        }
+    }
+
+    return out;
+}
+
 /** Corners are fractions (0 to 1) of the image, as the floor plan stores them. */
-export function detectRooms(pixels: Pixels): Point[][] {
-    const { grid, wall, closed, white } = analyse(pixels);
+export function detectRooms(picture: Pixels): Point[][] {
+    const pixels = shrink(picture);
+    const { grid, wall, closed, walls, white, doorways } = analyse(pixels);
     const { w, h } = grid;
 
     // Outside the building: the white paper reached from the edge of the picture.
@@ -784,47 +1441,116 @@ export function detectRooms(pixels: Pixels): Point[][] {
     }
 
     const nearWall = spread(closed, grid, Math.round(wall * 0.6), 1);
+    const smallest = wall * wall * 36;
+    const smooth = Math.round(wall * 0.9);
 
-    return components(open(free, grid, Math.round(wall * 0.9)), grid)
-        .filter((area) => {
-            if (area.length < wall * wall * 28 || area.length > w * h * 0.4) {
-                return false;
-            }
+    /** How much of an area's edge runs along a wall. */
+    const walled = (area: Int32Array) => {
+        const inside = new Uint8Array(w * h);
+        for (const p of area) inside[p] = 1;
+        let edge = 0;
+        let along = 0;
 
-            // A road or driveway runs from one side of the picture to the other.
-            const columns = area.map((p) => p % w);
-            const margin = wall * 2;
-
+        for (const p of area) {
             if (
-                columns.some((x) => x < margin) &&
-                columns.some((x) => x > w - margin)
+                !inside[p - 1] ||
+                !inside[p + 1] ||
+                !inside[p - w] ||
+                !inside[p + w]
             ) {
-                return false;
+                edge++;
+                along += nearWall[p];
             }
+        }
 
-            // Roads, titles and logos have no walls around them.
-            const inside = new Uint8Array(w * h);
-            for (const p of area) inside[p] = 1;
-            let edge = 0;
-            let walled = 0;
+        return along / edge;
+    };
+    /** Spaces this large, or open to both sides of the picture, hold more than one room. */
+    const isOpen = (area: Int32Array) => {
+        const margin = wall * 2;
 
-            for (const p of area) {
-                if (
-                    !inside[p - 1] ||
-                    !inside[p + 1] ||
-                    !inside[p - w] ||
-                    !inside[p + w]
-                ) {
-                    edge++;
-                    walled += nearWall[p];
-                }
+        return (
+            area.length > w * h * 0.4 ||
+            (area.some((p) => p % w < margin) &&
+                area.some((p) => p % w > w - margin))
+        );
+    };
+    /** Part lawn, part floor: more than one space. */
+    const hasLawn = (area: Int32Array) => {
+        const lawn = area.filter((p) =>
+            isGrass([...pixels.data.subarray(p * 4, p * 4 + 3)]),
+        ).length;
+
+        return lawn > area.length * 0.05 && lawn < area.length * 0.6;
+    };
+    const meanColour = (area: Int32Array) =>
+        [0, 1, 2].map(
+            (k) =>
+                area.reduce((sum, p) => sum + pixels.data[p * 4 + k], 0) /
+                area.length,
+        );
+    const rooms: Int32Array[] = [];
+    const enclosed: Int32Array[] = [];
+    const taken = new Uint8Array(w * h);
+
+    for (const area of components(open(free, grid, smooth), grid)) {
+        if (area.length < wall * wall * 6) continue;
+
+        if (!isOpen(area) && walled(area) > 0.35 && !hasLawn(area)) {
+            enclosed.push(area);
+        }
+    }
+
+    for (const area of rejoin(enclosed, doorways, walls, grid, wall)) {
+        if (area.length < smallest) continue;
+        for (const p of area) taken[p] = 1;
+        if (!isGrass(meanColour(area))) rooms.push(area);
+    }
+
+    // What is left is open floor, where only the certain doorways count.
+    for (const { left, right, top, bottom, isDoubtful } of doorways) {
+        if (!isDoubtful) continue;
+
+        for (let y = top; y <= bottom; y++) {
+            for (let x = left; x <= right; x++) {
+                free[y * w + x] |= 1 - walls[y * w + x];
             }
+        }
+    }
 
-            return walled / edge > 0.35;
-        })
-        .map((area) => {
-            return corners(area, grid, wall);
-        })
+    const around = spread(taken, grid, smooth, 1);
+    const rest = free.map((v, p) => v & (1 - around[p]));
+
+    // Half the size is enough for floors, and four times as fast.
+    const half = { w: w >> 1, h: h >> 1 };
+    const small = new Uint8Array(half.w * half.h);
+    const colours = new Uint8Array(half.w * half.h * 4);
+
+    for (let i = 0; i < small.length; i++) {
+        const p = (Math.floor(i / half.w) * w + (i % half.w)) * 2;
+        small[i] = rest[p];
+
+        for (let k = 0; k < 3; k++) colours[i * 4 + k] = pixels.data[p * 4 + k];
+    }
+
+    for (const piece of splitByFloor(colours, small, half, wall / 2)) {
+        const mask = new Uint8Array(w * h);
+
+        for (const i of piece) {
+            const p = (Math.floor(i / half.w) * w + (i % half.w)) * 2;
+
+            for (const q of [p, p + 1, p + w, p + w + 1]) mask[q] = rest[q];
+        }
+
+        rooms.push(
+            ...components(open(mask, grid, smooth), grid).filter(
+                (area) => area.length >= smallest,
+            ),
+        );
+    }
+
+    return rooms
+        .map((area) => corners(area, grid, wall))
         .filter((points) => points.length >= 4 && points.length <= 40)
         .sort((a, b) => a[0][1] - b[0][1] || a[0][0] - b[0][0]);
 }

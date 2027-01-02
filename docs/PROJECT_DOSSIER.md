@@ -76,7 +76,7 @@ Supporting reports:
 | Check | Result |
 |---|---|
 | Backend Pest suite | 145 tests passed, 991 assertions |
-| Frontend Vitest suite | 64 tests passed |
+| Frontend Vitest suite | 80 tests passed |
 | Frontend TypeScript | `tsc --noEmit` passed |
 | PHPStan, Pint, `vp check resources` | Passed |
 | Production frontend build | Passed |
@@ -92,7 +92,7 @@ Done in headless Chrome against an isolated copy of the app with its own databas
 | All 44 public pages, desktop and phone size | No errors, broken images, missing alt texts or sideways scroll |
 | 52 admin pages on desktop, 38 admin screens at phone size | No errors |
 | Project create, edit, photos, status change, delete | Passed |
-| Floor plans: upload, Find rooms, join, undo, rectangles, shapes, links between plans, delete, public view | Passed |
+| Floor plans: upload, Find rooms, reading names and sizes, join, undo, rectangles, shapes, links between plans, delete, public view | Passed |
 | Facilities, tags, banners, home text, statistics, About, MD message, services, directors, legal pages, SEO | Saved and seen on the website |
 | News, gallery photo and video, testimonials, pop-up on and off | Passed |
 | Enquiry form, Excel download, job post, application with CV, closing a job | Passed |
@@ -131,21 +131,27 @@ Home page on a phone after these changes: 2.6 MB in all, of which 1.6 MB picture
 
 ### 2.6 Automatic room detection (Find rooms)
 
-In the floor plan editor, **Find rooms** marks the rooms of an uploaded plan. Staff then name them, join or redraw the wrong ones, and save.
+In the floor plan editor, **Find rooms** marks the rooms of an uploaded plan and fills in the names and sizes written in them. Staff check them, join or redraw the wrong ones, and save.
 
-- It runs in the admin's browser (`resources/js/lib/detect-rooms.ts`, in a Web Worker). The server does no work, so it runs on shared hosting. No AI service, key, fee or extra package.
-- It is image analysis, not a trained model: find the walls, close the doors and windows in them, and every enclosed space is a room.
-- It never changes areas that already exist. It skips rooms that already have one.
-- It does not read room names or sizes from the picture. Staff type them.
+- It runs in the admin's browser. The server does no work, so it runs on shared hosting. No AI service, key or fee.
+- **Finding rooms** (`resources/js/lib/detect-rooms.ts`) is image analysis, not a trained model. It finds the walls and closes the doors and windows in them; every enclosed space is a room. Open ground floors are split by floor colour, without the lawn and the road, and the line between two floors is continued under parked cars. The picture is shrunk by our own code, because every browser does that differently and the result must be the same everywhere.
+- **Reading text** (`read-rooms.ts`, `room-text.ts`) uses Tesseract (`tesseract.js`, `tesseract.js-core`, `@tesseract.js-data/eng`). Its files are served from our own website. They add about 7 MB to the hosting space and are downloaded only when an admin clicks Find rooms, never by visitors.
+- Only known room names are accepted. A size is kept only when it fits the room's shape and the scale of the other rooms. Anything doubtful stays empty.
+- It never changes areas, names or sizes that already exist.
+- With `vp dev` the browser (Chrome and Firefox each in their own way) refuses background workers, because the scripts come from another port. The search then runs in the page, which freezes for a few seconds. The built website does not freeze.
 
-Tried on the 16 plans received and 2 demo plans (2027-01-02), judged by eye:
+Tried on the 16 plans received and 2 demo plans (2027-01-02), judged by eye. It takes 7 to 25 seconds, depending on the plan.
 
 | Plans | Result |
 |---|---|
-| Plain drawings (demo) | Every room right |
-| Apartment and typical floors | Most rooms right. Usually a few to fix: a room cut in two, or two rooms in one box |
-| Green typical floor and Type B | Weakest of these: some bedrooms, baths and the kitchen need redrawing |
-| Ground floors | Partial. Small rooms only; on one plan (Rojonigondha) nothing was found. Draw these by hand |
+| Plain drawings (demo) | Every room and name right |
+| Apartment and typical floors | Nearly all rooms right. Usually one to three to fix: a lift joined with its lobby, or two rooms in one box |
+| Green typical floor | Nearly all rooms right. Some verandas share a box with their bedroom |
+| Ground floors: Rose Garden, Green, SM | Every space right, with parking bays and driveway |
+| Ground floor: TM | The lift, lobby and stairs are one box. The guard room's box runs a little over the ramp |
+| Ground floor: Rojonigondha | All spaces found, but the parking on both sides of the driveway is one box |
+| Names | Most are read. Parking bays have no name on the drawing, and letters crossed by a door line (Guard, Rose Garden) are left empty |
+| Sizes | Roughly a third are read on the client's drawings, because the letters are very small |
 
 ---
 
@@ -766,6 +772,7 @@ The scripts in `tools/capture/` use the admin like a person, draw the red boxes 
 | 2027-01-02 | New size limits for videos and PDFs; floor plan pictures on a phone retaken |
 | 2027-01-02 | Floor plans chapter: new first section "Which file to use" (JPG or PNG, not AI or CDR). Now 95 sections, 259 index words |
 | 2027-01-02 | Floor plans chapter reorganised around **Find rooms**: find, name, join, then draw only what was missed. Pictures retaken. Now 97 sections, 134 pictures, 265 index words |
+| 2027-01-02 | Floor plans chapter: **Find rooms** now also reads names and sizes, so Step 5 became "Check every name and size". Two pictures retaken. Now 97 sections, 134 pictures, 266 index words |
 
 ### 13.5 Ideas for later
 

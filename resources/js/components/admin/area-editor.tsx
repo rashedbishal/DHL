@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { isCovered, joinRooms } from '@/lib/detect-rooms';
 import { findRooms } from '@/lib/find-rooms';
+import { readRooms } from '@/lib/read-rooms';
 import { cn } from '@/lib/utils';
 
 type Point = [number, number];
@@ -42,6 +43,10 @@ const ROOM_NAMES = [
     'Lobby',
     'Stairs',
     'Lift',
+    'Parking',
+    'Driveway',
+    'Guard room',
+    'Waiting',
 ];
 const HINTS: Record<Tool, string> = {
     select: 'Choose an area to name it, or drag its corners to adjust it.',
@@ -49,6 +54,8 @@ const HINTS: Record<Tool, string> = {
     shape: 'Click each corner in order, then choose Finish shape.',
     join: 'Click the area next to it to make the two into one.',
 };
+
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -149,19 +156,21 @@ export function AreaEditor({
             const added = rooms
                 .filter((points) => !isCovered(points, taken))
                 .slice(0, MAX_AREAS - areas.length);
+            const next: PlanArea[] = [
+                ...areas,
+                ...added.map((points) => ({
+                    label: '',
+                    size: null,
+                    plan_id: null,
+                    points,
+                })),
+            ];
+            const named = await readNames(next);
 
-            if (added.length > 0) {
+            if (added.length > 0 || named > 0) {
                 replace(
-                    [
-                        ...areas,
-                        ...added.map((points) => ({
-                            label: '',
-                            size: null,
-                            plan_id: null,
-                            points,
-                        })),
-                    ],
-                    `Added ${added.length} ${added.length === 1 ? 'area' : 'areas'}. Check each one: click it, then type its name. Remove the ones you do not need.`,
+                    next,
+                    `Added ${count(added.length, 'area')} and read ${count(named, 'name')}. Check every name and size. Click an area to change it.`,
                 );
             } else {
                 setNote(
@@ -176,6 +185,39 @@ export function AreaEditor({
             );
         } finally {
             setFinding(false);
+        }
+    }
+
+    /** Fills the empty names and sizes with what is written on the plan. Never changes what was typed. */
+    async function readNames(next: PlanArea[]): Promise<number> {
+        const empty = next.flatMap((area, index) =>
+            area.label.trim() ? [] : [index],
+        );
+
+        if (empty.length === 0) {
+            return 0;
+        }
+
+        setNote('Reading the names of the rooms.');
+
+        try {
+            const texts = await readRooms(
+                image,
+                empty.map((index) => next[index].points),
+                (room) =>
+                    setNote(
+                        `Reading the names: room ${room} of ${empty.length}.`,
+                    ),
+            );
+            texts.forEach(({ label, size }, i) => {
+                const area = next[empty[i]];
+                next[empty[i]] = { ...area, label, size: area.size || size };
+            });
+
+            return texts.filter(({ label }) => label).length;
+        } catch {
+            // The rooms are still useful. Staff type the names.
+            return 0;
         }
     }
 

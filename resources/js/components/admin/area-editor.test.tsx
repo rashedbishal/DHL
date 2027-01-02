@@ -6,7 +6,9 @@ import type { PlanArea } from '@/components/site/sections/floor-plans';
 import { AreaEditor } from './area-editor';
 
 const findRooms = vi.hoisted(() => vi.fn());
+const readRooms = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/find-rooms', () => ({ findRooms }));
+vi.mock('@/lib/read-rooms', () => ({ readRooms }));
 
 const box = (x: number, y: number, w: number, h: number) => [
     [x, y],
@@ -46,6 +48,7 @@ const point = (clientX: number, clientY: number) => ({
 describe('AreaEditor', () => {
     beforeEach(() => {
         latest = [];
+        readRooms.mockRejectedValue(new Error('no reader'));
         Element.prototype.setPointerCapture = vi.fn();
         vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockReturnValue(
             {
@@ -144,7 +147,9 @@ describe('AreaEditor', () => {
             box(0.42, 0.1, 0.3, 0.4),
         ]);
         await find();
-        expect(await screen.findByText(/^Added 1 area\./)).toBeTruthy();
+        expect(
+            await screen.findByText(/^Added 1 area and read 0 names/),
+        ).toBeTruthy();
         expect(latest.map((area) => area.label)).toEqual(['Bed', '']);
 
         await find();
@@ -192,5 +197,33 @@ describe('AreaEditor', () => {
         await find();
         expect(await screen.findByText(/could not be read/)).toBeTruthy();
         expect(latest).toEqual([]);
+    });
+
+    it('fills in the names it can read, but never changes typed ones', async () => {
+        const { container } = render(<Harness />);
+        findRooms.mockResolvedValue([
+            box(0.1, 0.1, 0.3, 0.4),
+            box(0.42, 0.1, 0.3, 0.4),
+        ]);
+        await find();
+        await screen.findByText(/^Added 2 areas/);
+        await userEvent.click(board(container).querySelectorAll('polygon')[0]);
+        await userEvent.keyboard('My own name');
+
+        readRooms.mockResolvedValue([
+            { label: 'Bed 2', size: `12'-0" x 10'-0"` },
+        ]);
+        await find();
+        await screen.findByText(/read 1 name\./);
+
+        expect(readRooms).toHaveBeenLastCalledWith(
+            '/plan.webp',
+            [latest[1].points],
+            expect.any(Function),
+        );
+        expect(latest).toMatchObject([
+            { label: 'My own name', size: null },
+            { label: 'Bed 2', size: `12'-0" x 10'-0"` },
+        ]);
     });
 });
