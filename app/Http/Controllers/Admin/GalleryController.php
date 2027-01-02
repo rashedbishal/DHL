@@ -10,6 +10,7 @@ use App\Models\Visual\Image;
 use App\Models\Visual\Video;
 use App\Services\FieldLimits;
 use App\Services\ImageOptimizer;
+use App\Services\VideoOptimizer;
 use App\Support\Field;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +25,7 @@ class GalleryController extends Controller
 {
     use ListsRecords, SavesContent;
 
-    private const VIDEO_MAX_KB = 51200;
+    private const VIDEO_MAX_KB = 10240;
 
     /** Storage folder of each gallery, by gallery id. */
     private const FOLDERS = [
@@ -130,10 +131,7 @@ class GalleryController extends Controller
                 $name = $this->storeImage($file, $folder, 'gallery');
                 $item = new Image;
             } else {
-                $name = uniqid().'.'.strtolower($file->getClientOriginalExtension());
-                if (! $file->storeAs($folder, $name, 'public')) {
-                    throw new \RuntimeException("Failed to store the video {$folder}/{$name}");
-                }
+                $name = VideoOptimizer::store($file, $folder);
                 $item = new Video;
             }
 

@@ -37,7 +37,7 @@ You will do three things: upload the drawing, draw boxes on the rooms, and give 
 ![admin](plans-files) Choosing the files
 
 1. Number **8**: choose the picture of the plan. It must be a picture (JPG, PNG or WebP), not a PDF.
-2. Number **9**: if you have a PDF, choose it here. Visitors can download it. You can skip this.
+2. Number **9**: if you have a PDF, choose it here. Visitors can download it. It can be up to 2 MB. You can skip this.
 3. Number **10**: click **Add floor plan**.
 
 > check: You see the message with a tick, and your drawing appears lower on the page.

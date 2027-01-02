@@ -36,10 +36,6 @@ class ProjectController extends Controller
     use ListsRecords;
 
     /** Upload limits in kilobytes. */
-    private const THUMBNAIL_STORED_KB = 300;
-
-    private const GALLERY_STORED_KB = 2048;
-
     private const DETAIL_FIELDS = [
         'apartment_size', 'bedroom', 'bathroom', 'balcony', 'kitchen', 'living_dining',
         'parking', 'garage_no', 'garage_size', 'apartment_direction', 'youtube_video_id',
@@ -363,7 +359,7 @@ class ProjectController extends Controller
         $previous = $project->image?->getRawOriginal('path');
         $name = $project->getAttribute('slug').'-thumbnail-'.time().'-'.Str::random(8).'.'.ImageOptimizer::extension($file);
 
-        if (! ImageOptimizer::optimizeAndStore($file, 'properties/propertyThumbs', $name, 'public', 1000, 80, self::THUMBNAIL_STORED_KB)) {
+        if (! ImageOptimizer::optimizeAndStore($file, 'properties/propertyThumbs', $name, 'public', 1000, 80)) {
             throw new \RuntimeException("Failed to store thumbnail image: {$name}");
         }
 
@@ -382,7 +378,7 @@ class ProjectController extends Controller
         foreach ((array) $request->file('project_images') as $file) {
             $name = $project->getAttribute('slug').'-'.time().'-'.uniqid().'.'.ImageOptimizer::extension($file);
 
-            if (! ImageOptimizer::optimizeAndStore($file, $project->projectType->storageFolder(), $name, 'public', 1920, 80, self::GALLERY_STORED_KB)) {
+            if (! ImageOptimizer::optimizeAndStore($file, $project->projectType->storageFolder(), $name, 'public', 1920, 80)) {
                 throw new \RuntimeException("Failed to store project image: {$name}");
             }
 

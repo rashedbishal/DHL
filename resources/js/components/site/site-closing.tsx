@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import heroReference from '@/assets/practice/hero-exterior.png';
+import heroReference from '@/assets/practice/hero-exterior.webp';
 import { SmartLink } from '@/components/site/smart-link';
 import { Display, Pill } from '@/components/site/practice-ui';
 import type { SiteData } from '@/types';

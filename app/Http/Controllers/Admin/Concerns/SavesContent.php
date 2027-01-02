@@ -15,12 +15,12 @@ use Inertia\Response;
  */
 trait SavesContent
 {
-    /** Stores a WebP copy of at most about $storedKb on the public disk and returns its file name. */
-    private function storeImage(UploadedFile $file, string $folder, string $prefix, int $maxDimension = 1920, int $storedKb = 300): string
+    /** Stores a WebP copy on the public disk and returns its file name. */
+    private function storeImage(UploadedFile $file, string $folder, string $prefix, int $maxDimension = 1920): string
     {
         $name = $prefix.'-'.time().'-'.Str::random(8).'.'.ImageOptimizer::extension($file);
 
-        if (! ImageOptimizer::optimizeAndStore($file, $folder, $name, 'public', $maxDimension, 80, $storedKb)) {
+        if (! ImageOptimizer::optimizeAndStore($file, $folder, $name, 'public', $maxDimension, 80)) {
             throw new \RuntimeException("Failed to store the image {$folder}/{$name}");
         }
 

@@ -18,12 +18,14 @@ Here you show photos and videos of events, handovers and building work.
 ![web](media-web-gallery) 1: photos or videos. 2: the groups
 
 ## Add a video {#gallery-video}
-@index video; mp4
+@index video; mp4; video too big
 ![admin](media-gallery-video) Choosing Video
 
 1. Number **1**: choose **Video**.
-2. Number **2**: choose a video file of the MP4 kind. It can be up to 50 MB, about one minute from a phone.
-3. Save, and wait. A video needs more time than a photo. Do not close the page.
+2. Number **2**: choose the video. It can be up to **10 MB**. That is a short clip.
+3. Save, and wait. The website makes the video smaller, so this can take a minute. Do not close the page.
+
+> tip: Is the video too big? Send it to yourself on WhatsApp and save that copy. WhatsApp makes it smaller. Or cut it shorter on your phone first.
 
 ## Remove a photo or video {#gallery-remove}
 @index remove from gallery

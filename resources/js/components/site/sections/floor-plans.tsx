@@ -216,7 +216,8 @@ function PlanViewer({
                     </div>
                 </div>
             </div>
-            <div className="absolute right-3 bottom-3 flex gap-2">
+            {/* On the left where the plan is full width: the chat buttons float at the right. */}
+            <div className="absolute bottom-3 left-3 flex gap-2 lg:right-3 lg:left-auto">
                 <button
                     type="button"
                     className={button}

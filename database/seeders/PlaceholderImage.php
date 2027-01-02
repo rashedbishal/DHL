@@ -20,7 +20,7 @@ class PlaceholderImage
         }
 
         $seed = crc32($path.'|'.$shade);
-        $source = imagecreatefrompng(resource_path('js/assets/practice/'.self::SOURCES[$seed % count(self::SOURCES)].'.png'));
+        $source = imagecreatefromwebp(resource_path('js/assets/practice/'.self::SOURCES[$seed % count(self::SOURCES)].'.webp'));
 
         if ($source === false) {
             return;

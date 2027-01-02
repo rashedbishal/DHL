@@ -47,7 +47,7 @@ class SettingsController extends Controller
         $logoRules = [];
 
         foreach (self::LOGOS as $key) {
-            $logoRules[$key.'_file'] = ['nullable', 'file', 'mimes:jpeg,jpg,png,webp', 'max:4096'];
+            $logoRules[$key.'_file'] = ['nullable', 'file', 'mimes:jpeg,jpg,png,webp', 'max:'.ImageOptimizer::UPLOAD_KB];
             $logoRules[$key.'_remove'] = ['nullable', 'boolean'];
         }
 

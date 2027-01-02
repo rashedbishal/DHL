@@ -28,7 +28,7 @@ function webp(string $name = 'a.webp'): UploadedFile
 
 function tooBig(): UploadedFile
 {
-    return UploadedFile::fake()->create('big.webp', 10241, 'image/webp');
+    return UploadedFile::fake()->create('big.webp', 1025, 'image/webp');
 }
 
 test('every content screen opens', function () {
@@ -89,6 +89,11 @@ test('testimonials are saved and deleted', function () {
     $this->put(route('admin.testimonials.update', $item->id), ['name' => 'Client', 'rating' => 9, 'quote' => 'x'])->assertSessionHasErrors('rating');
     $this->delete(route('admin.testimonials.destroy', $item->id));
     expect(Storage::disk('public')->allFiles('testimonials'))->toBe([]);
+});
+
+test('videos over the limit are refused', function () {
+    $this->post(route('admin.gallery.store'), ['gallery_type' => 2, 'media_type' => '2', 'title' => 'Video', 'gallery_content' => UploadedFile::fake()->create('v.mp4', 10241, 'video/mp4')])
+        ->assertSessionHasErrors('gallery_content');
 });
 
 test('photos and videos go into their gallery folder and can be removed', function () {

@@ -6,10 +6,10 @@ import { SiteClosing } from '@/components/site/site-closing';
 import { SmartLink } from '@/components/site/smart-link';
 import { ThemeSelect } from '@/components/site/theme-select';
 import type { MediaItem, ProjectCard, SiteData } from '@/types';
-import heroReference from '@/assets/practice/hero-exterior.png';
-import livingReference from '@/assets/practice/living-room.png';
-import wellnessReference from '@/assets/practice/wellness.png';
-import interiorReference from '@/assets/practice/interior-composite.png';
+import heroReference from '@/assets/practice/hero-exterior.webp';
+import livingReference from '@/assets/practice/living-room.webp';
+import wellnessReference from '@/assets/practice/wellness.webp';
+import interiorReference from '@/assets/practice/interior-composite.webp';
 
 const HERO_INTERVAL_MS = 6000;
 /** Final zoom of a hero slide's slow push-in (starts at 1). */

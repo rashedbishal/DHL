@@ -27,12 +27,12 @@ test('quality is lowered until the stored file fits the limit', function () {
     }
     $path = tempnam(sys_get_temp_dir(), 'noise').'.png';
     imagepng($image, $path);
-    $store = function (string $name, ?int $maxKb) use ($path): int {
+    $store = function (string $name, int $maxKb) use ($path): int {
         ImageOptimizer::optimizeAndStore(new UploadedFile($path, 'noise.png', 'image/png', null, true), 'test', $name, maxKb: $maxKb);
 
         return Storage::disk('public')->size("test/{$name}");
     };
-    $free = $store('free.webp', null);
+    $free = $store('free.webp', 100000);
     $limit = (int) ceil($free / 1024 * 0.8);
 
     expect($store('limited.webp', $limit))->toBeLessThanOrEqual($limit * 1024);

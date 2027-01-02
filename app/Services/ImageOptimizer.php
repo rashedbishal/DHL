@@ -7,8 +7,11 @@ use Illuminate\Support\Facades\Storage;
 
 class ImageOptimizer
 {
-    /** The largest image an admin may send, in kilobytes. It is stored much smaller. */
-    public const UPLOAD_KB = 10240;
+    /** The largest image an admin may send, in kilobytes. The browser shrinks bigger photos to fit first. */
+    public const UPLOAD_KB = 1024;
+
+    /** The size a stored image is compressed down to, in kilobytes. */
+    public const STORED_KB = 300;
 
     /**
      * Validation for an admin image upload: any common photo, because the stored
@@ -81,7 +84,7 @@ class ImageOptimizer
      * Compress and convert uploaded image to optimized WebP / JPEG with max dimension constraint.
      * WebP quality is lowered step by step until the file fits in $maxKb.
      */
-    public static function optimizeAndStore(UploadedFile $file, string $path, string $filename, string $disk = 'public', int $maxDim = 1920, int $quality = 80, ?int $maxKb = null): bool
+    public static function optimizeAndStore(UploadedFile $file, string $path, string $filename, string $disk = 'public', int $maxDim = 1920, int $quality = 80, int $maxKb = self::STORED_KB): bool
     {
         $realPath = $file->getRealPath();
         $mime = $file->getMimeType();
@@ -126,7 +129,7 @@ class ImageOptimizer
                         imagewebp($srcImage, $tempPath, $quality);
                         clearstatcache(true, $tempPath);
                         $quality -= 10;
-                    } while ($maxKb !== null && $quality >= 40 && filesize($tempPath) > $maxKb * 1024);
+                    } while ($quality >= 40 && filesize($tempPath) > $maxKb * 1024);
                 } elseif (str_ends_with(strtolower($filename), '.png')) {
                     imagepng($srcImage, $tempPath, 6);
                 } else {

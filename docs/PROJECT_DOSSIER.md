@@ -75,7 +75,7 @@ Supporting reports:
 
 | Check | Result |
 |---|---|
-| Backend Pest suite | 141 tests passed, 984 assertions |
+| Backend Pest suite | 145 tests passed, 991 assertions |
 | Frontend Vitest suite | 56 tests passed |
 | Frontend TypeScript | `tsc --noEmit` passed |
 | PHPStan, Pint, `vp check resources` | Passed |
@@ -105,16 +105,29 @@ Found and fixed during this QA:
 - The featured-project slider ignored the project photos.
 - Home service cards, the "why" heading, the last home text and the trade license were editable but never shown. They now appear.
 - The header showed the dark logo on the dark theme, and the menu wrapped on medium screens.
-- Picture fields accepted only WebP under 300 KB. They now take JPG, PNG or WebP up to 10 MB: the browser makes large photos smaller before sending, and the server stores WebP of about 300 KB (gallery photos and floor plans: up to 2 MB).
+- The round chat buttons covered the floor plan buttons on phones. The plan buttons now sit on the left below 1024 px.
+- The four built-in home pictures were PNG files of 2.5 to 3 MB each (10 MB in all). They are now WebP, 0.7 MB in all.
+- Picture fields accepted only WebP under 300 KB. They now take any JPG, PNG or WebP photo (limits in 2.5).
 
 Known and still open:
 
 - **Years of experience (12)** on the home page is a sample figure. TO BE CHANGED when the client gives the real one (Statistics, both groups, and the About page badge). It is open in the To confirm list as "Home banners and statistics".
 - **Prices** are shown to visitors on project cards and project pages (decided 2027-01-02), but no project has a price yet. An empty price is hidden.
-- The production server must allow uploads of at least 10 MB per file (`upload_max_filesize`, `post_max_size`), and 50 MB for gallery videos.
+- The production server needs `upload_max_filesize` 10 MB (videos) and `post_max_size` about 32 MB (several gallery photos at once), and **FFmpeg** installed. Without FFmpeg, videos are stored as uploaded.
 - Project tags, testimonial rating and property type, and gallery descriptions are stored but not shown.
-- The round chat buttons can cover the full-screen button of a floor plan on a phone.
 - Not tested: the chatbot (needs an API key), real email delivery, other browsers, load and security testing.
+
+### 2.5 File size limits
+
+| File | Largest upload | What visitors download |
+|---|---|---|
+| Photo or floor plan | 1 MB. The browser shrinks bigger photos to fit before sending, so staff can choose any photo | WebP compressed to 300 KB or less (`ImageOptimizer::STORED_KB`) |
+| Logo | 1 MB, shrunk in the same way | WebP, at most 800 px |
+| Gallery video | 10 MB | MP4, at most 1280 px, compressed by FFmpeg (`VideoOptimizer`). In a test, a 9 MB clip became 1 MB |
+| Floor plan PDF | 2 MB | The same file, only when a visitor clicks Download |
+| CV from an applicant | 5 MB | Never public |
+
+Home page on a phone after these changes: 2.6 MB in all, of which 1.6 MB pictures, when scrolled to the end.
 
 ---
 
@@ -732,6 +745,7 @@ The scripts in `tools/capture/` use the admin like a person, draw the red boxes 
 |---|---|
 | 2027-01-02 | First version: 7 parts, 30 chapters, 93 sections, 134 pictures, 245 index words |
 | 2027-01-02 | Photos convert by themselves: chapter 5 rewritten and the converter steps removed. Prices are public: new section "Change or hide the price". Affected screenshots retaken. Now 94 sections, 131 pictures, 253 index words |
+| 2027-01-02 | New size limits for videos and PDFs; floor plan pictures on a phone retaken |
 
 ### 13.5 Ideas for later
 

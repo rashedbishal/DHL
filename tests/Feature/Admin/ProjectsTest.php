@@ -126,14 +126,14 @@ test('duplicate names, web addresses and project ids are rejected', function () 
 
 test('upload limits are enforced on the server', function () {
     $this->post(route('admin.projects.store'), projectData([
-        'thumbnail' => UploadedFile::fake()->create('t.webp', 10241, 'image/webp'),
-        'project_images' => [UploadedFile::fake()->create('g.webp', 10241, 'image/webp')],
+        'thumbnail' => UploadedFile::fake()->create('t.webp', 1025, 'image/webp'),
+        'project_images' => [UploadedFile::fake()->create('g.webp', 1025, 'image/webp')],
     ]))->assertSessionHasErrors(['thumbnail', 'project_images.0']);
 });
 
 test('ordinary photos are accepted and stored as webp', function () {
     $this->post(route('admin.projects.store'), projectData([
-        'thumbnail' => UploadedFile::fake()->image('phone.jpg', 1500, 2000)->size(5000),
+        'thumbnail' => UploadedFile::fake()->image('phone.jpg', 1500, 2000),
         'project_images' => [UploadedFile::fake()->image('front.png', 400, 200)],
     ]))->assertSessionHasNoErrors();
 

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { shrinkImage } from '@/lib/shrink-image';
 import settings from '@/routes/admin/settings';
 
 type Logo = 'logo' | 'logo_inverse';
@@ -199,12 +200,15 @@ function SiteForm({ values, logos, limits }: Omit<Props, 'email'>) {
                             id={`${key}_file`}
                             type="file"
                             accept="image/jpeg,image/png,image/webp"
-                            onChange={(event) =>
-                                form.setData(
-                                    `${key}_file`,
-                                    event.target.files?.[0] ?? null,
-                                )
-                            }
+                            onChange={async (event) => {
+                                const file = event.target.files?.[0] ?? null;
+                                form.setData(`${key}_file`, file);
+
+                                if (file) {
+                                    const small = await shrinkImage(file);
+                                    form.setData(`${key}_file`, small);
+                                }
+                            }}
                         />
                         {logos[key] && (
                             <label className="flex items-center gap-2 text-sm">

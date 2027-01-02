@@ -21,10 +21,8 @@ class FloorPlanController extends Controller
 {
     use SavesContent;
 
-    /** Upload limits in kilobytes. */
-    private const PLAN_STORED_KB = 2048;
-
-    private const PDF_MAX_KB = 10240;
+    /** The size limit, in kilobytes, of the optional PDF. */
+    private const PDF_MAX_KB = 2048;
 
     /** Longest side of the stored image; room sizes must stay readable when zoomed in. */
     private const MAX_DIMENSION = 2400;
@@ -136,7 +134,7 @@ class FloorPlanController extends Controller
 
         if ($file = $request->file('image')) {
             $replaced[] = $plan->image;
-            $plan->image = $this->storeImage($file, FloorPlan::FOLDER, $prefix, self::MAX_DIMENSION, self::PLAN_STORED_KB);
+            $plan->image = $this->storeImage($file, FloorPlan::FOLDER, $prefix, self::MAX_DIMENSION);
             [$plan->width, $plan->height] = getimagesizefromstring((string) $disk->get(FloorPlan::FOLDER.'/'.$plan->image)) ?: throw new \RuntimeException('The stored plan image could not be read.');
         }
 

@@ -20,15 +20,15 @@ def save(im, name, kb=290):
 def photo(src, name, size, center=(.5, .5)):
     save(ImageOps.fit(Image.open(PICS + src).convert('RGB'), size, Image.LANCZOS, centering=center), name)
 
-photo('hero-exterior.png', 'lake-view-card.webp', (1200, 1600), (.6, .5))
-photo('hero-exterior.png', 'lake-view-front.webp', (1920, 1080))
-photo('living-room.png', 'lake-view-living-room.webp', (1920, 1080))
-photo('wellness.png', 'lake-view-gym.webp', (1920, 1080))
-photo('hero-exterior.png', 'home-banner.webp', (1920, 1080))
-photo('living-room.png', 'news-picture.webp', (1200, 630))
-photo('interior-composite.png', 'event-photo.webp', (1920, 1080))
-photo('wellness.png', 'career-banner.webp', (1920, 1080))
-Image.open(PICS + 'hero-exterior.png').convert('RGB').resize((4000, 2250)).save(f'{OUT}/phone-photo.jpg', quality=95)  # over 1 MB, so the browser shrinks it
+photo('hero-exterior.webp', 'lake-view-card.webp', (1200, 1600), (.6, .5))
+photo('hero-exterior.webp', 'lake-view-front.webp', (1920, 1080))
+photo('living-room.webp', 'lake-view-living-room.webp', (1920, 1080))
+photo('wellness.webp', 'lake-view-gym.webp', (1920, 1080))
+photo('hero-exterior.webp', 'home-banner.webp', (1920, 1080))
+photo('living-room.webp', 'news-picture.webp', (1200, 630))
+photo('interior-composite.webp', 'event-photo.webp', (1920, 1080))
+photo('wellness.webp', 'career-banner.webp', (1920, 1080))
+Image.open(PICS + 'hero-exterior.webp').convert('RGB').resize((4000, 2250)).save(f'{OUT}/phone-photo.jpg', quality=95)  # over 1 MB, so the browser shrinks it
 
 def person(name, size, coat):
     w, h = size; im = Image.new('RGB', size, '#d9dfdc'); d = ImageDraw.Draw(im); cx = w / 2
