@@ -54,15 +54,13 @@ export function ContactSection({ data, headingAs }: SectionProps<Data>) {
     }[];
 
     return (
-        <section className="py-20 md:py-28">
+        <section className="section-space">
             {data.eyebrow && (
                 <div className="container-site">
-                    <Label number="01" className="mb-12 md:mb-20">
-                        {data.eyebrow}
-                    </Label>
+                    <Label className="mb-8 md:mb-12">{data.eyebrow}</Label>
                 </div>
             )}
-            <div className="container-site grid gap-16 lg:grid-cols-12">
+            <div className="container-site grid gap-10 lg:grid-cols-12">
                 <div className="practice-reveal lg:col-span-5">
                     <RichHeading
                         as={headingAs}
@@ -76,7 +74,7 @@ export function ContactSection({ data, headingAs }: SectionProps<Data>) {
                     )}
 
                     {data.show_details && details.length > 0 && (
-                        <dl className="mt-12 flex flex-col gap-7">
+                        <dl className="mt-10 flex flex-col gap-6">
                             {details.map(
                                 ({ icon: Icon, label, value, href }) => (
                                     <div key={label} className="flex gap-4">
@@ -86,14 +84,14 @@ export function ContactSection({ data, headingAs }: SectionProps<Data>) {
                                             strokeWidth={1.4}
                                         />
                                         <div>
-                                            <dt className="eyebrow text-[0.65rem] text-stone">
+                                            <dt className="text-sm text-stone">
                                                 {label}
                                             </dt>
-                                            <dd className="mt-1 text-ink">
+                                            <dd className="text-ink">
                                                 {href ? (
                                                     <a
                                                         href={href}
-                                                        className="hover:underline"
+                                                        className="inline-block py-1 hover:underline"
                                                     >
                                                         {value}
                                                     </a>
@@ -119,7 +117,7 @@ export function ContactSection({ data, headingAs }: SectionProps<Data>) {
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label={link.label}
-                                        className="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
+                                        className="inline-flex size-11 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
                                     >
                                         <SocialIcon
                                             platform={link.platform}
@@ -140,7 +138,7 @@ export function ContactSection({ data, headingAs }: SectionProps<Data>) {
             </div>
 
             {data.map_embed_url && (
-                <div className="container-site mt-20">
+                <div className="container-site mt-12 md:mt-16">
                     <iframe
                         src={data.map_embed_url}
                         title={`Map showing the location of ${site.name}`}

@@ -49,7 +49,7 @@ function Facts({ title, facts }: { title: string; facts: Fact[] }) {
     }
 
     return (
-        <section className="practice-reveal mt-14">
+        <section className="practice-reveal mt-10 md:mt-12">
             <h2 className="practice-subtitle font-display text-ink">{title}</h2>
             <dl className="mt-5 grid gap-x-8 sm:grid-cols-2">
                 {filled.map(([label, value]) => (
@@ -115,7 +115,7 @@ export default function ProjectShow({ project }: Props) {
                 </div>
             </header>
 
-            <div className="container-site grid gap-16 py-16 lg:grid-cols-[2fr_1fr]">
+            <div className="container-site grid gap-12 section-space lg:grid-cols-[2fr_1fr] lg:gap-16">
                 <div className="min-w-0">
                     {project.description && (
                         <p className="text-lg leading-relaxed whitespace-pre-line text-stone">
@@ -156,7 +156,7 @@ export default function ProjectShow({ project }: Props) {
                     />
 
                     {project.facilities.length > 0 && (
-                        <section className="practice-reveal mt-14">
+                        <section className="practice-reveal mt-10 md:mt-12">
                             <h2 className="practice-subtitle font-display text-ink">
                                 Facilities
                             </h2>
@@ -175,7 +175,7 @@ export default function ProjectShow({ project }: Props) {
                     )}
 
                     {project.surroundings && (
-                        <section className="practice-reveal mt-14">
+                        <section className="practice-reveal mt-10 md:mt-12">
                             <h2 className="practice-subtitle font-display text-ink">
                                 Surroundings
                             </h2>
@@ -197,8 +197,8 @@ export default function ProjectShow({ project }: Props) {
             </div>
 
             {project.plans.length > 0 && (
-                <section className="container-site pb-16">
-                    <h2 className="practice-subtitle mb-8 font-display text-ink">
+                <section className="container-site section-space">
+                    <h2 className="practice-subtitle mb-6 font-display text-ink">
                         Floor plans
                     </h2>
                     <FloorPlans plans={project.plans} />
@@ -206,8 +206,8 @@ export default function ProjectShow({ project }: Props) {
             )}
 
             {project.images.length > 0 && (
-                <section className="container-site pb-16">
-                    <h2 className="practice-subtitle mb-8 font-display text-ink">
+                <section className="container-site section-space">
+                    <h2 className="practice-subtitle mb-6 font-display text-ink">
                         Gallery
                     </h2>
                     <ImageGallery images={project.images} isPhotos />
@@ -215,8 +215,8 @@ export default function ProjectShow({ project }: Props) {
             )}
 
             {project.video_url && (
-                <section className="container-site pb-16">
-                    <h2 className="practice-subtitle mb-8 font-display text-ink">
+                <section className="container-site section-space">
+                    <h2 className="practice-subtitle mb-6 font-display text-ink">
                         Video
                     </h2>
                     <iframe
@@ -231,8 +231,8 @@ export default function ProjectShow({ project }: Props) {
             )}
 
             {project.map_url && (
-                <section className="container-site pb-24">
-                    <h2 className="practice-subtitle mb-8 font-display text-ink">
+                <section className="container-site section-space">
+                    <h2 className="practice-subtitle mb-6 font-display text-ink">
                         Location
                     </h2>
                     {project.map_embeds ? (

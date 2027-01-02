@@ -2,9 +2,9 @@ import { usePage } from '@inertiajs/react';
 import { Check } from 'lucide-react';
 import { CmsIcon } from '@/components/site/icon';
 import { PageHeader } from '@/components/site/page-header';
-import { Label } from '@/components/site/practice-ui';
 import { SectionIntro } from '@/components/site/rich-heading';
-import { CtaSection } from '@/components/site/sections/cta';
+import { gridColumns } from '@/lib/grid-columns';
+import { cn } from '@/lib/utils';
 import type { SeoData } from '@/types';
 
 type Service = { icon?: string; title: string; description: string };
@@ -20,8 +20,6 @@ type Props = {
         process_heading?: string;
         process_intro?: string;
         process?: { title: string; description: string }[];
-        cta_heading?: string;
-        cta_text?: string;
     };
 };
 
@@ -44,13 +42,13 @@ export default function Services({ content }: Props) {
                 breadcrumbs={seo.breadcrumbs}
             />
             {(content.main_services?.length ?? 0) > 0 && (
-                <section className="py-20 md:py-24">
-                    <div className="container-site">
-                        <Label number="01" className="mb-12 md:mb-20">
-                            What we do
-                        </Label>
-                    </div>
-                    <div className="container-site grid gap-10 lg:grid-cols-3">
+                <section className="section-space">
+                    <div
+                        className={cn(
+                            'container-site grid gap-10',
+                            gridColumns(content.main_services!.length),
+                        )}
+                    >
                         {content.main_services!.map((service, index) => (
                             <article
                                 key={index}
@@ -83,17 +81,21 @@ export default function Services({ content }: Props) {
                 </section>
             )}
             {(content.additional_services?.length ?? 0) > 0 && (
-                <section className="bg-sand py-20 md:py-28">
+                <section className="section-space">
                     <div className="container-site">
-                        <Label number="02" className="mb-12 md:mb-20">
-                            Additional services
-                        </Label>
                         <SectionIntro
                             heading={content.additional_heading}
                             subheading={content.additional_intro}
-                            className="mb-14"
+                            className="mb-8 md:mb-12"
                         />
-                        <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                        <div
+                            className={cn(
+                                'grid gap-x-10 gap-y-10',
+                                gridColumns(
+                                    content.additional_services!.length,
+                                ),
+                            )}
+                        >
                             {content.additional_services!.map(
                                 (service, index) => (
                                     <article
@@ -115,17 +117,19 @@ export default function Services({ content }: Props) {
                 </section>
             )}
             {(content.process?.length ?? 0) > 0 && (
-                <section className="py-20 md:py-28">
+                <section className="section-space">
                     <div className="container-site">
-                        <Label number="03" className="mb-12 md:mb-20">
-                            How we work
-                        </Label>
                         <SectionIntro
                             heading={content.process_heading}
                             subheading={content.process_intro}
-                            className="mb-14"
+                            className="mb-8 md:mb-12"
                         />
-                        <ol className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+                        <ol
+                            className={cn(
+                                'grid gap-x-10 gap-y-10',
+                                gridColumns(content.process!.length),
+                            )}
+                        >
                             {content.process!.map((step, index) => (
                                 <li
                                     key={index}
@@ -145,21 +149,6 @@ export default function Services({ content }: Props) {
                         </ol>
                     </div>
                 </section>
-            )}
-            {content.cta_heading && (
-                <CtaSection
-                    headingAs="h2"
-                    isFirst={false}
-                    data={{
-                        heading: content.cta_heading,
-                        body: content.cta_text ?? null,
-                        background_image: null,
-                        primary_cta_label: 'Schedule consultation',
-                        primary_cta_url: '/contact',
-                        secondary_cta_label: 'View properties',
-                        secondary_cta_url: '/properties',
-                    }}
-                />
             )}
         </>
     );

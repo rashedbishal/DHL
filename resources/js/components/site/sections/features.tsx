@@ -1,5 +1,8 @@
+import { CmsIcon } from '@/components/site/icon';
 import { Label } from '@/components/site/practice-ui';
 import { SectionIntro } from '@/components/site/rich-heading';
+import { gridColumns } from '@/lib/grid-columns';
+import { cn } from '@/lib/utils';
 import type { SectionProps } from './types';
 
 type Data = {
@@ -9,10 +12,9 @@ type Data = {
     items: {
         title: string;
         description: string | null;
-        /** Replaces the running number when given. */
-        stat?: string | null;
+        icon?: string | null;
     }[];
-    label?: { number: string; text: string };
+    label?: string;
 };
 
 export function FeaturesSection({ data, headingAs }: SectionProps<Data>) {
@@ -20,48 +22,47 @@ export function FeaturesSection({ data, headingAs }: SectionProps<Data>) {
         return null;
     }
 
-    const level = headingAs === 'h1' ? 'h2' : 'h3';
-    const ItemHeading = level;
+    const ItemHeading = headingAs === 'h1' ? 'h2' : 'h3';
 
     return (
-        <section className="bg-sand py-20 md:py-28">
+        <section className="section-space">
             <div className="container-site">
                 {data.label && (
-                    <Label
-                        number={data.label.number}
-                        className="mb-12 md:mb-20"
-                    >
-                        {data.label.text}
-                    </Label>
+                    <Label className="mb-8 md:mb-12">{data.label}</Label>
                 )}
                 <SectionIntro
                     eyebrow={data.eyebrow}
                     heading={data.heading}
                     subheading={data.subheading}
                     as={headingAs}
-                    className="mb-14 md:mb-20"
+                    className="mb-8 md:mb-12"
                 />
-                <ol className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-                    {data.items.map((item, index) => (
-                        <li
-                            key={item.title}
-                            className="practice-reveal border-t border-line pt-6"
-                        >
-                            <span className="font-display text-lg text-brass italic">
-                                {item.stat ||
-                                    String(index + 1).padStart(2, '0')}
+                <ul
+                    className={cn(
+                        'practice-feature-row',
+                        gridColumns(data.items.length),
+                    )}
+                >
+                    {data.items.map((item) => (
+                        <li key={item.title} className="practice-reveal">
+                            <CmsIcon
+                                name={item.icon}
+                                className="practice-feature-mark"
+                            />
+                            <span className="inline-flex size-16 items-center justify-center rounded-full border border-ivory/35 text-ivory">
+                                <CmsIcon name={item.icon} className="size-7" />
                             </span>
-                            <ItemHeading className="mt-6 font-display text-3xl leading-none tracking-[-0.04em] text-ink">
+                            <ItemHeading className="mt-10 font-display text-4xl leading-none text-ink md:mt-16">
                                 {item.title}
                             </ItemHeading>
                             {item.description && (
-                                <p className="mt-3 leading-relaxed text-stone">
+                                <p className="mt-4 max-w-sm leading-relaxed text-stone">
                                     {item.description}
                                 </p>
                             )}
                         </li>
                     ))}
-                </ol>
+                </ul>
             </div>
         </section>
     );

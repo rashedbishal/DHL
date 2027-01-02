@@ -36,5 +36,5 @@ await p.show('text=Surroundings'); await p.shot('web-more', [['text=Facilities',
 await p.show('text=Gallery@@1').catch(() => {}); await p.show('section:has(h2) img, h2'); await p.js(() => [...document.querySelectorAll('h2')].find((h) => h.textContent === 'Gallery')?.scrollIntoView({ block: 'start' })); await p.js(() => scrollBy(0, -110)); await sleep(400);
 await p.shot('web-gallery', []);
 await p.go('/ongoing'); await p.show('~Lake View Residence'); await sleep(300); await p.shot('web-list', [['li:has(a[href="/lake-view-residence"])', 1, { at: 'r', pad: 2 }]]);
-await p.go('/'); await p.show('.practice-project-slider'); await sleep(400); await p.shot('web-home', [['.practice-project-slide', 1, { at: 'tr', pad: -2 }]]);
+await p.go('/'); await p.show('.practice-projects'); await sleep(400); await p.shot('web-home', [['.practice-projects .swiper-slide:has(a[href="/lake-view-residence"])', 1, { at: 'tr', pad: -2 }]]);
 await p.close();

@@ -9,8 +9,10 @@ use App\Services\FieldLimits;
 use App\Services\ImageOptimizer;
 use App\Support\Field;
 use App\Support\Seo;
+use App\Support\ServiceIcons;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Response;
 
 /** The editable text of the Home and About pages, the statistics and SEO. */
@@ -102,6 +104,7 @@ class PageContentController extends Controller
                 'values_heading' => $text,
                 'values_intro' => $long,
                 'values' => ['required', 'array', 'size:3'],
+                'values.*.icon' => ['nullable', Rule::in(array_keys(ServiceIcons::OPTIONS))],
                 'values.*.title' => $text,
                 'values.*.description' => $long,
                 'md_title' => $text,
@@ -255,7 +258,7 @@ class PageContentController extends Controller
             ]],
             ['title' => 'Our values', 'fields' => [
                 $text('values_heading', 'Heading'), $long('values_intro', 'Introduction'),
-                $this->fixedRows('values', 'Value', 3, [$text('title', 'Title'), $long('description', 'Description')]),
+                $this->fixedRows('values', 'Value', 3, [Field::select('icon', 'Icon', ServiceIcons::OPTIONS), $text('title', 'Title'), $long('description', 'Description')]),
             ]],
             ['title' => 'Call to action', 'fields' => [$text('cta_heading', 'Heading'), $long('cta_text', 'Text')]],
         ];
@@ -268,7 +271,7 @@ class PageContentController extends Controller
 
         $values['story_paragraph_1'] = (string) ($content['story_paragraphs'][0] ?? '');
         $values['story_paragraph_2'] = (string) ($content['story_paragraphs'][1] ?? '');
-        $values['values'] = $content['values'] ?? array_fill(0, 3, []);
+        $values['values'] = ServiceIcons::forValues($content['values'] ?? array_fill(0, 3, []));
 
         return [$groups, [...$values, 'hero_image_file' => null, 'story_image_file' => null, 'md_image_file' => null]];
     }

@@ -14,6 +14,7 @@ use App\Models\Properties\Project;
 use App\Models\Visual\FloorPlan;
 use App\Models\Visual\Image;
 use App\Models\Visual\ProjectImage;
+use App\Rules\BuildingPhoto;
 use App\Services\FieldLimits;
 use App\Services\ImageOptimizer;
 use App\Support\ProjectLinks;
@@ -272,9 +273,9 @@ class ProjectController extends Controller
             'facilities.*' => ['integer', Rule::exists('facilities', 'id')],
             'tags' => ['array'],
             'tags.*' => ['integer', Rule::exists('tags', 'id')],
-            'thumbnail' => ImageOptimizer::rules(),
+            'thumbnail' => [...ImageOptimizer::rules(), new BuildingPhoto],
             'project_images' => ['array'],
-            'project_images.*' => ImageOptimizer::rules(),
+            'project_images.*' => [...ImageOptimizer::rules(), new BuildingPhoto],
         ], [
             'project_id.unique' => 'Another project already uses this Project ID.',
             'floors.regex' => 'Please enter a valid number of floors (0-99).',

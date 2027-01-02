@@ -15,10 +15,12 @@ import type { SeoData } from '@/types';
 type LayoutProps = {
     seo?: SeoData;
     page?: { overlay_header?: boolean };
+    /** Pages with their own closing words, set in the CMS. */
+    content?: { cta_heading?: string; cta_text?: string };
 };
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
-    const { site, seo, page } = usePage<LayoutProps>().props;
+    const { site, seo, page, content } = usePage<LayoutProps>().props;
     const { url } = usePage();
     const overlay = Boolean(page?.overlay_header);
     const isHome = url.split('?')[0] === '/';
@@ -51,7 +53,13 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             >
                 {children}
             </main>
-            {!isHome && <SiteClosing site={site} />}
+            {!isHome && (
+                <SiteClosing
+                    site={site}
+                    heading={content?.cta_heading}
+                    text={content?.cta_text}
+                />
+            )}
             <ChatWidgets widgets={site.widgets} />
             <AiChat />
             <PromoPopup />

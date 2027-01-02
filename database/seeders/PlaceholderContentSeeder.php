@@ -103,9 +103,9 @@ class PlaceholderContentSeeder extends Seeder
                 'values_heading' => 'What we value',
                 'values_intro' => $text,
                 'values' => [
-                    ['title' => 'Quality', 'description' => $text],
-                    ['title' => 'Transparency', 'description' => $text],
-                    ['title' => 'Commitment', 'description' => $text],
+                    ['icon' => 'award', 'title' => 'Quality', 'description' => $text],
+                    ['icon' => 'eye', 'title' => 'Transparency', 'description' => $text],
+                    ['icon' => 'handshake', 'title' => 'Commitment', 'description' => $text],
                 ],
                 'md_title' => 'Managing Director',
                 'md_name' => '',

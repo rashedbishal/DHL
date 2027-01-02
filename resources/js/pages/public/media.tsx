@@ -1,7 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
 import { EmptyState, PageHeader } from '@/components/site/page-header';
-import { Label } from '@/components/site/practice-ui';
 import { ResponsiveImage } from '@/components/site/responsive-image';
 import { cn } from '@/lib/utils';
 import type { MediaItem, SeoData } from '@/types';
@@ -75,16 +74,13 @@ export default function Media({ articles }: { articles: Article[] }) {
                 intro="News and press coverage."
                 breadcrumbs={seo.breadcrumbs}
             />
-            <div className="container-site py-16 md:py-24">
-                <Label number="01" className="mb-12 md:mb-20">
-                    In the press
-                </Label>
+            <div className="container-site section-space">
                 {!featured ? (
                     <EmptyState title="No coverage yet" />
                 ) : (
                     <>
                         <ArticleCard article={featured} large />
-                        <div className="mt-16 grid gap-10 md:grid-cols-3">
+                        <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
                             {rest.map((article) => (
                                 <ArticleCard
                                     key={article.id}

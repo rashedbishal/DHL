@@ -24,7 +24,7 @@ export default function ManagingDirector({ md }: Props) {
                 title={md.heading || 'Message from the Managing Director'}
                 breadcrumbs={seo.breadcrumbs}
             />
-            <div className="container-site grid gap-12 py-16 md:grid-cols-[1fr_2fr] md:py-24">
+            <div className="container-site grid gap-8 section-space sm:grid-cols-[1fr_2fr] md:gap-12">
                 <figure>
                     <ResponsiveImage
                         media={md.photo}

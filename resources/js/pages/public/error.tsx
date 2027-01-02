@@ -27,7 +27,7 @@ export default function ErrorPage({ status }: { status: number }) {
     const message = messages[status] ?? messages[500];
 
     return (
-        <section className="container-site flex min-h-[70vh] flex-col items-start justify-center py-24">
+        <section className="container-site flex min-h-[60svh] flex-col items-start justify-center section-space">
             <p className="practice-reveal font-display text-[clamp(8rem,22vw,20rem)] leading-[0.8] tracking-[-0.07em] text-ivory/80 italic">
                 {status}
             </p>

@@ -17,6 +17,8 @@ await p.go('/admin/carousel/1/edit'); await p.pick('#field-image', 'phone-photo.
 await p.shot('picture-chosen', [['#field-image', 1, { at: 'r', len: 10 }], ['img[src^="blob:"]', 2, { at: 'r' }]], { crop: ['#field-image', 'img[src^="blob:"]'], pad: 60 });
 await p.pick('#field-image', 'sample-document.pdf'); await sleep(300); await p.show('#field-image');
 await p.shot('picture-refused', [['~images are allowed', 1, { at: 'b' }]], { crop: ['#field-image', '~images are allowed'], pad: 70 });
-await p.pick('#field-image', 'customer-photo.webp'); await sleep(300);
+await p.pick('#field-image', 'wide-photo.webp'); await sleep(500); await p.show('#field-image');
+await p.shot('picture-shape', [['~must be 3:4 upright, for', 1, { at: 'b', pad: 2 }]], { crop: ['#field-image', '~must be 3:4 upright, for'], pad: 70 });
+await p.go('/admin/media-coverage/create'); await p.pick('#field-image', 'customer-photo.webp'); await sleep(300);
 await p.show('~You can still upload it'); await p.shot('picture-warning', [['~You can still upload it', 1, { at: 'b', len: 20 }]], { crop: ['#field-image', '~You can still upload it'], pad: 70 });
 await p.close();

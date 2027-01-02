@@ -73,7 +73,7 @@ function fullProject(): Project
         'facilities' => [Facility::firstOrFail()->id],
         'tags' => [Tag::firstOrFail()->id],
         'thumbnail' => UploadedFile::fake()->image('thumb.webp', 30, 40),
-        'project_images' => [UploadedFile::fake()->image('a.webp', 40, 20), UploadedFile::fake()->image('b.webp', 40, 20)],
+        'project_images' => [UploadedFile::fake()->image('a.webp', 30, 40), UploadedFile::fake()->image('b.webp', 30, 40)],
     ]);
 }
 
@@ -131,10 +131,17 @@ test('upload limits are enforced on the server', function () {
     ]))->assertSessionHasErrors(['thumbnail', 'project_images.0']);
 });
 
+test('building photos that are not 3:4 upright are refused', function () {
+    $this->post(route('admin.projects.store'), projectData([
+        'thumbnail' => UploadedFile::fake()->image('wide.jpg', 1600, 900),
+        'project_images' => [UploadedFile::fake()->image('good.jpg', 1500, 2000), UploadedFile::fake()->image('square.jpg', 900, 900)],
+    ]))->assertSessionHasErrors(['thumbnail', 'project_images.1'])->assertSessionDoesntHaveErrors('project_images.0');
+});
+
 test('ordinary photos are accepted and stored as webp', function () {
     $this->post(route('admin.projects.store'), projectData([
         'thumbnail' => UploadedFile::fake()->image('phone.jpg', 1500, 2000),
-        'project_images' => [UploadedFile::fake()->image('front.png', 400, 200)],
+        'project_images' => [UploadedFile::fake()->image('front.png', 300, 400)],
     ]))->assertSessionHasNoErrors();
 
     $project = Project::query()->with(['image', 'projectImages'])->firstOrFail();

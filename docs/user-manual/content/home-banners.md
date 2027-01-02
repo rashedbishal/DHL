@@ -15,7 +15,7 @@ There are always five. You cannot add or delete one. You **change** one.
 3. Number **1**: **Headline**: the name of the project.
 4. Number **2**: **Description**: one short sentence.
 5. Number **3**: choose the project that opens when a visitor clicks the name.
-6. Number **4**: choose a **wide** picture, 1920 × 1080. Leave it empty to keep the old picture.
+6. Number **4**: choose a photo of the building. It **must be 3:4, upright**, best 1500 × 2000. See [how to do it](#building-photos). Leave it empty to keep the old picture.
 7. Number **5**: click **Save changes**.
 
 ## Check the website {#banner-check}
@@ -24,5 +24,8 @@ There are always five. You cannot add or delete one. You **change** one.
 
 - Number **2** is your description.
 - Number **3** is your headline. A click opens the project.
+- Number **5** is your picture. Visitors can also slide it with a finger or the mouse.
 - Number **4**: small lines, one for each banner. Click one to see that banner.
 - Number **1**, the very big words, is not part of the banner. You change it in [Home page text](#home-text).
+
+> tip: Is an old **wide** picture still saved in a banner? Then the website shows the first photo of the linked project instead, because a wide picture would cut the building.

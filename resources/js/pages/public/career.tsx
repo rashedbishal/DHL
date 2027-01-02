@@ -3,7 +3,6 @@ import { CheckCircle2 } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 import { useRef, useState } from 'react';
 import { PageHeader } from '@/components/site/page-header';
-import { Label, ParallaxBand } from '@/components/site/practice-ui';
 import { Prose } from '@/components/site/prose';
 import { ThemeSelect } from '@/components/site/theme-select';
 import type { MediaItem, SeoData } from '@/types';
@@ -41,7 +40,7 @@ type Props = {
 const OTHER = 'other';
 
 const inputClass =
-    'h-12 w-full rounded-none border-0 border-b border-line bg-transparent text-[0.95rem] text-ink outline-none focus:border-ink';
+    'h-12 w-full rounded-none border-0 border-b border-line bg-transparent text-base text-ink outline-none focus:border-ink';
 
 function Field({
     id,
@@ -58,14 +57,14 @@ function Field({
 }) {
     return (
         <div className="flex flex-col">
-            <label htmlFor={id} className="eyebrow text-[0.65rem] text-stone">
+            <label htmlFor={id} className="text-sm text-stone">
                 {label}
             </label>
             {children}
             <div className="flex justify-between gap-4 text-xs">
                 <p
                     role={error ? 'alert' : undefined}
-                    className="text-[#b3261e]"
+                    className="text-[#ff9b93]"
                 >
                     {error}
                 </p>
@@ -142,13 +141,10 @@ export default function Career({ settings, jobs, limits }: Props) {
                 title={settings.heading ?? 'Careers'}
                 intro={settings.subtitle}
                 breadcrumbs={seo.breadcrumbs}
+                media={settings.hero}
             />
-            <ParallaxBand media={settings.hero} alt="" />
-            <section className="container-site py-16">
-                <Label number="01" className="mb-12 md:mb-16">
-                    Careers
-                </Label>
-                <h2 className="practice-section-title text-ink">
+            <section className="container-site section-space">
+                <h2 className="practice-section-title font-display text-ink">
                     Open positions
                 </h2>
                 {jobs.length === 0 ? (
@@ -199,11 +195,8 @@ export default function Career({ settings, jobs, limits }: Props) {
                     </ul>
                 )}
             </section>
-            <section className="bg-sand py-16" ref={formRef}>
+            <section className="scroll-mt-20 section-space" ref={formRef}>
                 <div className="container-site max-w-3xl rounded-md bg-band p-8 ring-1 ring-line md:p-12">
-                    <Label number="02" className="mb-10">
-                        Application
-                    </Label>
                     <h2 className="practice-subtitle mb-8 font-display text-ink">
                         Apply
                     </h2>
@@ -228,7 +221,7 @@ export default function Career({ settings, jobs, limits }: Props) {
                         <form
                             onSubmit={submit}
                             noValidate
-                            className="grid gap-6 sm:grid-cols-2"
+                            className="grid grid-cols-1 gap-6 sm:grid-cols-2"
                         >
                             {jobs.length > 0 && (
                                 <Field
@@ -366,7 +359,7 @@ export default function Career({ settings, jobs, limits }: Props) {
                             {errors.form && (
                                 <p
                                     role="alert"
-                                    className="text-sm text-[#b3261e] sm:col-span-2"
+                                    className="text-sm text-[#ff9b93] sm:col-span-2"
                                 >
                                     {errors.form}
                                 </p>

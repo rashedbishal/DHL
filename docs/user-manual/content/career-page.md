@@ -7,5 +7,5 @@
 1. Numbers **1** and **2**: the heading and the line below it.
 2. Number **3**: what people read when there is no open job.
 3. Number **4**: the email that gets applications for jobs that are not in your list.
-4. Number **5**: a wide picture, 1920 × 1080.
+4. Number **5**: a wide picture, 1920 × 1080. The heading is written over it.
 5. Click **Save changes**.

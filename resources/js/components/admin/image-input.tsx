@@ -3,7 +3,11 @@ import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ImageSpec } from '@/lib/image-specs';
-import { recommendedText, useImageSizeCheck } from '@/lib/image-specs';
+import {
+    findWrongShape,
+    recommendedText,
+    useImageSizeCheck,
+} from '@/lib/image-specs';
 import { shrinkImage } from '@/lib/shrink-image';
 
 const FORMAT_NAMES: Record<string, string> = {
@@ -15,7 +19,8 @@ const FORMAT_NAMES: Record<string, string> = {
 /**
  * File input for one or more images. Large photos are made smaller before they are
  * sent, and the server stores every image as WebP. Files of the wrong format or
- * still over the limit are refused; a wrong shape only warns.
+ * still over the limit are refused, and so is a building photo of the wrong
+ * shape; anywhere else a wrong shape only warns.
  */
 export function ImageInput({
     id,
@@ -61,9 +66,16 @@ export function ImageInput({
         const chosen = Array.from(input.files ?? []);
         const thisPick = ++latestPick.current;
         const wrongFormat = chosen.find((f) => !formats.includes(f.type));
+        const wrongShape = wrongFormat
+            ? null
+            : await findWrongShape(chosen, spec);
         let picked = chosen;
 
-        if (!wrongFormat) {
+        if (thisPick !== latestPick.current) {
+            return;
+        }
+
+        if (!wrongFormat && !wrongShape) {
             // Saving before this is done sends the originals.
             onChange(chosen);
             setPreparing(true);
@@ -79,9 +91,11 @@ export function ImageInput({
         const tooBig = picked.find((f) => f.size > maxKb * 1024);
         const problem = wrongFormat
             ? `Only ${formatNames} images are allowed.`
-            : tooBig
-              ? `${tooBig.name} is too big. The limit is ${maxKb / 1024} MB.`
-              : undefined;
+            : wrongShape
+              ? wrongShape
+              : tooBig
+                ? `${tooBig.name} is too big. The limit is ${maxKb / 1024} MB.`
+                : undefined;
 
         setRefused(problem);
 

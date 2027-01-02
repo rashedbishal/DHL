@@ -70,8 +70,10 @@ Is something missing from the list? See [Facilities and tags](#facilities).
 @index thumbnail; gallery images; project photos
 ![admin](projects-photos) Two kinds of photos
 
-1. Number **1**: **Thumbnail**. One **tall** photo (1200 × 1600). It is shown on the project card.
-2. Number **2**: **Gallery images**. **Wide** photos (1920 × 1080). To choose many at once, hold **Ctrl** and click each one. The first one also becomes the big picture at the top of the project page.
+Every photo here **must be 3:4, upright**, best 1500 × 2000. Another shape is refused. See [how to make a photo 3:4](#building-photos).
+
+1. Number **1**: **Thumbnail**. One photo of the whole building. It is shown on the project card.
+2. Number **2**: **Gallery images**. To choose many at once, hold **Ctrl** and click each one. The first one also becomes the big picture at the top of the project page.
 
 ## Step 7: Save it {#project-save}
 @index create project

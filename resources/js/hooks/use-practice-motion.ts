@@ -141,9 +141,7 @@ export function usePracticeMotion(
                         );
                 });
             gsap.utils
-                .toArray<HTMLElement>(
-                    '.practice-parallax, .practice-vision-stage .practice-media',
-                )
+                .toArray<HTMLElement>('.practice-parallax')
                 .forEach((image) => {
                     gsap.fromTo(
                         image,

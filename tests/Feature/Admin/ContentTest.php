@@ -12,6 +12,7 @@ use App\Models\Visual\Testimonial;
 use Database\Seeders\PlaceholderContentSeeder;
 use Database\Seeders\ReferenceSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -49,7 +50,7 @@ test('every content screen opens', function () {
 test('a carousel slot is edited, replacing its image', function () {
     $old = Carousel::findOrFail(1)->getRawOriginal('image');
 
-    $this->put(route('admin.carousel.update', 1), ['property_name' => 'New', 'description' => 'Text', 'image' => webp()])
+    $this->put(route('admin.carousel.update', 1), ['property_name' => 'New', 'description' => 'Text', 'image' => UploadedFile::fake()->image('tall.webp', 60, 80)])
         ->assertSessionHasNoErrors();
 
     $slot = Carousel::findOrFail(1);
@@ -57,6 +58,24 @@ test('a carousel slot is edited, replacing its image', function () {
     Storage::disk('public')->assertMissing("home/carousel/{$old}");
     Storage::disk('public')->assertExists('home/carousel/'.$slot->getRawOriginal('image'));
     $this->post('/admin/carousel', [])->assertMethodNotAllowed();
+});
+
+test('a banner that is not 3:4 upright is refused with a clear message', function () {
+    $this->put(route('admin.carousel.update', 1), ['property_name' => 'N', 'description' => 'D', 'image' => webp('wide.webp')])
+        ->assertSessionHasErrors(['image' => 'wide.webp is 60 × 40 px. Building photos must be 3:4 upright, for example 1500 × 2000 px. Crop the photo to 3:4 and choose it again.']);
+});
+
+test('the company values have icons, chosen by staff or standard ones', function () {
+    $icons = fn (): array => collect($this->get('/about')->viewData('page')['props']['content']['values'])->pluck('icon')->all();
+    $section = PageContent::where('key', 'about_page')->firstOrFail();
+    $content = $section->getAttribute('content');
+    $content['values'] = array_map(fn (array $value): array => Arr::except($value, 'icon'), $content['values']);
+    $section->forceFill(['content' => $content])->save();
+    expect($icons())->toBe(['award', 'eye', 'handshake']);
+
+    $content['values'][0]['icon'] = 'gem';
+    $section->forceFill(['content' => $content])->save();
+    expect($icons())->toBe(['gem', 'eye', 'handshake']);
 });
 
 test('oversized images are refused on every content screen', function () {

@@ -82,7 +82,7 @@ export function SiteHeader({
                     {site.header.show_phone && site.contact.phone && (
                         <a
                             href={`tel:${site.contact.phone.replace(/[^\d+]/g, '')}`}
-                            className="hidden items-center gap-2 text-sm tracking-wide whitespace-nowrap min-[1400px]:inline-flex"
+                            className="hidden min-h-11 items-center gap-2 text-sm tracking-wide whitespace-nowrap min-[1400px]:inline-flex"
                         >
                             <Phone
                                 className="size-4"

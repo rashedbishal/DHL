@@ -75,8 +75,8 @@ Supporting reports:
 
 | Check | Result |
 |---|---|
-| Backend Pest suite | 146 tests passed, 1005 assertions |
-| Frontend Vitest suite | 84 tests passed |
+| Backend Pest suite | 149 tests passed, 1013 assertions |
+| Frontend Vitest suite | 87 tests passed |
 | Frontend TypeScript | `tsc --noEmit` passed |
 | PHPStan, Pint, `vp check resources` | Passed |
 | Production frontend build | Passed |
@@ -127,7 +127,25 @@ Known and still open:
 | Floor plan PDF | 2 MB | The same file, only when a visitor clicks Download |
 | CV from an applicant | 5 MB | Never public |
 
-Home page on a phone after these changes: 2.6 MB in all, of which 1.6 MB pictures, when scrolled to the end.
+Photos may be JPG, PNG or WebP; videos MP4, MOV or AVI.
+
+### 2.6 Building photos are always 3:4
+
+Decided 2027-01-02. Every photo of a building has one shape on every screen: **3:4, upright, best 1500 × 2000 px**.
+
+- It applies to the project thumbnail, the project gallery and the home banners.
+- Staff cannot choose a crop. A photo of another shape is refused in the browser (`refuseShape` in `image-specs.ts`) and again on the server (`App\Rules\BuildingPhoto`, 1% tolerance, phone rotation respected).
+- Photos uploaded before the rule still work. Only new uploads are checked. An old wide banner picture is replaced on the home page by the linked project's first photo.
+- Phones show 2 project cards in a row.
+- All other pictures have a recommended shape only. Gallery page photos and floor plans are never cut.
+
+What we still need for this from the client:
+
+- **Daffodil Haque Plaza and Daffodil Mannaf Villa:** bigger originals. The photos we have are 167 × 266 px and look soft.
+- **Daffodil A.H.M.R Garden:** an upright photo. The one we have is wide. An edited 3:4 copy is ready at `storage/app/private/edited-photos/daffodil-ahmr-garden-3x4.jpg` (not in git); upload it as the thumbnail and first gallery photo until the client sends a real one.
+- **The other projects:** a 3:4 version of each photo. Most are upright but not exactly 3:4, so about 6% is cut at the edges today.
+
+Home page on a phone before this redesign: 2.6 MB in all, of which 1.6 MB pictures, when scrolled to the end.
 
 ### 2.6 Automatic room detection (Find rooms)
 
@@ -443,8 +461,8 @@ The client must provide or approve:
 
 ### 6.3 Strongly recommended assets
 
-- 3–5 high-quality home-page banner images;
-- project hero and gallery images of similar crop/style;
+- 3–5 high-quality home-page banner photos, exactly 3:4 upright (see 2.6);
+- project thumbnail and gallery photos, exactly 3:4 upright, 1500 × 2000 px;
 - current construction photos for ongoing projects;
 - inauguration/handover event photos;
 - project renderings for upcoming projects;
@@ -728,7 +746,7 @@ The PDF and the HTML are generated. Do not edit them by hand.
 
 | Part | Chapters |
 |---|---|
-| 1 Start here | Welcome, signing in, the admin screen, everyday actions, choosing good pictures |
+| 1 Start here | Welcome, signing in, the admin screen, everyday actions, rules for pictures and videos |
 | 2 Your projects | Add a project, floor plans, change a project, facilities and tags |
 | 3 The home page | Banners, words, statistics |
 | 4 The other pages | About and MD message, services, directors, legal pages, SEO |
@@ -771,6 +789,7 @@ The scripts in `tools/capture/` use the admin like a person, draw the red boxes 
 | 2027-01-02 | Floor plans chapter: new first section "Which file to use" (JPG or PNG, not AI or CDR). Now 95 sections, 259 index words |
 | 2027-01-02 | Floor plans chapter reorganised around **Find rooms**: find, name, join, then draw only what was missed. Pictures retaken. Now 97 sections, 134 pictures, 265 index words |
 | 2027-01-02 | Floor plans chapter: **Find rooms** now also reads names and sizes, so Step 5 became "Check every name and size". Two pictures retaken. Now 97 sections, 134 pictures, 266 index words |
+| 2027-01-02 | "Pictures and videos: the rules" rewritten: kinds of file, size limits, and the 3:4 rule for building photos with crop steps. New: icons for the values on the About page. Website pictures retaken after the redesign. Now 99 sections, 137 pictures, 286 index words |
 
 ### 13.5 Ideas for later
 

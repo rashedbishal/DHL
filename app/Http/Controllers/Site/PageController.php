@@ -19,6 +19,7 @@ use App\Models\Visual\Testimonial;
 use App\Support\Media;
 use App\Support\ProjectCards;
 use App\Support\Seo;
+use App\Support\ServiceIcons;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -66,10 +67,14 @@ class PageController extends Controller
             $content[$field] = $this->aboutImage($content[$field] ?? null, $content['hero_title'] ?? '');
         }
 
+        $content['values'] = ServiceIcons::forValues($content['values'] ?? []);
+
         return Inertia::render('public/about', [
             'content' => $content,
             'stats' => PageContent::get('company_stats')['stats'] ?? [],
             'seo' => Seo::page('about'),
+            // The banner picture reaches up behind the menu.
+            'page' => ['overlay_header' => $content['hero_image'] !== null],
         ]);
     }
 

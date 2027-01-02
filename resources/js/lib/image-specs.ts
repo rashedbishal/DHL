@@ -7,6 +7,8 @@ export type ImageSpec = {
     shapes: Shape[];
     /** `cover` crops to fill the frame; `blur` shows it whole with blurred bands; `whole` takes any shape. */
     fit: 'cover' | 'blur' | 'whole';
+    /** Only this shape is accepted; the server checks it too (BuildingPhoto). */
+    exact?: boolean;
     /** Where it appears, e.g. "on project cards". */
     where: string;
 };
@@ -20,11 +22,13 @@ export const IMAGE_SPECS = {
     projectGallery: {
         shapes: [PHOTO],
         fit: 'cover',
+        exact: true,
         where: 'on the project page',
     },
     projectThumbnail: {
-        shapes: [{ name: '3:4 portrait', width: 1200, height: 1600 }],
+        shapes: [PHOTO],
         fit: 'cover',
+        exact: true,
         where: 'on project cards',
     },
     floorPlan: {
@@ -39,6 +43,7 @@ export const IMAGE_SPECS = {
     carousel: {
         shapes: [PHOTO],
         fit: 'cover',
+        exact: true,
         where: 'in the home page banner',
     },
     media: {
@@ -51,8 +56,8 @@ export const IMAGE_SPECS = {
             { name: '16:9 landscape', width: 1920, height: 1080 },
             { name: '4:5 portrait', width: 1080, height: 1350 },
         ],
-        fit: 'cover',
-        where: 'in the gallery grid (the full-size view shows it whole)',
+        fit: 'whole',
+        where: 'in the gallery',
     },
     popup: {
         shapes: [
@@ -83,7 +88,7 @@ export const IMAGE_SPECS = {
         where: 'as the Career page background',
     },
     director: {
-        shapes: [{ name: '1:1 square', width: 800, height: 800 }],
+        shapes: [{ name: '4:5 portrait', width: 1080, height: 1350 }],
         fit: 'cover',
         where: 'on the directors pages',
     },
@@ -95,11 +100,13 @@ export const IMAGE_SPECS = {
 } satisfies Record<string, ImageSpec>;
 
 export const recommendedText = (spec: ImageSpec): string =>
-    'Recommended ' +
+    (spec.exact ? 'Must be 3:4 upright, best ' : 'Recommended ') +
     spec.shapes
         .map((s) => `${s.width} × ${s.height} px (${s.name})`)
         .join(' or ');
 
+/** One percent, for the rounding when a large photo is made smaller. */
+const EXACT_TOLERANCE = 0.01;
 const RATIO_TOLERANCE = 0.03;
 const SIZE_TOLERANCE = 0.02;
 
@@ -172,6 +179,42 @@ const readSize = (file: File) =>
         };
         image.src = url;
     });
+
+/** Why a slot with one exact shape refuses a picture; null when it fits. */
+export function refuseShape(
+    fileName: string,
+    width: number,
+    height: number,
+    spec: ImageSpec,
+): string | null {
+    const [shape] = spec.shapes;
+    const target = shape.width / shape.height;
+
+    return spec.exact &&
+        Math.abs(width / height - target) / target > EXACT_TOLERANCE
+        ? `${fileName} is ${width} × ${height} px. Building photos must be 3:4 upright, for example ${shape.width} × ${shape.height} px. Crop the photo to 3:4 and choose it again.`
+        : null;
+}
+
+/** The first refusal among the picked files. */
+export async function findWrongShape(
+    files: File[],
+    spec: ImageSpec,
+): Promise<string | null> {
+    if (!spec.exact) return null;
+
+    const refusals = await Promise.all(
+        files.map(async (file) => {
+            const size = await readSize(file);
+
+            return size
+                ? refuseShape(file.name, size.width, size.height, spec)
+                : null;
+        }),
+    );
+
+    return refusals.find(Boolean) ?? null;
+}
 
 /** Warns about picked images that don't match their slot; never blocks. */
 export function useImageSizeCheck(spec: ImageSpec) {

@@ -2,7 +2,6 @@ import { Link, usePage } from '@inertiajs/react';
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState, PageHeader } from '@/components/site/page-header';
-import { Label } from '@/components/site/practice-ui';
 import { ProjectCard } from '@/components/site/project-card';
 import { cn } from '@/lib/utils';
 import type { ProjectCard as ProjectCardData, SeoData } from '@/types';
@@ -61,10 +60,7 @@ export default function Projects({ tab, projects, locations }: Props) {
                 title={TABS.find((t) => t.key === tab)!.title}
                 breadcrumbs={seo.breadcrumbs}
             />
-            <div className="container-site py-14">
-                <Label number="01" className="mb-10 md:mb-14">
-                    Browse projects
-                </Label>
+            <div className="container-site section-space">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <nav
                         aria-label="Project type"
@@ -95,7 +91,7 @@ export default function Projects({ tab, projects, locations }: Props) {
                         placeholder="Search location or property…"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        className="h-11 w-full border-b border-line bg-transparent outline-none focus:border-ink md:max-w-xs"
+                        className="h-11 w-full border-b border-line bg-transparent outline-none focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory md:max-w-xs"
                     />
                 </div>
                 {chosen && (

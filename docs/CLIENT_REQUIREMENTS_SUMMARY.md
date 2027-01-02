@@ -1,6 +1,6 @@
 # DHL Client Requirements — Summary
 
-**Updated:** 2026-12-23
+**Updated:** 2027-01-02 (photo shape and file sizes in section 4)
 **Purpose:** Approval checklist for the team lead before sending to the client.
 
 ## 1. Project information
@@ -47,15 +47,24 @@ For every project, provide:
 
 ## 4. Required image formats
 
-- project thumbnail: **WebP, 1200 x 1600 px, 3:4**, maximum 300 KB;
-- project gallery: **WebP, 1920 x 1080 px, 16:9**, maximum 2048 KB;
-- home banner: **WebP, 1920 x 1080 px or 2560 x 1080 px**;
-- gallery: **WebP, 16:9 or 4:5**;
-- photos should be clear, correctly cropped and approved for public use;
+- every photo of a building (thumbnail, project gallery and home banner): **exactly 3:4, upright, best 1500 x 2000 px**, at least 1200 x 1600 px. The website refuses any other shape;
+- building photos show the whole building, with some sky above and some ground below, and no text or logo on the photo;
+- director and Managing Director photos: **4:5 upright, 1080 x 1350 px**;
+- photos for the Gallery page: any shape;
+- photo files: **JPG, PNG or WebP**, any normal size. The website makes them smaller by itself;
+- videos: **MP4** is best (MOV and AVI also work), maximum 10 MB; project videos as YouTube links;
+- floor plan PDFs: maximum 2 MB;
+- photos should be clear and approved for public use;
 - floor-plan previews should be readable and at least 1920 px on the longest side;
 - AI/CDR source files may be supplied separately but are not web images.
 
 Strict 50 KB files are not expected for detailed photos or floor-plan previews.
+
+Photos we need again:
+
+- **Daffodil Haque Plaza** and **Daffodil Mannaf Villa**: the photos we have are only 167 x 266 px, too small to look sharp;
+- **Daffodil A.H.M.R Garden**: an upright photo. The one we have is wide;
+- the other projects: a 3:4 version of each photo. Most are upright but not exactly 3:4, so their edges are cut a little.
 
 ## 5. Logo
 

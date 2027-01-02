@@ -14,8 +14,8 @@ await p.go('/gallery'); await p.show('text=Project Handover'); await p.js(() => 
 await p.go('/admin/testimonials'); await p.shot('words-list', [['text=New testimonial', 1, { at: 'l' }]], { crop: ['main h1', 'text=New testimonial', 'tbody tr:last-child'], pad: 40 });
 await p.click('text=New testimonial'); await p.fill({ '#field-name': 'Sample Customer', '#field-role': 'Flat owner', '#field-company': 'Lake View Residence', '#field-rating': '5', '#field-quote': 'They kept every promise.' }); await p.pick('#field-image', 'customer-photo.webp'); await p.top();
 await p.shot('words-form', [['#field-name', 1], ['#field-role', 2], ['#field-company', 3], ['#field-rating', 4], ['#field-quote', 5], ['#field-image', 6]]);
-await p.save('text=Create testimonial'); await p.go('/'); await p.show('.practice-testimonial-viewport'); await sleep(600);
-await p.js(() => { const order = [...document.querySelectorAll('.practice-testimonial-card')]; return order.length; }); await p.shot('web-words', [['.practice-testimonial-card:has(img)', 1, { at: 't', len: 14 }]]);
+await p.save('text=Create testimonial'); await p.go('/'); await p.show('.practice-testimonials'); await sleep(600);
+await p.js(() => { const row = document.querySelector('.practice-testimonials').swiper; row.slideToLoop(+[...row.slides].find((s) => s.querySelector('img')).dataset.swiperSlideIndex); }); await sleep(1100); await p.shot('web-words', [['.practice-testimonials .swiper-slide-active figure', 1, { at: 't', len: 14 }]]);
 
 await p.go('/admin/popup'); if (!(await p.js(() => document.querySelector('#field-isEnabled').getAttribute('aria-checked') === 'true'))) await p.click('#field-isEnabled'); await p.pick('#field-image', 'popup-open-house.webp'); await p.fill({ '#field-link': '/contact' }); await p.top();
 await p.shot('popup-form', [['#field-isEnabled', 1, { at: 'l', len: 4 }], ['#field-image', 2], ['#field-link', 3], ['text=Save changes', 4, { at: 'b' }]]); await p.save('text=Save changes');

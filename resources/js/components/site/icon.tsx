@@ -1,5 +1,6 @@
 import {
     ArrowUpDown,
+    Award,
     Baby,
     Bath,
     BedDouble,
@@ -9,13 +10,16 @@ import {
     Camera,
     Car,
     ChartLine,
+    Clock,
     Compass,
     Dumbbell,
+    Eye,
     FileText,
     Flame,
     Gem,
     Hammer,
     Handshake,
+    Heart,
     House,
     KeyRound,
     Landmark,
@@ -40,7 +44,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-/** Curated icon set; keys mirror App\Cms\Icons::OPTIONS. */
+/** Curated icon set; the ones staff can choose are in App\Support\ServiceIcons. */
 const icons: Record<string, LucideIcon> = {
     home: House,
     building: Building2,
@@ -80,6 +84,10 @@ const icons: Record<string, LucideIcon> = {
     users: Users,
     lock: Lock,
     phone: Phone,
+    award: Award,
+    eye: Eye,
+    heart: Heart,
+    clock: Clock,
 };
 
 export function CmsIcon({

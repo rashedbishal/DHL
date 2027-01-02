@@ -20,15 +20,19 @@ def save(im, name, kb=290):
 def photo(src, name, size, center=(.5, .5)):
     save(ImageOps.fit(Image.open(PICS + src).convert('RGB'), size, Image.LANCZOS, centering=center), name)
 
-photo('hero-exterior.webp', 'lake-view-card.webp', (1200, 1600), (.6, .5))
-photo('hero-exterior.webp', 'lake-view-front.webp', (1920, 1080))
-photo('living-room.webp', 'lake-view-living-room.webp', (1920, 1080))
-photo('wellness.webp', 'lake-view-gym.webp', (1920, 1080))
-photo('hero-exterior.webp', 'home-banner.webp', (1920, 1080))
+def house(name, left):  # the house without the dark lawn, 3:4
+    save(Image.open(PICS + 'hero-exterior.webp').convert('RGB').crop((left, 0, left + 540, 720)).resize((1500, 2000), Image.LANCZOS), name)
+
+house('lake-view-card.webp', 1100)
+house('lake-view-front.webp', 1130)
+photo('living-room.webp', 'lake-view-living-room.webp', (1500, 2000), (.7, .5))
+photo('wellness.webp', 'lake-view-gym.webp', (1500, 2000))
+house('home-banner.webp', 1040)
+photo('hero-exterior.webp', 'wide-photo.webp', (1920, 1080))
 photo('living-room.webp', 'news-picture.webp', (1200, 630))
 photo('interior-composite.webp', 'event-photo.webp', (1920, 1080))
 photo('wellness.webp', 'career-banner.webp', (1920, 1080))
-Image.open(PICS + 'hero-exterior.webp').convert('RGB').resize((4000, 2250)).save(f'{OUT}/phone-photo.jpg', quality=95)  # over 1 MB, so the browser shrinks it
+Image.open(PICS + 'hero-exterior.webp').convert('RGB').crop((0, 0, 810, 1080)).resize((3000, 4000)).save(f'{OUT}/phone-photo.jpg', quality=95)  # over 1 MB, so the browser shrinks it
 
 def person(name, size, coat):
     w, h = size; im = Image.new('RGB', size, '#d9dfdc'); d = ImageDraw.Draw(im); cx = w / 2
@@ -36,7 +40,7 @@ def person(name, size, coat):
     d.polygon([(cx - w*.1, h*.67), (cx + w*.1, h*.67), (cx, h*.9)], fill='white')
     d.rectangle((cx - w*.07, h*.52, cx + w*.07, h*.7), fill='#b98a68'); d.ellipse((cx - w*.17, h*.2, cx + w*.17, h*.62), fill='#c99a78')
     d.pieslice((cx - w*.18, h*.16, cx + w*.18, h*.56), 180, 360, fill='#2b2623'); save(im, name)
-person('director-photo.webp', (800, 800), '#26413c'); person('customer-photo.webp', (400, 400), '#6a4a3a'); person('md-photo.webp', (1080, 1350), '#1f2d3d')
+person('director-photo.webp', (1080, 1350), '#26413c'); person('customer-photo.webp', (400, 400), '#6a4a3a'); person('md-photo.webp', (1080, 1350), '#1f2d3d')
 
 im = Image.new('RGB', (800, 800), '#123c36'); d = ImageDraw.Draw(im)
 for y, t, s, c in ((230, 'OPEN HOUSE', 86, '#f2c35b'), (360, 'This Friday', 64, 'white'), (460, '10 am to 5 pm', 50, 'white'), (600, 'Visit our office', 40, '#cfe3dd')):

@@ -2,8 +2,9 @@ import { Link } from '@inertiajs/react';
 import { Mail, Phone } from 'lucide-react';
 import { SocialIcon } from '@/components/site/brand-icons';
 import { ResponsiveImage } from '@/components/site/responsive-image';
-import { Label } from '@/components/site/practice-ui';
 import { SectionIntro } from '@/components/site/rich-heading';
+import { gridColumns } from '@/lib/grid-columns';
+import { cn } from '@/lib/utils';
 import type { MediaItem } from '@/types';
 import type { SectionProps } from './types';
 
@@ -22,7 +23,6 @@ type Data = {
         photo: MediaItem | null;
         url?: string;
     }[];
-    label?: { number: string; text: string };
 };
 
 export function TeamSection({ data, headingAs }: SectionProps<Data>) {
@@ -31,24 +31,22 @@ export function TeamSection({ data, headingAs }: SectionProps<Data>) {
     }
 
     return (
-        <section className="py-20 md:py-28">
+        <section className="section-space">
             <div className="container-site">
-                {data.label && (
-                    <Label
-                        number={data.label.number}
-                        className="mb-12 md:mb-20"
-                    >
-                        {data.label.text}
-                    </Label>
-                )}
                 <SectionIntro
                     eyebrow={data.eyebrow}
                     heading={data.heading}
                     subheading={data.subheading}
                     as={headingAs}
-                    className="mb-14"
+                    className="mb-8 md:mb-12"
                 />
-                <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+                <ul
+                    className={cn(
+                        'grid gap-x-6 gap-y-10 md:gap-x-8 md:gap-y-14',
+                        // One or two people would get giant photos.
+                        gridColumns(Math.max(3, data.items.length)),
+                    )}
+                >
                     {data.items.map((member) => (
                         <li key={member.id} className="practice-reveal group">
                             <ResponsiveImage
@@ -84,7 +82,7 @@ export function TeamSection({ data, headingAs }: SectionProps<Data>) {
                                     <a
                                         href={`mailto:${member.email}`}
                                         aria-label={`Email ${member.name}`}
-                                        className="inline-flex size-9 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
+                                        className="inline-flex size-11 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
                                     >
                                         <Mail
                                             className="size-4"
@@ -96,7 +94,7 @@ export function TeamSection({ data, headingAs }: SectionProps<Data>) {
                                     <a
                                         href={`tel:${member.phone.replace(/[^\d+]/g, '')}`}
                                         aria-label={`Call ${member.name}`}
-                                        className="inline-flex size-9 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
+                                        className="inline-flex size-11 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
                                     >
                                         <Phone
                                             className="size-4"
@@ -110,7 +108,7 @@ export function TeamSection({ data, headingAs }: SectionProps<Data>) {
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label={`${member.name} on LinkedIn`}
-                                        className="inline-flex size-9 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
+                                        className="inline-flex size-11 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
                                     >
                                         <SocialIcon
                                             platform="linkedin"

@@ -33,13 +33,15 @@ class CareerController extends Controller
     public function index(): Response
     {
         $settings = CareerSetting::current();
+        $hero = Media::image($settings->getAttribute('hero_image'));
 
         return Inertia::render('public/career', [
+            'page' => ['overlay_header' => $hero !== null],
             'settings' => [
                 'heading' => $settings->getAttribute('heading'),
                 'subtitle' => $settings->getAttribute('subtitle'),
                 'no_openings_message' => $settings->getAttribute('no_openings_message'),
-                'hero' => Media::image($settings->getAttribute('hero_image')),
+                'hero' => $hero,
             ],
             'jobs' => JobPost::query()->open()->latest()->orderByDesc('id')->get()->map(fn (JobPost $job): array => [
                 ...$job->only(['id', 'title', 'department', 'location', 'job_type', 'vacancies', 'experience', 'salary', 'description']),

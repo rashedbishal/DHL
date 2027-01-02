@@ -36,15 +36,19 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
-            fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
-                bunny('Instrument Serif', {
-                    weights: [400],
-                    styles: ['normal', 'italic'],
-                }),
-            ],
+            // Tests must not start the font step: on exit it removes the font
+            // file that a running `vp dev` needs.
+            fonts: process.env.VITEST
+                ? []
+                : [
+                      bunny('Instrument Sans', {
+                          weights: [400, 500, 600],
+                      }),
+                      bunny('Instrument Serif', {
+                          weights: [400],
+                          styles: ['normal', 'italic'],
+                      }),
+                  ],
         }),
         inertia(),
         react({ compiler: true }),

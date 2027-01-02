@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Concerns\SavesContent;
 use App\Http\Controllers\Controller;
 use App\Models\Properties\Project;
 use App\Models\Visual\Carousel;
+use App\Rules\BuildingPhoto;
 use App\Services\FieldLimits;
 use App\Services\ImageOptimizer;
 use App\Support\Field;
@@ -74,7 +75,7 @@ class CarouselController extends Controller
             'property_name' => ['required', 'string', FieldLimits::max('carousel.property_name')],
             'description' => ['required', 'string', FieldLimits::max('carousel.description')],
             'project_id' => ['nullable', 'integer', Rule::exists('projects', 'id')],
-            'image' => ImageOptimizer::rules(),
+            'image' => [...ImageOptimizer::rules(), new BuildingPhoto],
         ]);
 
         $this->attempt(function () use ($request, $slot, $validated): void {

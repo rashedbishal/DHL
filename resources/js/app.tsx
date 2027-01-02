@@ -2,6 +2,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
 import { StrictMode, type ComponentType } from 'react';
 import { lazy, Suspense } from 'react';
+import { FloatingScrollbar } from '@/components/floating-scrollbar';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
@@ -68,6 +69,7 @@ void createInertiaApp({
                 <TooltipProvider delayDuration={0}>
                     <App {...props} />
                     <Toaster />
+                    <FloatingScrollbar />
                 </TooltipProvider>
             </StrictMode>
         );

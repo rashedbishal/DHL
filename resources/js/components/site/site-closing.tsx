@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import heroReference from '@/assets/practice/hero-exterior.webp';
+import { SiteButton } from '@/components/site/site-button';
 import { SmartLink } from '@/components/site/smart-link';
 import { Display, Pill } from '@/components/site/practice-ui';
 import type { SiteData } from '@/types';
@@ -17,7 +18,7 @@ export function SiteClosing({
     site: SiteData;
     eyebrow?: string;
     heading?: ReactNode;
-    text?: string;
+    text?: string | null;
 }) {
     return (
         <section className="practice-closing practice-dark">
@@ -44,7 +45,16 @@ export function SiteClosing({
                     )}
                 </Display>
                 {text && <p className="practice-closing-text">{text}</p>}
-                <Pill href="/contact">Contact us</Pill>
+                <div className="flex flex-wrap gap-3">
+                    <Pill href="/contact">Contact us</Pill>
+                    <SiteButton
+                        href="/properties"
+                        variant="outline-light"
+                        className="bg-night/40"
+                    >
+                        View properties
+                    </SiteButton>
+                </div>
             </div>
             <footer className="practice-closing-footer">
                 <div>

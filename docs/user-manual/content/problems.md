@@ -9,6 +9,7 @@
 | The price is not on the website | The **Price** box is empty. Open the project and type it. See [basic information](#project-basic). |
 | Red words after saving | Something is missing. See [red words](#red-words). |
 | I saved, but the website looks the same | Press **F5** on the website page. Still the same? Check that you saw the message with a tick. |
+| "Building photos must be 3:4 upright" | Crop the photo to 3:4 first. See [how to do it](#building-photos). |
 | My picture is cut at the edges | Its shape is different. See the [sizes](#picture-sizes). |
 | My project is not on the home page | Tick **Mark as featured**. See [here](#project-feature). |
 | The numbers on the home page are wrong | They do not count by themselves. See [Statistics](#statistics). |

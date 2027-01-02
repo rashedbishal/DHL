@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { SmartLink } from './smart-link';
 
 export const siteButton = cva(
-    'group/btn inline-flex items-center justify-center gap-4 rounded-full text-[0.68rem] font-medium tracking-[0.06em] uppercase transition-[background-color,color,border-color,transform] duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ivory disabled:pointer-events-none disabled:opacity-60',
+    'group/btn inline-flex items-center justify-center gap-4 rounded-full text-[0.8rem] font-medium tracking-[0.03em] uppercase transition-[background-color,color,border-color,transform] duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ivory disabled:pointer-events-none disabled:opacity-60',
     {
         variants: {
             variant: {

@@ -1,12 +1,12 @@
 # The About page {#about-page}
 
 ## Change the About page {#about-change}
-@index about page; our story; years badge; managing director photo
+@index about page; our values; icons; our story; years badge; managing director photo
 ![admin](pages-about-1) The top of the page
 
 1. Number **1**: click **About page**.
 2. Numbers **2** and **3**: the big heading and the line below it.
-3. Number **4**: the wide picture under the heading.
+3. Number **4**: the wide picture behind the heading, 1920 × 1080.
 
 ![admin](pages-about-2) Our story
 
@@ -19,12 +19,19 @@
 7. Numbers **9** and **10**: the job title and the name.
 8. Number **11**: a short text about the person.
 9. Number **12**: a photo, 1080 × 1350.
-10. Lower down you can also change **Our values** and the last heading.
-11. Click **Save changes**.
 
-![web](pages-web-about-1) 2: the big heading
+![admin](pages-about-values) Our values: three blocks
+
+10. Number **13**: choose a small drawing (icon) that fits the value.
+11. Numbers **14** and **15**: the value, and one sentence about it.
+12. Lower down you can change the last heading.
+13. Click **Save changes**.
+
+![web](pages-web-about-1) 2: the big heading. 3: the line below it
 
 ![web](pages-web-about-2) 5: Our story, with the badge on the picture
+
+![web](pages-web-values) The three values: 13 the icon, 14 the value, 15 the sentence
 
 ![web](pages-web-about-3) 1: this button opens the Managing Director's message
 

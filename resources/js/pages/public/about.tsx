@@ -1,9 +1,8 @@
 import { usePage } from '@inertiajs/react';
 import { PageHeader } from '@/components/site/page-header';
 import { ResponsiveImage } from '@/components/site/responsive-image';
-import { Label, ParallaxBand } from '@/components/site/practice-ui';
+import { Label } from '@/components/site/practice-ui';
 import { RichHeading } from '@/components/site/rich-heading';
-import { CtaSection } from '@/components/site/sections/cta';
 import { FeaturesSection } from '@/components/site/sections/features';
 import { StatsSection } from '@/components/site/sections/stats';
 import { SiteButton } from '@/components/site/site-button';
@@ -22,13 +21,11 @@ type Props = {
         years_label?: string;
         values_heading?: string;
         values_intro?: string;
-        values?: { title: string; description: string }[];
+        values?: { title: string; description: string; icon?: string }[];
         md_title?: string;
         md_name?: string;
         md_summary?: string;
         md_image: MediaItem | null;
-        cta_heading?: string;
-        cta_text?: string;
     };
     stats: { value: string; label: string }[];
 };
@@ -43,15 +40,10 @@ export default function About({ content, stats }: Props) {
                 eyebrow={content.hero_credentials}
                 intro={content.hero_subtitle}
                 breadcrumbs={seo.breadcrumbs}
+                media={content.hero_image}
             />
-            <ParallaxBand media={content.hero_image} alt={content.hero_title} />
-            <section className="py-20 md:py-28">
-                <div className="container-site">
-                    <Label number="01" className="mb-12 md:mb-20">
-                        Our story
-                    </Label>
-                </div>
-                <div className="container-site grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+            <section className="section-space">
+                <div className="container-site grid items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-20">
                     <div className="practice-reveal">
                         <RichHeading
                             text={content.story_heading}
@@ -92,7 +84,7 @@ export default function About({ content, stats }: Props) {
                     eyebrow: null,
                     heading: null,
                     items: stats,
-                    label: { number: '02', text: 'By the numbers' },
+                    label: 'By the numbers',
                 }}
             />
             <FeaturesSection
@@ -103,16 +95,13 @@ export default function About({ content, stats }: Props) {
                     heading: content.values_heading ?? null,
                     subheading: content.values_intro ?? null,
                     items: content.values ?? [],
-                    label: { number: '03', text: 'Our values' },
                 }}
             />
-            <section className="py-20 md:py-28">
+            <section className="section-space">
                 <div className="container-site">
-                    <Label number="04" className="mb-12 md:mb-20">
-                        Leadership
-                    </Label>
+                    <Label className="mb-8 md:mb-12">Leadership</Label>
                 </div>
-                <div className="container-site grid items-center gap-12 md:grid-cols-[1fr_2fr]">
+                <div className="container-site grid items-center gap-8 sm:grid-cols-[1fr_2fr] md:gap-12">
                     <ResponsiveImage
                         media={content.md_image}
                         placeholderLabel={content.md_name || content.md_title}
@@ -137,21 +126,6 @@ export default function About({ content, stats }: Props) {
                     </div>
                 </div>
             </section>
-            {content.cta_heading && (
-                <CtaSection
-                    headingAs="h2"
-                    isFirst={false}
-                    data={{
-                        heading: content.cta_heading,
-                        body: content.cta_text ?? null,
-                        background_image: null,
-                        primary_cta_label: 'Contact us',
-                        primary_cta_url: '/contact',
-                        secondary_cta_label: null,
-                        secondary_cta_url: null,
-                    }}
-                />
-            )}
         </>
     );
 }

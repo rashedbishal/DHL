@@ -10,7 +10,7 @@
 ![admin](pages-director-form) About the person
 
 3. Numbers **1** and **2**: the name and the job title.
-4. Number **3**: a square photo, 800 × 800.
+4. Number **3**: an upright photo, 1080 × 1350.
 5. Number **4**: the order. `1` shows first.
 6. Number **5**: one short sentence.
 

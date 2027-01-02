@@ -236,47 +236,36 @@ Placeholder values must not remain live.
 
 **Project cover/thumbnail**
 
-- recommended: 1200 x 1600 px
-- ratio: 3:4 portrait
-- format: WebP
-- CMS maximum: 300 KB
-- preferred delivery: 150–300 KB
-- provide no more than necessary cropping around the building
+- shape: exactly 3:4, upright. The CMS refuses any other shape (decided 2027-01-02)
+- recommended: 1500 x 2000 px, at least 1200 x 1600 px
+- format: JPG, PNG or WebP
+- file size: any normal photo; it is made smaller before upload (1 MB limit)
+- show the whole building, with some sky above and some ground below, and no text or logo
 - background and transparent pixels are not required
 
 **Project gallery image**
 
-- recommended: 1920 x 1080 px
-- ratio: 16:9
-- format: WebP
-- CMS maximum: 2048 KB
-- preferred delivery: 300–800 KB
-- original/source image may be larger
-
-**Project gallery portrait**
-
-- recommended: 1080 x 1350 px
-- ratio: 4:5
-- format: WebP
-- CMS maximum: 2048 KB
+- the same rules as the cover: exactly 3:4, upright, 1500 x 2000 px
 
 ### 4.2 Site-wide images
 
+All images may be JPG, PNG or WebP. They are made smaller before upload, so the limit of 1 MB needs no work from you.
+
 | Image type | Recommended dimensions | Ratio | Format | CMS limit |
 |---|---|---|---|---|
-| Home banner | 1920 x 1080 or 2560 x 1080 | 16:9 or 21:9 | WebP | 300 KB |
-| About hero | 1920 x 1080 | 16:9 | JPEG, PNG or WebP | 4096 KB |
-| About story | 1200 x 1000 | 6:5 | JPEG, PNG or WebP | 4096 KB |
-| Career banner | 1920 x 1080 | 16:9 | WebP | 300 KB |
-| Gallery landscape | 1920 x 1080 | 16:9 | WebP | 300 KB |
-| Gallery portrait | 1080 x 1350 | 4:5 | WebP | 300 KB |
-| Media card | 1200 x 630 | 1.91:1 | WebP | 300 KB |
-| Popup | 800 x 800 or 600 x 800 | 1:1 or 3:4 | WebP | 300 KB |
-| Managing Director | 1080 x 1350 | 4:5 | WebP | 300 KB |
-| Director | 800 x 800 | 1:1 | WebP | 300 KB |
-| Testimonial | 400 x 400 | 1:1 | WebP | 300 KB |
+| Home banner | 1500 x 2000 | Exactly 3:4, upright | JPG, PNG or WebP | 1 MB |
+| About hero | 1920 x 1080 | 16:9 | JPG, PNG or WebP | 1 MB |
+| About story | 1200 x 1000 | 6:5 | JPG, PNG or WebP | 1 MB |
+| Career banner | 1920 x 1080 | 16:9 | JPG, PNG or WebP | 1 MB |
+| Gallery landscape | 1920 x 1080 | 16:9 | JPG, PNG or WebP | 1 MB |
+| Gallery portrait | 1080 x 1350 | 4:5 | JPG, PNG or WebP | 1 MB |
+| Media card | 1200 x 630 | 1.91:1 | JPG, PNG or WebP | 1 MB |
+| Popup | 800 x 800 or 600 x 800 | 1:1 or 3:4 | JPG, PNG or WebP | 1 MB |
+| Managing Director | 1080 x 1350 | 4:5 | JPG, PNG or WebP | 1 MB |
+| Director | 1080 x 1350 | 4:5 | JPG, PNG or WebP | 1 MB |
+| Testimonial | 400 x 400 | 1:1 | JPG, PNG or WebP | 1 MB |
 
-The CMS normally rejects formats other than WebP for these fixed-content slots. About images also accept JPEG and PNG.
+Videos for the Gallery page: MP4 (best), MOV or AVI, up to 10 MB.
 
 ### 4.3 Floor plans
 

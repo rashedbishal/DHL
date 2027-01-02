@@ -42,7 +42,7 @@ export function SiteBreadcrumbs({
                             ) : (
                                 <Link
                                     href={item.url}
-                                    className="hover:underline"
+                                    className="inline-block py-1.5 hover:underline"
                                 >
                                     {item.name}
                                 </Link>

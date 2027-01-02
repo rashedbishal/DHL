@@ -1,11 +1,18 @@
 import { router, usePage } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import type { Swiper as SwiperInstance } from 'swiper';
+import { A11y, Autoplay, EffectCreative } from 'swiper/modules';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import 'swiper/css';
+import 'swiper/css/effect-creative';
 import { Display, Label, Pill } from '@/components/site/practice-ui';
 import { ProjectCard } from '@/components/site/project-card';
 import { SiteClosing } from '@/components/site/site-closing';
+import { PauseButton, SliderControls } from '@/components/site/slider-controls';
+import { StatsGrid } from '@/components/site/sections/stats';
 import { SmartLink } from '@/components/site/smart-link';
 import { ThemeSelect } from '@/components/site/theme-select';
+import { useSlider } from '@/hooks/use-slider';
 import type {
     MediaItem,
     ProjectCard as ProjectCardData,
@@ -17,6 +24,8 @@ import wellnessReference from '@/assets/practice/wellness.webp';
 import interiorReference from '@/assets/practice/interior-composite.webp';
 
 const HERO_INTERVAL_MS = 6000;
+const PROJECT_INTERVAL_MS = 4500;
+const TESTIMONIAL_INTERVAL_MS = 6500;
 
 type Slide = {
     id: number;
@@ -79,30 +88,55 @@ function Image({
 }
 
 function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
-    const [active, setActive] = useState(0);
-    const [paused, setPaused] = useState(false);
-    const current = slides[active];
+    const slider = useSlider();
+    const steps = useRef<HTMLDivElement>(null);
+    const many = slides.length > 1;
     // One picture per banner; the built-in one only stands in when there is none.
     const pictures = slides.length
-        ? slides.map((slide) => slide.image?.url ?? heroReference)
-        : [heroReference];
+        ? slides.map((slide) => ({
+              url: slide.image?.url ?? heroReference,
+              alt: slide.title,
+          }))
+        : [{ url: heroReference, alt: '' }];
+
+    // Written straight to the page: this runs on every frame.
+    const showProgress = (_: SwiperInstance, _ms: number, left: number) =>
+        steps.current?.style.setProperty('--done', String(1 - left));
 
     return (
-        <section className="practice-hero practice-dark">
+        <section className="practice-hero practice-dark" ref={slider.frame}>
             <div className="photo-split container-site">
-                <div className="photo-split-photo">
+                <Swiper
+                    {...slider.props}
+                    className="photo-split-photo"
+                    modules={[A11y, Autoplay, EffectCreative]}
+                    speed={slider.still ? 0 : 1200}
+                    effect="creative"
+                    creativeEffect={{
+                        prev: { translate: ['-30%', 0, -1], shadow: true },
+                        next: { translate: ['100%', 0, 0] },
+                    }}
+                    loop={many}
+                    enabled={many}
+                    autoplay={{
+                        delay: HERO_INTERVAL_MS,
+                        disableOnInteraction: false,
+                    }}
+                    onAutoplayTimeLeft={showProgress}
+                >
                     {pictures.map((picture, index) => (
-                        <img
-                            key={index}
-                            src={picture}
-                            alt={slides[index]?.title ?? ''}
-                            aria-hidden={index !== active}
-                            loading={index === 0 ? 'eager' : 'lazy'}
-                            fetchPriority={index === 0 ? 'high' : 'low'}
-                            className={`practice-hero-photo h-full w-full object-cover object-[50%_30%] ${index === active ? 'is-active' : ''}`}
-                        />
+                        <SwiperSlide key={index} className="bg-band">
+                            <img
+                                src={picture.url}
+                                alt={picture.alt}
+                                draggable={false}
+                                loading={index === 0 ? 'eager' : 'lazy'}
+                                fetchPriority={index === 0 ? 'high' : 'low'}
+                                className="practice-hero-photo h-full w-full object-cover object-[50%_30%]"
+                            />
+                        </SwiperSlide>
                     ))}
-                </div>
+                </Swiper>
                 <div className="practice-hero-reveal min-w-0">
                     <h1>{headline || 'Homes built to last'}</h1>
                     {/* As tall as the longest banner text, so nothing jumps. */}
@@ -110,34 +144,30 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
                         {slides.map((slide, index) => (
                             <div
                                 key={slide.id}
-                                className={`col-start-1 row-start-1 ${index === active ? '' : 'invisible'}`}
+                                className={`practice-hero-text ${index === slider.index ? 'is-active' : ''}`}
                             >
                                 {slide.url ? (
                                     <SmartLink
                                         href={slide.url}
-                                        className="text-lg underline decoration-ivory/40 underline-offset-[6px] hover:decoration-ivory md:text-xl"
+                                        className="inline-block py-1 text-lg underline decoration-ivory/40 underline-offset-[6px] hover:decoration-ivory md:text-xl"
                                     >
                                         {slide.title}
                                     </SmartLink>
                                 ) : (
-                                    <p className="text-lg md:text-xl">
+                                    <p className="py-1 text-lg md:text-xl">
                                         {slide.title}
                                     </p>
                                 )}
-                                <p className="mt-3 max-w-md leading-relaxed text-ivory/75">
+                                <p className="mt-2 max-w-md leading-relaxed text-ivory/75">
                                     {slide.description}
                                 </p>
                             </div>
                         ))}
                     </div>
-                    {slides.length > 1 && (
+                    {many && (
                         <div
-                            className={`practice-hero-steps mt-4 md:mt-8 ${paused ? 'is-paused' : ''}`}
-                            style={
-                                {
-                                    '--hero-interval': `${HERO_INTERVAL_MS}ms`,
-                                } as React.CSSProperties
-                            }
+                            ref={steps}
+                            className="practice-hero-steps mt-4 md:mt-8"
                         >
                             {slides.map((slide, index) => (
                                 <button
@@ -145,45 +175,27 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
                                     type="button"
                                     className="step"
                                     aria-label={`Show ${slide.title}`}
-                                    aria-current={active === index}
-                                    onClick={() => setActive(index)}
+                                    aria-current={slider.index === index}
+                                    onClick={() =>
+                                        slider.swiper?.slideToLoop(index)
+                                    }
                                 >
                                     <span>
                                         <i
                                             className={
-                                                index < active ? 'is-done' : ''
+                                                index < slider.index
+                                                    ? 'is-done'
+                                                    : ''
                                             }
-                                            onAnimationEnd={() => {
-                                                if (slide === current)
-                                                    setActive(
-                                                        (index + 1) %
-                                                            slides.length,
-                                                    );
-                                            }}
                                         />
                                     </span>
                                 </button>
                             ))}
-                            <button
-                                type="button"
-                                className="pause inline-flex size-11 cursor-pointer items-center justify-center"
-                                aria-label={
-                                    paused ? 'Play banners' : 'Pause banners'
-                                }
-                                onClick={() => setPaused(!paused)}
-                            >
-                                {paused ? (
-                                    <Play
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                ) : (
-                                    <Pause
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                )}
-                            </button>
+                            <PauseButton
+                                slider={slider}
+                                what="banners"
+                                className="ml-2"
+                            />
                         </div>
                     )}
                 </div>
@@ -192,215 +204,147 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
     );
 }
 
-/** A row that scrolls by swipe, wheel, keyboard or the arrows. */
+/** More projects than fit in one row. */
+const MOST_IN_VIEW = 3;
+
 function ProjectsSlider({ projects }: { projects: ProjectCardData[] }) {
-    const rowRef = useRef<HTMLUListElement>(null);
-    const [view, setView] = useState({ first: 0, count: projects.length });
-
-    useEffect(() => {
-        const row = rowRef.current;
-        if (!row) return;
-
-        const update = () => {
-            const [one, two] = row.children as unknown as HTMLElement[];
-            const step = two ? two.offsetLeft - one.offsetLeft : 0;
-            const count = step ? Math.round(row.clientWidth / step) : 1;
-            const first = step ? Math.round(row.scrollLeft / step) : 0;
-            setView((old) =>
-                old.first === first && old.count === count
-                    ? old
-                    : { first, count },
-            );
-        };
-
-        update();
-        row.addEventListener('scroll', update, { passive: true });
-        const observer = new ResizeObserver(update);
-        observer.observe(row);
-
-        return () => {
-            row.removeEventListener('scroll', update);
-            observer.disconnect();
-        };
-    }, [projects.length]);
+    const slider = useSlider();
 
     if (!projects.length) return null;
 
-    const last = Math.min(view.first + view.count, projects.length);
-    const move = (direction: number) => {
-        const row = rowRef.current;
-        row?.scrollBy({ left: direction * row.clientWidth });
-    };
-    const arrow =
-        'inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-ivory/40 transition-colors hover:bg-ivory hover:text-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory disabled:pointer-events-none disabled:opacity-35';
-
     return (
-        <div className="mt-10 md:mt-16">
-            <ul
-                ref={rowRef}
-                className="grid snap-x snap-mandatory [scrollbar-width:none] auto-cols-[calc((100%-0.75rem)/2)] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth md:auto-cols-[calc((100%-1.5rem)/2)] md:gap-6 lg:auto-cols-[calc((100%-3rem)/3)]"
+        <div ref={slider.frame} className="mt-8 md:mt-12">
+            <Swiper
+                {...slider.props}
+                className="practice-projects"
+                modules={[A11y, Autoplay]}
+                slidesPerView={2}
+                spaceBetween={12}
+                breakpoints={{
+                    768: { slidesPerView: 2, spaceBetween: 24 },
+                    1024: { slidesPerView: MOST_IN_VIEW, spaceBetween: 24 },
+                }}
+                // An endless row needs a card waiting outside the frame.
+                loop={projects.length > MOST_IN_VIEW}
+                rewind={projects.length <= MOST_IN_VIEW}
+                autoplay={{
+                    delay: PROJECT_INTERVAL_MS,
+                    disableOnInteraction: false,
+                    pauseOnMouseEnter: true,
+                }}
             >
                 {projects.map((project) => (
-                    <li key={project.id} className="snap-start">
+                    <SwiperSlide key={project.id}>
                         <ProjectCard project={project} />
-                    </li>
+                    </SwiperSlide>
                 ))}
-            </ul>
-            {projects.length > view.count && (
-                <div className="mt-5 flex items-center justify-end gap-3">
-                    <span className="mr-2 text-sm text-ivory/70 tabular-nums">
-                        {view.first + 1}–{last} of {projects.length}
-                    </span>
-                    <button
-                        type="button"
-                        className={arrow}
-                        onClick={() => move(-1)}
-                        disabled={view.first === 0}
-                        aria-label="Previous projects"
-                    >
-                        <ArrowLeft className="size-5" aria-hidden="true" />
-                    </button>
-                    <button
-                        type="button"
-                        className={arrow}
-                        onClick={() => move(1)}
-                        disabled={last === projects.length}
-                        aria-label="Next projects"
-                    >
-                        <ArrowRight className="size-5" aria-hidden="true" />
-                    </button>
-                </div>
+            </Swiper>
+            {projects.length > 1 && (
+                <SliderControls
+                    slider={slider}
+                    what="projects"
+                    count={projects.length}
+                    // Nothing to slide when every card already fits.
+                    className={`mt-5 ${projects.length <= 2 ? 'hidden' : projects.length <= MOST_IN_VIEW ? 'lg:hidden' : ''}`}
+                />
             )}
         </div>
     );
 }
 
-const TESTIMONIAL_INTERVAL_MS = 6500;
-/** Cards rendered either side of the centre; the outer ones sit hidden. */
-const TESTIMONIAL_REACH = 3;
+/** An endless row with a card on each side needs at least this many. */
+const TESTIMONIALS_IN_ROW = 8;
 
-function TestimonialsSlider({
-    testimonials,
+function TestimonialCard({
+    testimonial,
 }: {
-    testimonials: Props['testimonials'];
+    testimonial: Props['testimonials'][number];
 }) {
-    // `position` only ever counts up or down; the card at the centre is
-    // testimonials[position mod n]. That keeps the loop endless, because the
-    // card leaving on one side is a fresh element re-entering on the other.
-    const [position, setPosition] = useState(0);
-    const [paused, setPaused] = useState(false);
-    const count = testimonials.length;
-    const loops = count >= 3;
-
-    useEffect(() => {
-        if (
-            !loops ||
-            paused ||
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        )
-            return;
-        const timer = window.setTimeout(
-            () => setPosition((value) => value + 1),
-            TESTIMONIAL_INTERVAL_MS,
-        );
-        return () => window.clearTimeout(timer);
-    }, [loops, paused, position]);
-
-    if (!count) return null;
-
-    const card = (testimonial: Props['testimonials'][number]) => (
-        <>
+    return (
+        <figure className="practice-testimonial-card">
             <blockquote>“{testimonial.quote}”</blockquote>
             <figcaption>
                 {testimonial.photo && (
-                    <img src={testimonial.photo.url} alt="" loading="lazy" />
+                    <img
+                        src={testimonial.photo.url}
+                        alt=""
+                        width={52}
+                        height={52}
+                        loading="lazy"
+                        draggable={false}
+                    />
                 )}
                 <strong>{testimonial.author_name}</strong>
                 {testimonial.author_title && (
                     <span>{testimonial.author_title}</span>
                 )}
             </figcaption>
-        </>
+        </figure>
     );
-    const center = ((position % count) + count) % count;
+}
+
+function Testimonials({
+    testimonials,
+}: {
+    testimonials: Props['testimonials'];
+}) {
+    const slider = useSlider();
+    const count = testimonials.length;
+
+    if (!count) return null;
+
+    const copies = Math.ceil(TESTIMONIALS_IN_ROW / count);
 
     return (
-        <section
-            className="practice-testimonial"
-            onPointerEnter={(event) => setPaused(event.pointerType === 'mouse')}
-            onPointerLeave={() => setPaused(false)}
-            onFocus={() => setPaused(true)}
-            onBlur={() => setPaused(false)}
-        >
+        <section className="practice-testimonial" ref={slider.frame}>
             <div className="practice-shell">
-                <p className="practice-eyebrow">What our clients say</p>
-                {loops ? (
-                    <div className="practice-testimonial-viewport">
-                        <div className="practice-testimonial-track">
-                            {Array.from(
-                                { length: TESTIMONIAL_REACH * 2 + 1 },
-                                (_, slot) => {
-                                    const offset = slot - TESTIMONIAL_REACH;
-                                    const index = position + offset;
-                                    const testimonial =
-                                        testimonials[
-                                            ((index % count) + count) % count
-                                        ];
-                                    return (
-                                        <figure
-                                            className="practice-testimonial-card"
-                                            key={index}
-                                            data-offset={Math.min(
-                                                Math.abs(offset),
-                                                2,
-                                            )}
-                                            aria-hidden={offset !== 0}
-                                            style={
-                                                {
-                                                    '--offset': offset,
-                                                } as React.CSSProperties
-                                            }
-                                        >
-                                            {card(testimonial)}
-                                        </figure>
-                                    );
-                                },
-                            )}
-                        </div>
-                    </div>
-                ) : (
-                    <div className="practice-testimonial-static">
+                <h2 className="practice-label">What our clients say</h2>
+                {count < 3 ? (
+                    <div className="mt-8 grid gap-4 md:grid-cols-2">
                         {testimonials.map((testimonial) => (
-                            <figure
-                                className="practice-testimonial-card"
+                            <TestimonialCard
                                 key={testimonial.id}
-                            >
-                                {card(testimonial)}
-                            </figure>
+                                testimonial={testimonial}
+                            />
                         ))}
                     </div>
-                )}
-                {loops && (
-                    <div className="practice-testimonial-controls">
-                        <button
-                            type="button"
-                            onClick={() => setPosition((value) => value - 1)}
-                            aria-label="Previous testimonial"
+                ) : (
+                    <>
+                        <Swiper
+                            {...slider.props}
+                            className="practice-testimonials"
+                            modules={[A11y, Autoplay]}
+                            centeredSlides
+                            slideToClickedSlide
+                            loop
+                            slidesPerView={1}
+                            spaceBetween={16}
+                            breakpoints={{ 800: { slidesPerView: 3 } }}
+                            autoplay={{
+                                delay: TESTIMONIAL_INTERVAL_MS,
+                                disableOnInteraction: false,
+                                pauseOnMouseEnter: true,
+                            }}
                         >
-                            ←
-                        </button>
-                        <span>
-                            {String(center + 1).padStart(2, '0')} /{' '}
-                            {String(count).padStart(2, '0')}
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => setPosition((value) => value + 1)}
-                            aria-label="Next testimonial"
-                        >
-                            →
-                        </button>
-                    </div>
+                            {Array.from(
+                                { length: copies * count },
+                                (_, slide) => (
+                                    <SwiperSlide key={slide}>
+                                        <TestimonialCard
+                                            testimonial={
+                                                testimonials[slide % count]
+                                            }
+                                        />
+                                    </SwiperSlide>
+                                ),
+                            )}
+                        </Swiper>
+                        <SliderControls
+                            slider={slider}
+                            what="testimonials"
+                            count={count}
+                        />
+                    </>
                 )}
             </div>
         </section>
@@ -423,7 +367,7 @@ function Search({ search }: { search: SearchData }) {
     return (
         <section className="practice-search">
             <div className="practice-shell">
-                <Label number="02">Find your next place</Label>
+                <Label>Find your next place</Label>
                 <form onSubmit={submit}>
                     <label>
                         <span>Location</span>
@@ -448,7 +392,7 @@ function Search({ search }: { search: SearchData }) {
                         />
                     </label>
                     <button type="submit">
-                        Search <span>↗</span>
+                        Search <span aria-hidden="true">↗</span>
                     </button>
                 </form>
             </div>
@@ -519,16 +463,20 @@ export default function Home({
             <Search search={search} />
             <section className="practice-section practice-statement">
                 <div className="practice-shell">
-                    <Label number="03">About us</Label>
+                    <Label>About us</Label>
                     <div className="practice-statement-grid">
                         <Display className="practice-reveal">
-                            {about.heading || 'Timeless'}
-                            <br />
-                            <em>design.</em>
-                            <br />
-                            Built for
-                            <br />
-                            living.
+                            {about.heading || (
+                                <>
+                                    Timeless
+                                    <br />
+                                    <em>design.</em>
+                                    <br />
+                                    Built for
+                                    <br />
+                                    living.
+                                </>
+                            )}
                         </Display>
                         <Image
                             media={null}
@@ -546,43 +494,21 @@ export default function Home({
                     </div>
                 </div>
             </section>
-            <section className="practice-section practice-stats">
+            <section className="practice-section">
                 <div className="practice-shell">
-                    <Label number="04">By the numbers</Label>
-                    <div className="practice-stats-field">
-                        {statItems.slice(0, 4).map((item, index) => {
-                            const numeric = Number(
-                                item.value.replace(/[^0-9.]/g, ''),
-                            );
-                            return (
-                                <div
-                                    className={`practice-stat practice-stat-${index + 1} practice-reveal`}
-                                    key={`${item.value}-${item.label}`}
-                                >
-                                    <strong>
-                                        <span
-                                            className="practice-count"
-                                            data-target={numeric}
-                                        >
-                                            {numeric || item.value}
-                                        </span>
-                                    </strong>
-                                    <small>{item.label}</small>
-                                </div>
-                            );
-                        })}
-                    </div>
+                    <Label>By the numbers</Label>
+                    <StatsGrid
+                        items={statItems.slice(0, 4)}
+                        className="mt-8 md:mt-12"
+                    />
                 </div>
             </section>
             <section className="practice-section practice-residences">
                 <div className="practice-shell">
-                    <Label number="05">Featured projects</Label>
-                    <div className="practice-residence-heading practice-reveal">
-                        <span>Our collection</span>
+                    <Label>Featured projects</Label>
+                    <div className="practice-reveal pt-8 md:pt-12">
                         <Display>
-                            Spaces with
-                            <br />
-                            <em>point of view.</em>
+                            Spaces with <em>point of view.</em>
                         </Display>
                     </div>
                     <ProjectsSlider projects={featured} />
@@ -590,36 +516,30 @@ export default function Home({
             </section>
             <section className="practice-section practice-vision">
                 <div className="practice-shell">
-                    <Label number="06">
-                        {about.why_heading || 'A way of living'}
-                    </Label>
-                    <div className="practice-vision-stage practice-vision-expand">
-                        <Image
-                            media={null}
-                            fallback={livingReference}
-                            alt="Light-filled living space"
-                            className="practice-parallax"
-                        />
-                        <div className="practice-vision-copy practice-reveal">
-                            <Display>
-                                A vision of
-                                <br />
-                                <em>inspired</em>
-                                <br />
-                                living.
-                            </Display>
-                            <p>
-                                {about.why_text ||
-                                    'Every detail is composed to make room for what matters: light, movement, connection, and stillness.'}
-                            </p>
-                            <Pill href="/services">Explore our services</Pill>
-                        </div>
+                    <Label>{about.why_heading || 'A way of living'}</Label>
+                </div>
+                <div className="practice-vision-stage practice-vision-expand">
+                    <Image
+                        media={null}
+                        fallback={livingReference}
+                        alt="Light-filled living space"
+                        className="practice-parallax"
+                    />
+                    <div className="practice-vision-copy practice-reveal">
+                        <Display>
+                            A vision of <em>inspired</em> living.
+                        </Display>
+                        <p>
+                            {about.why_text ||
+                                'Every detail is composed to make room for what matters: light, movement, connection, and stillness.'}
+                        </p>
+                        <Pill href="/services">Explore our services</Pill>
                     </div>
                 </div>
             </section>
             <section className="practice-section practice-wellness">
                 <div className="practice-shell">
-                    <Label number="07">Considered in every detail</Label>
+                    <Label>Considered in every detail</Label>
                     <div className="practice-wellness-grid">
                         <div className="practice-wellness-copy practice-reveal">
                             <Display>
@@ -658,28 +578,29 @@ export default function Home({
             </section>
             <section className="practice-section practice-mosaic">
                 <div className="practice-shell">
-                    <Label number="08">The difference is in the detail</Label>
+                    <Label>The difference is in the detail</Label>
                     <div className="practice-mosaic-stage">
                         <img
                             src={interiorReference}
                             alt="Residential interior"
                             loading="lazy"
                         />
-                        <div className="practice-mosaic-overlay" />
-                        {featureItems.map((item, index) => (
-                            <article
-                                className={`practice-mosaic-card practice-card-${index + 1} practice-reveal`}
-                                key={`${item.title}-${index}`}
-                            >
-                                <b>{item.stat || `0${index + 1}`}</b>
-                                <h3>{item.title}</h3>
-                                <p>{item.description}</p>
-                            </article>
-                        ))}
+                        <div className="practice-mosaic-cards">
+                            {featureItems.map((item, index) => (
+                                <article
+                                    className="practice-reveal"
+                                    key={`${item.title}-${index}`}
+                                >
+                                    <b>{item.stat || `0${index + 1}`}</b>
+                                    <h3>{item.title}</h3>
+                                    <p>{item.description}</p>
+                                </article>
+                            ))}
+                        </div>
                     </div>
                 </div>
             </section>
-            <TestimonialsSlider testimonials={testimonials} />
+            <Testimonials testimonials={testimonials} />
             <SiteClosing
                 site={site}
                 eyebrow={about.cta_heading ? 'Let’s work together' : undefined}
