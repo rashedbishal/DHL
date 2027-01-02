@@ -145,19 +145,15 @@ export function usePracticeMotion(
                     '.practice-parallax, .practice-vision-stage .practice-media',
                 )
                 .forEach((image) => {
-                    // The hero is already on screen at scroll 0, so it starts
-                    // centred and only travels up; other images travel both
-                    // ways around their centre while their section crosses.
-                    const inHero = Boolean(image.closest('.practice-hero'));
                     gsap.fromTo(
                         image,
-                        { yPercent: inHero ? 0 : PARALLAX_TRAVEL },
+                        { yPercent: PARALLAX_TRAVEL },
                         {
                             yPercent: -PARALLAX_TRAVEL,
                             ease: 'none',
                             scrollTrigger: {
                                 trigger: image.closest('section, header'),
-                                start: inHero ? 'top top' : 'top bottom',
+                                start: 'top bottom',
                                 end: 'bottom top',
                                 scrub: true,
                                 invalidateOnRefresh: true,

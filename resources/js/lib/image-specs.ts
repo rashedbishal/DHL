@@ -11,14 +11,16 @@ export type ImageSpec = {
     where: string;
 };
 
+/** Every building photo is shown in one shape: --aspect-photo in app.css. */
+const PHOTO = { name: '3:4 portrait', width: 1500, height: 2000 };
 const WIDE = { name: '16:9', width: 1920, height: 1080 };
 
 /** The recommended size of every admin image upload. */
 export const IMAGE_SPECS = {
     projectGallery: {
-        shapes: [WIDE],
-        fit: 'blur',
-        where: "in the project page's main photo",
+        shapes: [PHOTO],
+        fit: 'cover',
+        where: 'on the project page',
     },
     projectThumbnail: {
         shapes: [{ name: '3:4 portrait', width: 1200, height: 1600 }],
@@ -35,7 +37,7 @@ export const IMAGE_SPECS = {
         where: 'in the floor plan viewer',
     },
     carousel: {
-        shapes: [WIDE, { name: '21:9', width: 2560, height: 1080 }],
+        shapes: [PHOTO],
         fit: 'cover',
         where: 'in the home page banner',
     },

@@ -1,19 +1,22 @@
 import { router, usePage } from '@inertiajs/react';
-import gsap from 'gsap';
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Display, Label, Pill } from '@/components/site/practice-ui';
+import { ProjectCard } from '@/components/site/project-card';
 import { SiteClosing } from '@/components/site/site-closing';
 import { SmartLink } from '@/components/site/smart-link';
 import { ThemeSelect } from '@/components/site/theme-select';
-import type { MediaItem, ProjectCard, SiteData } from '@/types';
+import type {
+    MediaItem,
+    ProjectCard as ProjectCardData,
+    SiteData,
+} from '@/types';
 import heroReference from '@/assets/practice/hero-exterior.webp';
 import livingReference from '@/assets/practice/living-room.webp';
 import wellnessReference from '@/assets/practice/wellness.webp';
 import interiorReference from '@/assets/practice/interior-composite.webp';
 
 const HERO_INTERVAL_MS = 6000;
-/** Final zoom of a hero slide's slow push-in (starts at 1). */
-const HERO_ZOOM_TO = 1.08;
 
 type Slide = {
     id: number;
@@ -32,7 +35,7 @@ type Props = {
     headline: string;
     slides: Slide[];
     search: SearchData;
-    featured: ProjectCard[];
+    featured: ProjectCardData[];
     about: {
         heading?: string;
         intro?: string;
@@ -66,294 +69,208 @@ function Image({
 }) {
     return (
         <div className={`practice-media ${className}`}>
-            <img src={media?.url ?? fallback} alt={media?.alt ?? alt} />
+            <img
+                src={media?.url ?? fallback}
+                alt={media?.alt ?? alt}
+                loading="lazy"
+            />
         </div>
     );
 }
 
-function useCarouselMetrics(
-    viewportRef: React.RefObject<HTMLDivElement | null>,
-) {
-    const [metrics, setMetrics] = useState({ visible: 3, step: 0 });
-
-    useEffect(() => {
-        const viewport = viewportRef.current;
-        if (!viewport) return;
-
-        const update = () => {
-            const visible = window.innerWidth < 800 ? 1 : 3;
-            const gap = window.innerWidth < 800 ? 0 : 16;
-            const cardWidth =
-                (viewport.clientWidth - gap * (visible - 1)) / visible;
-            setMetrics({ visible, step: cardWidth + gap });
-        };
-
-        update();
-        const observer = new ResizeObserver(update);
-        observer.observe(viewport);
-        return () => observer.disconnect();
-    }, [viewportRef]);
-
-    return metrics;
-}
-
 function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
     const [active, setActive] = useState(0);
-    const heroRef = useRef<HTMLElement>(null);
+    const [paused, setPaused] = useState(false);
     const current = slides[active];
-    const references = [
-        heroReference,
-        livingReference,
-        wellnessReference,
-        interiorReference,
-    ];
-    // One picture per banner; the built-in ones only stand in for a missing upload.
-    const pictures = (slides.length ? slides : references.slice(0, 1)).map(
-        (slide, index) =>
-            (typeof slide === 'string' ? null : slide.image?.url) ??
-            references[index % references.length],
-    );
-    useEffect(() => {
-        if (
-            !heroRef.current ||
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        )
-            return;
-        const images = heroRef.current.querySelectorAll<HTMLElement>(
-            '.practice-hero-image',
-        );
-        const activeImage = heroRef.current.querySelector<HTMLElement>(
-            '.practice-hero-image.is-active',
-        );
-        if (!activeImage) return;
-        gsap.killTweensOf(images, 'opacity,scale');
-        gsap.set(images, { clearProps: 'opacity,scale' });
-        gsap.set(images, { opacity: 0, scale: 1.04 });
-        const tween = gsap.to(activeImage, {
-            opacity: 1,
-            scale: 1.02,
-            duration: 1.4,
-            ease: 'power3.out',
-        });
-        // A slow push-in over the slide's whole duration. It runs on an inner
-        // layer (via --zoom), so it stacks with the entrance scale and the
-        // parallax on the outer layer instead of fighting them. The leaving
-        // slide keeps its last zoom while it fades out.
-        const zoom = gsap.fromTo(
-            activeImage.firstElementChild,
-            { '--zoom': 1 },
-            {
-                '--zoom': HERO_ZOOM_TO,
-                duration: HERO_INTERVAL_MS / 1000,
-                ease: 'none',
-            },
-        );
-        return () => {
-            tween.kill();
-            zoom.kill();
-            gsap.killTweensOf(images, 'opacity,scale');
-            gsap.set(images, { clearProps: 'opacity,scale' });
-        };
-    }, [active]);
+    // One picture per banner; the built-in one only stands in when there is none.
+    const pictures = slides.length
+        ? slides.map((slide) => slide.image?.url ?? heroReference)
+        : [heroReference];
+
     return (
-        <section ref={heroRef} className="practice-hero practice-dark">
-            <div className="practice-hero-images" aria-hidden="true">
-                {pictures.map((picture, index) => (
-                    <div
-                        className={`practice-hero-image practice-parallax ${index === active ? 'is-active' : ''}`}
-                        key={index}
-                    >
-                        <div
-                            className="practice-hero-zoom"
-                            style={{ backgroundImage: `url("${picture}")` }}
+        <section className="practice-hero practice-dark">
+            <div className="photo-split container-site">
+                <div className="photo-split-photo">
+                    {pictures.map((picture, index) => (
+                        <img
+                            key={index}
+                            src={picture}
+                            alt={slides[index]?.title ?? ''}
+                            aria-hidden={index !== active}
+                            loading={index === 0 ? 'eager' : 'lazy'}
+                            fetchPriority={index === 0 ? 'high' : 'low'}
+                            className={`practice-hero-photo h-full w-full object-cover object-[50%_30%] ${index === active ? 'is-active' : ''}`}
                         />
+                    ))}
+                </div>
+                <div className="practice-hero-reveal min-w-0">
+                    <h1>{headline || 'Homes built to last'}</h1>
+                    {/* As tall as the longest banner text, so nothing jumps. */}
+                    <div className="mt-6 grid md:mt-10">
+                        {slides.map((slide, index) => (
+                            <div
+                                key={slide.id}
+                                className={`col-start-1 row-start-1 ${index === active ? '' : 'invisible'}`}
+                            >
+                                {slide.url ? (
+                                    <SmartLink
+                                        href={slide.url}
+                                        className="text-lg underline decoration-ivory/40 underline-offset-[6px] hover:decoration-ivory md:text-xl"
+                                    >
+                                        {slide.title}
+                                    </SmartLink>
+                                ) : (
+                                    <p className="text-lg md:text-xl">
+                                        {slide.title}
+                                    </p>
+                                )}
+                                <p className="mt-3 max-w-md leading-relaxed text-ivory/75">
+                                    {slide.description}
+                                </p>
+                            </div>
+                        ))}
                     </div>
-                ))}
-            </div>
-            <div className="practice-shade" />
-            <div className="practice-hero-copy practice-hero-reveal">
-                <p>
-                    Places for <em>modern</em> living
-                </p>
-                <h1>{headline || 'Homes built to last'}</h1>
-                <div>
-                    <span>
-                        {current?.description ??
-                            'Thoughtfully designed residences'}
-                    </span>
-                    {current?.url ? (
-                        <SmartLink href={current.url}>
-                            {current.title} ↗
-                        </SmartLink>
-                    ) : (
-                        <span>
-                            {current?.title ?? 'Properties / Bangladesh'}
-                        </span>
+                    {slides.length > 1 && (
+                        <div
+                            className={`practice-hero-steps mt-4 md:mt-8 ${paused ? 'is-paused' : ''}`}
+                            style={
+                                {
+                                    '--hero-interval': `${HERO_INTERVAL_MS}ms`,
+                                } as React.CSSProperties
+                            }
+                        >
+                            {slides.map((slide, index) => (
+                                <button
+                                    key={slide.id}
+                                    type="button"
+                                    className="step"
+                                    aria-label={`Show ${slide.title}`}
+                                    aria-current={active === index}
+                                    onClick={() => setActive(index)}
+                                >
+                                    <span>
+                                        <i
+                                            className={
+                                                index < active ? 'is-done' : ''
+                                            }
+                                            onAnimationEnd={() => {
+                                                if (slide === current)
+                                                    setActive(
+                                                        (index + 1) %
+                                                            slides.length,
+                                                    );
+                                            }}
+                                        />
+                                    </span>
+                                </button>
+                            ))}
+                            <button
+                                type="button"
+                                className="pause inline-flex size-11 cursor-pointer items-center justify-center"
+                                aria-label={
+                                    paused ? 'Play banners' : 'Pause banners'
+                                }
+                                onClick={() => setPaused(!paused)}
+                            >
+                                {paused ? (
+                                    <Play
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                ) : (
+                                    <Pause
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                )}
+                            </button>
+                        </div>
                     )}
                 </div>
             </div>
-            <div className="practice-hero-bottom">
-                <span className="practice-scroll-line" />
-                Scroll to explore
-            </div>
-            {slides.length > 1 && (
-                <div
-                    className="practice-hero-dots"
-                    style={
-                        {
-                            '--hero-interval': `${HERO_INTERVAL_MS}ms`,
-                        } as React.CSSProperties
-                    }
-                >
-                    {slides.map((slide, index) => (
-                        <button
-                            key={slide.id}
-                            type="button"
-                            aria-label={`Show ${slide.title}`}
-                            aria-current={active === index}
-                            onClick={() => setActive(index)}
-                        >
-                            <i
-                                className={index < active ? 'is-done' : ''}
-                                onAnimationEnd={() => {
-                                    if (index === active)
-                                        setActive(
-                                            (value) =>
-                                                (value + 1) % slides.length,
-                                        );
-                                }}
-                            />
-                        </button>
-                    ))}
-                </div>
-            )}
         </section>
     );
 }
 
-function ProjectsSlider({ projects }: { projects: ProjectCard[] }) {
-    const [active, setActive] = useState(0);
-    const pointerStart = useRef<number | null>(null);
-    const viewportRef = useRef<HTMLDivElement>(null);
-    const { visible, step } = useCarouselMetrics(viewportRef);
-    const projectImages = [
-        interiorReference,
-        livingReference,
-        wellnessReference,
-        heroReference,
-    ];
+/** A row that scrolls by swipe, wheel, keyboard or the arrows. */
+function ProjectsSlider({ projects }: { projects: ProjectCardData[] }) {
+    const rowRef = useRef<HTMLUListElement>(null);
+    const [view, setView] = useState({ first: 0, count: projects.length });
+
     useEffect(() => {
-        if (projects.length < 2) return;
-        const timer = window.setInterval(
-            () =>
-                setActive((value) => {
-                    const max = Math.max(0, projects.length - visible);
-                    return value >= max ? 0 : value + 1;
-                }),
-            5500,
-        );
-        return () => window.clearInterval(timer);
-    }, [projects.length, visible]);
-    useEffect(() => {
-        setActive((value) =>
-            Math.min(value, Math.max(0, projects.length - visible)),
-        );
-    }, [projects.length, visible]);
-    const move = (direction: number) =>
-        setActive((value) => {
-            const max = Math.max(0, projects.length - visible);
-            return Math.min(Math.max(value + direction, 0), max);
-        });
-    const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
-        if (pointerStart.current === null) return;
-        const delta = event.clientX - pointerStart.current;
-        if (Math.abs(delta) > 45) move(delta < 0 ? 1 : -1);
-        pointerStart.current = null;
-    };
+        const row = rowRef.current;
+        if (!row) return;
+
+        const update = () => {
+            const [one, two] = row.children as unknown as HTMLElement[];
+            const step = two ? two.offsetLeft - one.offsetLeft : 0;
+            const count = step ? Math.round(row.clientWidth / step) : 1;
+            const first = step ? Math.round(row.scrollLeft / step) : 0;
+            setView((old) =>
+                old.first === first && old.count === count
+                    ? old
+                    : { first, count },
+            );
+        };
+
+        update();
+        row.addEventListener('scroll', update, { passive: true });
+        const observer = new ResizeObserver(update);
+        observer.observe(row);
+
+        return () => {
+            row.removeEventListener('scroll', update);
+            observer.disconnect();
+        };
+    }, [projects.length]);
+
     if (!projects.length) return null;
+
+    const last = Math.min(view.first + view.count, projects.length);
+    const move = (direction: number) => {
+        const row = rowRef.current;
+        row?.scrollBy({ left: direction * row.clientWidth });
+    };
+    const arrow =
+        'inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-ivory/40 transition-colors hover:bg-ivory hover:text-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory disabled:pointer-events-none disabled:opacity-35';
+
     return (
-        <div
-            className="practice-project-slider"
-            onPointerDown={(event) => {
-                pointerStart.current = event.clientX;
-                event.currentTarget.setPointerCapture?.(event.pointerId);
-            }}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={() => {
-                pointerStart.current = null;
-            }}
-        >
-            <div className="practice-project-viewport" ref={viewportRef}>
-                <div
-                    className="practice-project-track"
-                    style={{
-                        transform: `translate3d(${-active * step}px, 0, 0)`,
-                    }}
-                >
-                    {projects.map((item, index) => (
-                        <article
-                            className={`practice-project-slide ${index === active + 1 ? 'is-center' : 'is-side'}`}
-                            key={item.id}
-                        >
-                            <div className="practice-project-image">
-                                <img
-                                    src={
-                                        item.cover_image?.url ??
-                                        projectImages[
-                                            index % projectImages.length
-                                        ]
-                                    }
-                                    alt={item.title}
-                                />
-                            </div>
-                            <div className="practice-project-info">
-                                <span>{item.status.label}</span>
-                                <h3>{item.title}</h3>
-                                <p>
-                                    {item.address ||
-                                        item.location ||
-                                        'Explore this residence'}
-                                </p>
-                                <SmartLink
-                                    href={item.url}
-                                    className="practice-pill"
-                                >
-                                    View project <span>↗</span>
-                                </SmartLink>
-                            </div>
-                        </article>
-                    ))}
+        <div className="mt-10 md:mt-16">
+            <ul
+                ref={rowRef}
+                className="grid snap-x snap-mandatory [scrollbar-width:none] auto-cols-[calc((100%-0.75rem)/2)] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth md:auto-cols-[calc((100%-1.5rem)/2)] md:gap-6 lg:auto-cols-[calc((100%-3rem)/3)]"
+            >
+                {projects.map((project) => (
+                    <li key={project.id} className="snap-start">
+                        <ProjectCard project={project} />
+                    </li>
+                ))}
+            </ul>
+            {projects.length > view.count && (
+                <div className="mt-5 flex items-center justify-end gap-3">
+                    <span className="mr-2 text-sm text-ivory/70 tabular-nums">
+                        {view.first + 1}–{last} of {projects.length}
+                    </span>
+                    <button
+                        type="button"
+                        className={arrow}
+                        onClick={() => move(-1)}
+                        disabled={view.first === 0}
+                        aria-label="Previous projects"
+                    >
+                        <ArrowLeft className="size-5" aria-hidden="true" />
+                    </button>
+                    <button
+                        type="button"
+                        className={arrow}
+                        onClick={() => move(1)}
+                        disabled={last === projects.length}
+                        aria-label="Next projects"
+                    >
+                        <ArrowRight className="size-5" aria-hidden="true" />
+                    </button>
                 </div>
-            </div>
-            <div className="practice-project-controls">
-                <button
-                    type="button"
-                    onClick={() => move(-1)}
-                    aria-label="Previous project"
-                >
-                    ←
-                </button>
-                <span className="practice-project-progress">
-                    <i
-                        style={{
-                            transform: `scaleX(${(active + 1) / projects.length})`,
-                        }}
-                    />
-                </span>
-                <span>
-                    {String(active + 1).padStart(2, '0')} /{' '}
-                    {String(
-                        Math.max(1, projects.length - visible + 1),
-                    ).padStart(2, '0')}
-                </span>
-                <button
-                    type="button"
-                    onClick={() => move(1)}
-                    aria-label="Next project"
-                >
-                    →
-                </button>
-            </div>
+            )}
         </div>
     );
 }
@@ -746,6 +663,7 @@ export default function Home({
                         <img
                             src={interiorReference}
                             alt="Residential interior"
+                            loading="lazy"
                         />
                         <div className="practice-mosaic-overlay" />
                         {featureItems.map((item, index) => (

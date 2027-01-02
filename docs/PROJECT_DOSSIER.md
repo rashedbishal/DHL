@@ -75,7 +75,7 @@ Supporting reports:
 
 | Check | Result |
 |---|---|
-| Backend Pest suite | 145 tests passed, 991 assertions |
+| Backend Pest suite | 146 tests passed, 1005 assertions |
 | Frontend Vitest suite | 84 tests passed |
 | Frontend TypeScript | `tsc --noEmit` passed |
 | PHPStan, Pint, `vp check resources` | Passed |

@@ -5,7 +5,9 @@ use App\Models\Config\ProjectType;
 use App\Models\Properties\Project;
 use App\Models\Releases\Popup;
 use App\Models\User;
+use App\Models\Visual\Carousel;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -41,6 +43,27 @@ test('the home page gets its banners, search options and featured projects', fun
         ->has('search.locations', 1)
         ->has('featured', 4)
         ->has('testimonials', 3));
+});
+
+test('a wide banner gives way to the photo of its project, and a tall one is shown', function () {
+    $project = Project::query()->has('projectImages')->with('projectImages')->firstOrFail();
+    $photo = asset($project->projectImages->first()->image);
+    $banner = fn (int $slot, int $width, int $height, array $values) => Carousel::findOrFail($slot)->forceFill([
+        'image' => basename((string) UploadedFile::fake()->image("banner-{$slot}.jpg", $width, $height)->store('home/carousel', 'public')),
+        ...$values,
+    ])->save();
+
+    $banner(1, 160, 90, ['project_id' => $project->id]);
+    $banner(2, 160, 90, ['project_id' => null, 'property_name' => $project->name]);
+    $banner(3, 90, 120, ['project_id' => $project->id]);
+    $banner(4, 160, 90, ['project_id' => null, 'property_name' => 'No such project']);
+
+    $own = fn (int $slot) => Carousel::findOrFail($slot)->image;
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('slides.0.image.url', $photo)
+        ->where('slides.1.image.url', $photo)
+        ->where('slides.2.image.url', $own(3))
+        ->where('slides.3.image.url', $own(4)));
 });
 
 test('projects are listed upcoming first, then ongoing, then handover', function () {

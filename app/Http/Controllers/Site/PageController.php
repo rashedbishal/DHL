@@ -19,6 +19,7 @@ use App\Models\Visual\Testimonial;
 use App\Support\Media;
 use App\Support\ProjectCards;
 use App\Support\Seo;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -207,20 +208,33 @@ class PageController extends Controller
      */
     private function slides(): array
     {
-        $byName = Project::query()->get(['id', 'name', 'slug'])
+        $byName = Project::query()->with('projectImages')->get(['id', 'name', 'slug', 'project_id'])
             ->keyBy(fn (Project $project): string => Str::lower(trim((string) $project->getAttribute('name'))));
 
-        return Carousel::query()->with('project')->orderBy('id')->get()->map(function (Carousel $slide) use ($byName): array {
+        return Carousel::query()->with('project.projectImages')->orderBy('id')->get()->map(function (Carousel $slide) use ($byName): array {
             $project = $slide->project ?? $byName->get(Str::lower(trim((string) $slide->getAttribute('property_name'))));
 
             return [
                 'id' => $slide->id,
                 'title' => $slide->getAttribute('property_name'),
                 'description' => $slide->getAttribute('description'),
-                'image' => Media::image($slide->getAttribute('image'), (string) $slide->getAttribute('property_name'), $slide->id),
+                'image' => Media::image($this->bannerImage($slide, $project), (string) $slide->getAttribute('property_name'), $slide->id),
                 'url' => $project ? '/'.$project->getAttribute('slug') : null,
             ];
         })->all();
+    }
+
+    /** The banner's frame is tall: a wide upload gives way to the project's own photo. */
+    private function bannerImage(Carousel $slide, ?Project $project): ?string
+    {
+        $file = $slide->getRawOriginal('image');
+        $path = Storage::disk('public')->path('home/carousel/'.$file);
+        $size = $file && is_file($path) ? getimagesize($path) : false;
+        $photo = $project?->projectImages->first();
+
+        return $photo && ! ($size && $size[0] < $size[1])
+            ? asset($photo->image)
+            : $slide->getAttribute('image');
     }
 
     /**

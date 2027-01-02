@@ -72,36 +72,46 @@ export default function ProjectShow({ project }: Props) {
 
     return (
         <article>
-            <header className="relative isolate overflow-hidden bg-night text-ivory">
-                <div className="absolute inset-0 -z-10 overflow-hidden opacity-60">
-                    <div className="practice-parallax absolute inset-x-0 -inset-y-[20%]">
+            <header className="bg-night text-ivory">
+                <div className="photo-split container-site pt-6 pb-10 md:py-10">
+                    <div className="photo-split-photo">
                         <ResponsiveImage
                             media={project.cover_image}
-                            alt=""
+                            alt={project.title}
                             priority
-                            sizes="100vw"
+                            sizes="(min-width: 640px) 44vw, 100vw"
                             className="h-full w-full"
+                            imgClassName="object-[50%_30%]"
                         />
                     </div>
-                </div>
-                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 to-black/10" />
-                <div className="container-site flex min-h-[62vh] flex-col justify-end pt-16 pb-14">
-                    <SiteBreadcrumbs
-                        items={seo.breadcrumbs}
-                        tone="light"
-                        className="mb-8"
-                    />
-                    <p className="eyebrow text-ivory/80">{project.status}</p>
-                    <RichHeading
-                        as="h1"
-                        text={project.title}
-                        className="practice-page-title mt-4 max-w-6xl text-ivory"
-                    />
-                    {project.address && (
-                        <p className="mt-5 max-w-2xl text-lg text-ivory/80">
-                            {project.address}
+                    <div className="min-w-0">
+                        <SiteBreadcrumbs
+                            items={seo.breadcrumbs}
+                            tone="light"
+                            className="mb-6 md:mb-10"
+                        />
+                        <p className="text-sm text-ivory/80">
+                            {project.status}
                         </p>
-                    )}
+                        <RichHeading
+                            as="h1"
+                            text={project.title}
+                            className="practice-photo-title mt-3 font-display text-ivory"
+                        />
+                        {project.address && (
+                            <p className="mt-5 max-w-xl text-lg text-ivory/80">
+                                {project.address}
+                            </p>
+                        )}
+                        {!!project.price && (
+                            <p className="mt-4 text-xl">
+                                {formatPrice(project.price)}
+                            </p>
+                        )}
+                        <SiteButton href="#enquire" className="mt-8">
+                            Enquire
+                        </SiteButton>
+                    </div>
                 </div>
             </header>
 
@@ -176,7 +186,7 @@ export default function ProjectShow({ project }: Props) {
                     )}
                 </div>
 
-                <aside>
+                <aside id="enquire" className="scroll-mt-28">
                     <div className="sticky top-28 rounded-md bg-band p-7 ring-1 ring-line">
                         <h2 className="practice-subtitle mb-6 font-display text-ink">
                             Enquire about this project
@@ -200,7 +210,7 @@ export default function ProjectShow({ project }: Props) {
                     <h2 className="practice-subtitle mb-8 font-display text-ink">
                         Gallery
                     </h2>
-                    <ImageGallery images={project.images} />
+                    <ImageGallery images={project.images} isPhotos />
                 </section>
             )}
 

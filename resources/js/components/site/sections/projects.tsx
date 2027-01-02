@@ -1,7 +1,6 @@
 import { ProjectCard } from '@/components/site/project-card';
 import { SectionIntro } from '@/components/site/rich-heading';
 import { SiteButton } from '@/components/site/site-button';
-import { cn } from '@/lib/utils';
 import type { ProjectCard as ProjectCardData } from '@/types';
 import type { SectionProps } from './types';
 
@@ -18,8 +17,6 @@ export function ProjectsSection({ data, headingAs }: SectionProps<Data>) {
     if (data.items.length === 0) {
         return null;
     }
-
-    const [first, ...rest] = data.items;
 
     return (
         <section className="bg-band py-20 md:py-28">
@@ -41,26 +38,8 @@ export function ProjectsSection({ data, headingAs }: SectionProps<Data>) {
                         </SiteButton>
                     )}
                 </SectionIntro>
-                <div
-                    className={cn(
-                        'grid gap-6',
-                        rest.length > 0 && 'lg:grid-cols-3',
-                    )}
-                >
-                    <div
-                        className={cn(
-                            rest.length > 0 && 'lg:col-span-2 lg:row-span-2',
-                        )}
-                        data-reveal
-                    >
-                        <ProjectCard
-                            project={first}
-                            large
-                            wide={rest.length === 0}
-                            className="h-full [&>div:first-child]:h-full"
-                        />
-                    </div>
-                    {rest.map((project) => (
+                <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-3">
+                    {data.items.map((project) => (
                         <div key={project.id} data-reveal>
                             <ProjectCard project={project} />
                         </div>

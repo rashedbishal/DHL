@@ -43,9 +43,12 @@ export function GallerySection({ data, headingAs }: SectionProps<Data>) {
 export function ImageGallery({
     images,
     className,
+    isPhotos = false,
 }: {
     images: MediaItem[];
     className?: string;
+    /** Building photos: equal tiles in the shape of the client's photos. */
+    isPhotos?: boolean;
 }) {
     const [index, setIndex] = useState<number | null>(null);
     const current = index !== null ? images[index] : null;
@@ -68,7 +71,9 @@ export function ImageGallery({
                     <li
                         key={`${image.id}-${imageIndex}`}
                         className={cn(
-                            imageIndex % 5 === 0 && 'col-span-2 row-span-2',
+                            !isPhotos &&
+                                imageIndex % 5 === 0 &&
+                                'col-span-2 row-span-2',
                         )}
                     >
                         <button
@@ -80,11 +85,16 @@ export function ImageGallery({
                             <ResponsiveImage
                                 media={image}
                                 sizes={
-                                    imageIndex % 5 === 0
+                                    !isPhotos && imageIndex % 5 === 0
                                         ? '(min-width: 768px) 50vw, 100vw'
                                         : '(min-width: 768px) 25vw, 50vw'
                                 }
-                                className="aspect-square h-full w-full"
+                                className={cn(
+                                    'w-full',
+                                    isPhotos
+                                        ? 'aspect-photo'
+                                        : 'aspect-square h-full',
+                                )}
                                 imgClassName="transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"
                             />
                         </button>
