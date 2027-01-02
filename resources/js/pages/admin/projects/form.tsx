@@ -1,5 +1,5 @@
 import { Head, Link, setLayoutProps, useForm } from '@inertiajs/react';
-import { ExternalLink, Loader2 } from 'lucide-react';
+import { ExternalLink, Loader2, Plus } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { AdminPage, selectClass } from '@/components/admin/admin-page';
@@ -12,8 +12,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { IMAGE_SPECS } from '@/lib/image-specs';
+import dataGaps from '@/routes/admin/data-gaps';
 import projects from '@/routes/admin/projects';
 import images from '@/routes/admin/projects/images';
+import plans from '@/routes/admin/projects/plans';
 
 type Option = { value: number; label: string };
 
@@ -55,6 +57,8 @@ type Project = {
     url: string;
     thumbnail_url: string | null;
     images: { id: number; url: string }[];
+    plans: { id: number; title: string; url: string; areas: number }[];
+    gaps: { id: number; topic: string; needed: string }[];
 };
 
 type Props = {
@@ -492,6 +496,59 @@ function ProjectForm({
                         }
                     />
                 </FormSection>
+
+                <FormSection
+                    title="Floor plans"
+                    description="Save your changes above before opening a plan."
+                >
+                    {project ? (
+                        <div className="grid gap-4 md:col-span-2">
+                            {project.plans.length > 0 && (
+                                <ul className="grid gap-3 sm:grid-cols-2">
+                                    {project.plans.map((plan) => (
+                                        <li key={plan.id}>
+                                            <Link
+                                                href={plans.edit({
+                                                    project: project.id,
+                                                    plan: plan.id,
+                                                })}
+                                                className="flex items-center gap-3 rounded-md border p-2 hover:bg-muted/50"
+                                            >
+                                                <img
+                                                    src={plan.url}
+                                                    alt=""
+                                                    className="size-16 rounded bg-white object-contain"
+                                                />
+                                                <span className="grid text-sm">
+                                                    <span className="font-medium">
+                                                        {plan.title}
+                                                    </span>
+                                                    <span className="text-muted-foreground">
+                                                        {plan.areas === 0
+                                                            ? 'No clickable areas yet'
+                                                            : `${plan.areas} clickable areas`}
+                                                    </span>
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                            <div>
+                                <Button asChild variant="outline" size="sm">
+                                    <Link href={plans.create(project.id)}>
+                                        <Plus /> Add floor plan
+                                    </Link>
+                                </Button>
+                            </div>
+                        </div>
+                    ) : (
+                        <p className="text-sm text-muted-foreground md:col-span-2">
+                            Create the project first, then add its floor plans
+                            here.
+                        </p>
+                    )}
+                </FormSection>
             </div>
 
             <aside className="order-first xl:order-last">
@@ -533,6 +590,28 @@ function ProjectForm({
                         />
                     )}
                 </div>
+                {project && project.gaps.length > 0 && (
+                    <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-5 text-sm">
+                        <h2 className="font-semibold">
+                            To confirm ({project.gaps.length})
+                        </h2>
+                        <ul className="mt-3 grid gap-3">
+                            {project.gaps.map((gap) => (
+                                <li key={gap.id}>
+                                    <Link
+                                        href={dataGaps.edit(gap.id)}
+                                        className="font-medium hover:underline"
+                                    >
+                                        {gap.topic}
+                                    </Link>
+                                    <p className="text-muted-foreground">
+                                        {gap.needed}
+                                    </p>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
             </aside>
         </form>
     );

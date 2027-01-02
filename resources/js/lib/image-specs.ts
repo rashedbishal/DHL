@@ -5,8 +5,8 @@ type Shape = { name: string; width: number; height: number };
 
 export type ImageSpec = {
     shapes: Shape[];
-    /** `cover` crops to fill the frame; `blur` shows it whole with blurred bands. */
-    fit: 'cover' | 'blur';
+    /** `cover` crops to fill the frame; `blur` shows it whole with blurred bands; `whole` takes any shape. */
+    fit: 'cover' | 'blur' | 'whole';
     /** Where it appears, e.g. "on project cards". */
     where: string;
 };
@@ -24,6 +24,15 @@ export const IMAGE_SPECS = {
         shapes: [{ name: '3:4 portrait', width: 1200, height: 1600 }],
         fit: 'cover',
         where: 'on project cards',
+    },
+    floorPlan: {
+        shapes: [
+            { name: '5:4', width: 2400, height: 1920 },
+            { name: '1:1 square', width: 2400, height: 2400 },
+            { name: '5:7 portrait', width: 1680, height: 2400 },
+        ],
+        fit: 'whole',
+        where: 'in the floor plan viewer',
     },
     carousel: {
         shapes: [WIDE, { name: '21:9', width: 2560, height: 1080 }],
@@ -105,7 +114,9 @@ export function describeImage(
         distance(s) < distance(best) ? s : best,
     );
     const target = shape.width / shape.height;
-    const wrongShape = Math.abs(ratio - target) / target > RATIO_TOLERANCE;
+    const wrongShape =
+        spec.fit !== 'whole' &&
+        Math.abs(ratio - target) / target > RATIO_TOLERANCE;
     const tooSmall =
         width < shape.width * (1 - SIZE_TOLERANCE) ||
         height < shape.height * (1 - SIZE_TOLERANCE);

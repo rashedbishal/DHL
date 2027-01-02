@@ -6,6 +6,7 @@ type Props = {
     stats: Record<
         | 'projects'
         | 'featured'
+        | 'to_confirm'
         | 'enquiries'
         | 'enquiries_30_days'
         | 'applications'
@@ -42,11 +43,16 @@ export default function Dashboard({ stats }: Props) {
         >
             <Head title="Dashboard" />
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <Stat
                     label="Projects"
                     value={stats.projects}
                     hint={`${stats.featured} featured`}
+                />
+                <Stat
+                    label="To confirm"
+                    value={stats.to_confirm}
+                    hint="Waiting for the client"
                 />
                 <Stat
                     label="Enquiries"

@@ -7,11 +7,13 @@ use App\Concerns\HasFacilities;
 use App\Concerns\HasImage;
 use App\Concerns\HasTags;
 use App\Concerns\HasVideo;
+use App\Models\Config\DataGap;
 use App\Models\Config\Details;
 use App\Models\Config\Facility;
 use App\Models\Config\Location;
 use App\Models\Config\ProjectType;
 use App\Models\Config\Tag;
+use App\Models\Visual\FloorPlan;
 use App\Models\Visual\Image;
 use App\Models\Visual\ProjectImage;
 use App\Models\Visual\Video;
@@ -93,6 +95,18 @@ class Project extends Model
     public function projectImages(): HasMany
     {
         return $this->hasMany(ProjectImage::class, 'project_id', 'project_id');
+    }
+
+    /** @return HasMany<FloorPlan, $this> */
+    public function floorPlans(): HasMany
+    {
+        return $this->hasMany(FloorPlan::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return HasMany<DataGap, $this> */
+    public function dataGaps(): HasMany
+    {
+        return $this->hasMany(DataGap::class)->orderBy('id');
     }
 
     /** @return MorphOne<Image, $this> */

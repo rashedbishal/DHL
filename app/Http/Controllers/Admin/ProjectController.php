@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ListsRecords;
 use App\Http\Controllers\Controller;
+use App\Models\Config\DataGap;
 use App\Models\Config\Details;
 use App\Models\Config\Facility;
 use App\Models\Config\Location;
 use App\Models\Config\ProjectType;
 use App\Models\Config\Tag;
 use App\Models\Properties\Project;
+use App\Models\Visual\FloorPlan;
 use App\Models\Visual\Image;
 use App\Models\Visual\ProjectImage;
 use App\Services\FieldLimits;
@@ -214,6 +216,8 @@ class ProjectController extends Controller
             foreach ($project->projectImages as $image) {
                 $disk->delete($folder.'/'.$image->getRawOriginal('image'));
             }
+
+            $project->floorPlans->each(fn (FloorPlan $plan) => $plan->deleteFiles());
 
             $project->delete();
         });
@@ -462,7 +466,7 @@ class ProjectController extends Controller
 
     private function form(?Project $project): Response
     {
-        $project?->load(['details', 'facilities', 'tags', 'projectImages', 'image']);
+        $project?->load(['details', 'facilities', 'tags', 'projectImages', 'image', 'floorPlans', 'dataGaps']);
 
         $values = [];
 
@@ -488,6 +492,17 @@ class ProjectController extends Controller
                     'id' => $image->getKey(),
                     'url' => asset($image->image),
                 ])->all(),
+                'plans' => $project->floorPlans->map(fn (FloorPlan $plan): array => [
+                    'id' => $plan->id,
+                    'title' => $plan->title,
+                    'url' => $plan->imageUrl(),
+                    'areas' => count($plan->areas ?? []),
+                ])->all(),
+                'gaps' => $project->dataGaps->whereNull('resolved_at')->map(fn (DataGap $gap): array => [
+                    'id' => $gap->id,
+                    'topic' => $gap->topic,
+                    'needed' => $gap->needed,
+                ])->values()->all(),
             ] : null,
             'values' => $values,
             'types' => $this->options(ProjectType::query()->orderBy('id')->get()),

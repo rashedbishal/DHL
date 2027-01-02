@@ -20,6 +20,7 @@ test('the dashboard reports project, enquiry and application counts', function (
             ->where('stats', [
                 'projects' => 0,
                 'featured' => 0,
+                'to_confirm' => 0,
                 'enquiries' => 2,
                 'enquiries_30_days' => 1,
                 'applications' => 0,

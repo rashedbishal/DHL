@@ -26,6 +26,18 @@ class FieldLimits
         'property.detail' => 100, // project size, bedroom, bathroom, balcony, kitchen, living/dining, parking, garage no./size
         'property.date' => 50, // construction start / handover date, free text ("2027", "Mar 2027", "Late 2027"); varchar(100)
 
+        // Floor plans
+        'plan.title' => 80,
+        'plan.unit_type' => 40,
+        'plan.floor_range' => 60,
+        'plan.size' => 60,
+        'plan.rooms' => 40,
+        'plan.area_label' => 60,
+
+        // "To confirm" list
+        'gap.topic' => 150,
+        'gap.text' => 500,
+
         // Media coverage
         'media.title' => 150,
         'media.type' => 30,

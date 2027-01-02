@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import {
     Briefcase,
+    ClipboardCheck,
     ExternalLink,
     FileText,
     FolderKanban,
@@ -38,6 +39,7 @@ import { dashboard, home } from '@/routes';
 import applications from '@/routes/admin/applications';
 import careerSettings from '@/routes/admin/career-settings';
 import carousel from '@/routes/admin/carousel';
+import dataGaps from '@/routes/admin/data-gaps';
 import directors from '@/routes/admin/directors';
 import directorsPage from '@/routes/admin/directors-page';
 import enquiries from '@/routes/admin/enquiries';
@@ -64,6 +66,7 @@ export function AppSidebar() {
             exact: true,
         },
         { title: 'Enquiries', href: enquiries.index(), icon: Inbox },
+        { title: 'To confirm', href: dataGaps.index(), icon: ClipboardCheck },
     ];
 
     const listings: NavItem[] = [

@@ -1,6 +1,6 @@
 # Daffodil Homes Ltd. (DHL) — Project Dossier
 
-**Last updated:** 2026-12-23
+**Last updated:** 2027-01-02
 **Repository:** `rashedbishal/DHL`
 **Purpose:** The authoritative handover document for developers and AI assistants working on the project. Update this file whenever a phase or task changes state.
 
@@ -18,6 +18,10 @@ Daffodil Homes Ltd. has a Laravel/Inertia/React application for a real-estate pr
 - automated backend and frontend test coverage.
 
 The primary remaining work is content/data completion, asset preparation, end-to-end/manual QA, and deployment verification. The client has not yet supplied a complete structured data set.
+
+**Working approach since 2027-01-02:** the requirements package has been sent to the client, but work does not wait for the reply. The site is being finished with the data received. Every assumption is listed in the admin under **To confirm**, with what the client still has to supply. That list is the source of truth for open questions; the lists in sections 5 to 7 describe the position on 2026-12-23.
+
+**Client files are content, not code:** they are uploaded through the CMS and are never committed. The originals are kept outside the repository, and were removed from its history on 2027-01-02.
 
 Supporting reports:
 
@@ -54,7 +58,7 @@ Supporting reports:
 ### 2.2 Not yet complete
 
 - [ ] Client data structured and approved
-- [ ] Real project records loaded
+- [x] Real project records loaded in the development database: 18 handover, 7 ongoing
 - [ ] Final official logo and logo variants confirmed
 - [ ] Missing/final project images uploaded
 - [ ] Floor plans converted to approved web-ready formats
@@ -135,7 +139,7 @@ The matching is name-based so database IDs do not need to stay fixed.
 
 ### 4.1 Supplied location
 
-`/media/saadman/data3/Projects/DHL assets`
+`/media/saadman/data3/Projects/DHL assets` (outside the repository)
 
 The assets folder contains the following top-level items:
 
@@ -502,14 +506,15 @@ For this project to remain maintainable:
 - [x] P1.11 Implement career and application workflows
 - [x] P1.12 Implement enquiry workflow
 - [ ] P1.13 Confirm all backend fields against final client requirements
-- [ ] P1.14 Add proper floor-plan support — approved for implementation
-- [ ] P1.14.1 Create project floor-plan migration and model
-- [ ] P1.14.2 Add floor-plan web preview and PDF upload support
-- [ ] P1.14.3 Add floor-plan title, unit type, floor range and sort order fields
-- [ ] P1.14.4 Add floor-plan create/edit/delete in project admin
-- [ ] P1.14.5 Add labeled Floor Plans section to project detail page
-- [ ] P1.14.6 Test floor-plan CRUD, validation and public display
-- [ ] P1.15 Complete real-data import process
+- [x] P1.14 Add proper floor-plan support — approved for implementation
+- [x] P1.14.1 Create project floor-plan migration and model
+- [x] P1.14.2 Add floor-plan web preview and PDF upload support
+- [x] P1.14.3 Add floor-plan title, unit type, floor range and sort order fields
+- [x] P1.14.4 Add floor-plan create/edit/delete in project admin
+- [x] P1.14.5 Add labeled Floor Plans section to project detail page
+- [x] P1.14.6 Test floor-plan CRUD, validation and public display
+- [x] P1.15 Complete real-data import process
+- [x] P1.16 Add the "To confirm" list of client data gaps to the admin
 
 ### P2 — Public frontend
 
@@ -526,8 +531,8 @@ For this project to remain maintainable:
 - [x] P2.11 Implement legal/error pages
 - [ ] P2.12 Replace placeholder/demo content with approved content
 - [ ] P2.13 Test all public pages with real data
-- [ ] P2.14 Verify floor-plan presentation
-- [ ] P2.14.1 Add public floor-plan cards and full-size preview
+- [x] P2.14 Verify floor-plan presentation
+- [x] P2.14.1 Add public floor-plan cards and full-size preview
 - [ ] P2.15 Verify mobile layouts
 - [ ] P2.16 Verify desktop layouts at agreed breakpoints
 - [ ] P2.17 Verify accessibility basics
@@ -540,8 +545,8 @@ For this project to remain maintainable:
 - [x] P3.4 Implement career/application admin
 - [x] P3.5 Implement enquiry admin
 - [ ] P3.6 Test all admin workflows with real content
-- [ ] P3.7 Add or adjust floor-plan workflow if approved
-- [ ] P3.7.1 Add project floor-plan fields and upload/delete workflow
+- [x] P3.7 Add or adjust floor-plan workflow if approved
+- [x] P3.7.1 Add project floor-plan fields and upload/delete workflow
 - [ ] P3.8 Document admin operating procedure
 
 ### P4 — Client data and assets
@@ -551,12 +556,12 @@ For this project to remain maintainable:
 - [x] P4.1.2 Inventory Ongoing assets
 - [x] P4.1.3 Confirm Upcoming folder is empty
 - [x] P4.1.4 Record logo fallback
-- [x] P4.1.5 Copy received assets into `assets/client-provided/`
+- [x] P4.1.5 Keep received assets outside the repository (the copy in `assets/client-provided/` was removed)
 - [x] P4.1.6 Create fillable project requirements workbook
 - [ ] P4.2 Obtain and approve complete project spreadsheet
 - [ ] P4.3 Obtain/confirm every project status
-- [ ] P4.4 Resolve Daffodil S.M Garden duplicate
-- [ ] P4.5 Resolve Handover numbering/combined record
+- [x] P4.4 Resolve Daffodil S.M Garden duplicate: folders 03 and 6 are identical, so it is one project
+- [ ] P4.5 Resolve Handover numbering/combined record: Mannaf Villa and Haque Plaza are separate projects (the brochure gives each its own address); number 08 is still unknown
 - [ ] P4.6 Obtain missing/remaining project assets
 - [ ] P4.7 Obtain official logo package
 - [ ] P4.8 Obtain page copy and SEO content

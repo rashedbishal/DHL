@@ -3,9 +3,11 @@
 use App\Http\Controllers\Admin\CareerSettingsController;
 use App\Http\Controllers\Admin\CarouselController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DataGapController;
 use App\Http\Controllers\Admin\DirectorController;
 use App\Http\Controllers\Admin\EnquiryController;
 use App\Http\Controllers\Admin\FacilityController;
+use App\Http\Controllers\Admin\FloorPlanController;
 use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\JobApplicationController;
 use App\Http\Controllers\Admin\JobPostController;
@@ -32,6 +34,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
             'testimonials' => TestimonialController::class,
             'directors' => DirectorController::class,
             'jobs' => JobPostController::class,
+            'data-gaps' => DataGapController::class,
         ];
 
         foreach ($resources as $uri => $controller) {
@@ -40,6 +43,8 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
 
         Route::delete('projects/{id}/images/{image}', [ProjectController::class, 'destroyImage'])
             ->whereNumber(['id', 'image'])->name('projects.images.destroy');
+        Route::resource('projects.plans', FloorPlanController::class)->except(['index', 'show'])
+            ->whereNumber(['project', 'plan']);
         Route::post('jobs/{id}/toggle', [JobPostController::class, 'toggle'])->whereNumber('id')->name('jobs.toggle');
 
         // Fixed sets of records: edited, never added or removed.

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Models\Config\Location;
 use App\Models\Properties\Project;
+use App\Models\Visual\FloorPlan;
 use App\Models\Visual\ProjectImage;
 use App\Support\Media;
 use App\Support\ProjectCards;
@@ -44,7 +45,7 @@ class ProjectController extends Controller
 
     public function show(Project $project): Response
     {
-        $project->load(['projectType', 'location', 'image', 'details', 'facilities', 'projectImages']);
+        $project->load(['projectType', 'location', 'image', 'details', 'facilities', 'projectImages', 'floorPlans']);
 
         $type = $project->projectType->getAttribute('name');
         $map = (string) $project->getAttribute('google_map_url');
@@ -55,6 +56,8 @@ class ProjectController extends Controller
         foreach (['apartment_size', 'bedroom', 'bathroom', 'balcony', 'kitchen', 'living_dining', 'parking', 'garage_no', 'garage_size', 'apartment_direction'] as $key) {
             $details[$key] = $project->details?->getAttribute($key);
         }
+
+        $planIds = $project->floorPlans->modelKeys();
 
         return Inertia::render('public/projects/show', [
             'project' => [
@@ -80,6 +83,20 @@ class ProjectController extends Controller
                     $name.', photo '.($index + 1),
                     $image->getKey(),
                 )),
+                'plans' => $project->floorPlans->map(fn (FloorPlan $plan): array => [
+                    'id' => $plan->id,
+                    'title' => $plan->title,
+                    'unit_type' => $plan->unit_type,
+                    'floor_range' => $plan->floor_range,
+                    'size' => $plan->size,
+                    'bedroom' => $plan->bedroom,
+                    'bathroom' => $plan->bathroom,
+                    'image' => $plan->imageUrl(),
+                    'width' => $plan->width,
+                    'height' => $plan->height,
+                    'pdf_url' => $plan->pdfUrl(),
+                    'areas' => $plan->areasLinkedTo($planIds),
+                ]),
                 'video_url' => $video ? "https://www.youtube-nocookie.com/embed/{$video}?rel=0" : null,
                 // Only Google's embed addresses can be framed; anything else is a link.
                 'map_url' => $map ?: null,

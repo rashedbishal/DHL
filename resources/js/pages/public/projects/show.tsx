@@ -4,6 +4,8 @@ import { SiteBreadcrumbs } from '@/components/site/breadcrumbs';
 import { InquiryForm } from '@/components/site/inquiry-form';
 import { ResponsiveImage } from '@/components/site/responsive-image';
 import { RichHeading } from '@/components/site/rich-heading';
+import type { FloorPlan } from '@/components/site/sections/floor-plans';
+import { FloorPlans } from '@/components/site/sections/floor-plans';
 import { ImageGallery } from '@/components/site/sections/gallery';
 import { SiteButton } from '@/components/site/site-button';
 import type { MediaItem, SeoData } from '@/types';
@@ -24,6 +26,7 @@ type Props = {
         facilities: string[];
         cover_image: MediaItem | null;
         images: MediaItem[];
+        plans: FloorPlan[];
         video_url: string | null;
         map_url: string | null;
         map_embeds: boolean;
@@ -179,6 +182,15 @@ export default function ProjectShow({ project }: Props) {
                     </div>
                 </aside>
             </div>
+
+            {project.plans.length > 0 && (
+                <section className="container-site pb-16">
+                    <h2 className="practice-subtitle mb-8 font-display text-ink">
+                        Floor plans
+                    </h2>
+                    <FloorPlans plans={project.plans} />
+                </section>
+            )}
 
             {project.images.length > 0 && (
                 <section className="container-site pb-16">
