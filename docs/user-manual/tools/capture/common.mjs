@@ -1,0 +1,20 @@
+import { open, sleep } from '../browser.mjs';
+
+const p = await open('common');
+await p.go('/admin/projects');
+await p.shot('list', [['input[placeholder^=Search]', 1, { at: 'b', len: 14 }], ['select', 2, { at: 'b', len: 14 }], ['text=New project', 3, { at: 'l' }], ['tbody tr:nth-child(1) [aria-label="View on website"]', 4, { at: 't', len: 4, pad: 1 }], ['tbody tr:nth-child(3) td:last-child a:nth-of-type(2)', 5, { at: 't', len: 4, pad: 1 }], ['tbody tr:nth-child(5) [aria-label="Delete"]', 6, { at: 't', len: 4, pad: 1 }]]);
+await p.show('[aria-label="Pagination"]'); await p.shot('pages', [['[aria-label="Pagination"]', 1, { at: 't' }]], { crop: ['[aria-label="Pagination"]', 'tbody tr:last-child'], pad: 40 });
+await p.top(); await p.type('input[placeholder^=Search]', 'Rose');;
+await p.js(() => window.__find('input[placeholder^=Search]').form.requestSubmit()); await p.idle(400);
+await p.shot('search', [['input[placeholder^=Search]', 1, { at: 'b', len: 20 }], ['tbody tr', 2, { at: 'b' }]], { crop: ['main h1', 'text=New project', 'tbody tr'], pad: 70 });
+await p.go('/admin/projects/create'); await p.type('#name', 'Lake View');
+await p.shot('counter', [['~9/80', 1, { at: 't' }], ['~Project ID', 2, { at: 't' }]], { crop: ['#name', '#location_id'], pad: 60 });
+await p.click('text=Create project'); await sleep(400); await p.top();
+await p.shot('errors', [['[role=alert]', 1, { at: 'r', len: 20 }], [['#project_id', '~Project ID field is required'], 2, { at: 'r', len: 20 }]]);
+await p.go('/admin/tags'); await p.click('[aria-label="Delete"]'); await sleep(300);
+await p.shot('delete', [['text=Cancel', 1, { at: 'b' }], ['text=Delete', 2, { at: 'b' }]], { crop: '[role=dialog]', pad: 90 });
+await p.go('/admin/carousel/1/edit'); await p.pick('#field-image', 'big-photo.jpg'); await p.show('#field-image');
+await p.shot('picture-refused', [['~images are allowed', 1, { at: 'b' }]], { crop: ['#field-image', '~images are allowed'], pad: 70 });
+await p.pick('#field-image', 'customer-photo.webp'); await sleep(300);
+await p.show('~You can still upload it'); await p.shot('picture-warning', [['~You can still upload it', 1, { at: 'b', len: 20 }]], { crop: ['#field-image', '~You can still upload it'], pad: 70 });
+await p.close();

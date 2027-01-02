@@ -1,0 +1,39 @@
+# The order of the manual. Lines with "=" start a part; every other line is a file in content/.
+# Move a line to move a chapter. Numbers, the contents page and the A to Z index follow by themselves.
+= Start here
+welcome
+signing-in
+the-admin-screen
+everyday-actions
+pictures
+= Your projects
+add-a-project
+floor-plans
+change-a-project
+facilities-and-tags
+= The home page
+home-banners
+home-page-text
+statistics
+= The other pages
+about-page
+services-page
+directors
+legal-pages
+seo
+= News, photos and notices
+media-coverage
+gallery
+testimonials
+pop-up
+= Messages and jobs
+enquiries
+career-page
+job-posts
+applications
+= Settings and help
+website-settings
+your-login
+to-confirm
+problems
+where-to-change-what

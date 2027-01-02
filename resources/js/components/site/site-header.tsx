@@ -63,7 +63,8 @@ export function SiteHeader({
                 Skip to content
             </a>
             <div className="container-site flex h-18 items-center justify-between gap-6 md:h-20">
-                <SiteLogo site={site} inverse={transparent} />
+                {/* The public theme is dark everywhere, so the light logo always fits. */}
+                <SiteLogo site={site} inverse className="shrink-0" />
 
                 <nav aria-label="Main" className="hidden lg:block">
                     <ul className="flex items-center gap-1">
@@ -81,7 +82,7 @@ export function SiteHeader({
                     {site.header.show_phone && site.contact.phone && (
                         <a
                             href={`tel:${site.contact.phone.replace(/[^\d+]/g, '')}`}
-                            className="hidden items-center gap-2 text-sm tracking-wide xl:inline-flex"
+                            className="hidden items-center gap-2 text-sm tracking-wide whitespace-nowrap min-[1400px]:inline-flex"
                         >
                             <Phone
                                 className="size-4"
@@ -96,7 +97,7 @@ export function SiteHeader({
                             href={site.header.cta_url}
                             variant={transparent ? 'outline-light' : 'outline'}
                             className={cn(
-                                'hidden h-10 px-5 sm:inline-flex',
+                                'hidden h-10 px-5 whitespace-nowrap sm:inline-flex lg:hidden xl:inline-flex',
                                 transparent && 'border-transparent',
                             )}
                         >
@@ -112,9 +113,9 @@ export function SiteHeader({
 
 function DesktopNavItem({ link, active }: { link: MenuLink; active: boolean }) {
     const base = cn(
-        'relative inline-flex items-center gap-1 px-3 py-2 text-[0.92rem] tracking-wide transition-opacity hover:opacity-100',
+        'relative inline-flex items-center gap-1 px-2 py-2 text-[0.92rem] tracking-wide whitespace-nowrap transition-opacity hover:opacity-100 xl:px-3',
         active ? 'opacity-100' : 'opacity-80',
-        'after:absolute after:inset-x-3 after:-bottom-0.5 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-500',
+        'after:absolute after:inset-x-2 after:-bottom-0.5 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-500 xl:after:inset-x-3',
         active
             ? 'after:scale-x-100'
             : 'after:scale-x-0 hover:after:scale-x-100',

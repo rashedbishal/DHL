@@ -1,0 +1,32 @@
+# The Gallery page {#gallery}
+Here you show photos and videos of events, handovers and building work.
+
+> tip: This is not for the photos of one project. Those go [inside the project](#project-photos).
+
+## Add a photo {#gallery-photo}
+@index gallery; event photos; add a photo to the gallery
+1. Click **Gallery** in the menu, then **New gallery item**.
+
+![admin](media-gallery-form) A photo for the gallery
+
+2. Number **1**: choose the group, such as **Project Handover**.
+3. Number **2**: leave it on **Photo**.
+4. Number **3**: a short title.
+5. Number **4**: choose the picture.
+6. Number **5**: click **Create gallery item**.
+
+![web](media-web-gallery) 1: photos or videos. 2: the groups
+
+## Add a video {#gallery-video}
+@index video; mp4
+![admin](media-gallery-video) Choosing Video
+
+1. Number **1**: choose **Video**.
+2. Number **2**: choose a video file of the MP4 kind. It can be up to 50 MB, about one minute from a phone.
+3. Save, and wait. A video needs more time than a photo. Do not close the page.
+
+## Remove a photo or video {#gallery-remove}
+@index remove from gallery
+![admin](media-gallery-list) 1: the red bin. 2: show one group only
+
+You cannot change a gallery item. Delete it and add it again.

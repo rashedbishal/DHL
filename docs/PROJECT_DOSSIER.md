@@ -52,7 +52,8 @@ Supporting reports:
 - [x] Frontend automated tests pass
 - [x] TypeScript type-check passes
 - [x] Production frontend build passes
-- [x] Worktree is clean on `main`
+- [x] Home banners and home statistics use the client's own buildings and real project counts (2027-01-02)
+- [x] Illustrated user manual for the client's staff (see section 13)
 - [x] Asset and CMS dimension assessments documented in the adaptation and client reports
 
 ### 2.2 Not yet complete
@@ -66,7 +67,7 @@ Supporting reports:
 - [ ] All public page copy supplied and reviewed
 - [ ] Final contact/social/trade-license information supplied
 - [ ] Directors, careers, testimonials and media content supplied
-- [ ] Manual cross-browser/mobile QA
+- [ ] QA in browsers other than Chrome, and on real phones (Chrome desktop and phone-size QA is done, see 2.4)
 - [ ] Staging deployment and client acceptance
 - [ ] Production deployment and monitoring
 
@@ -74,13 +75,45 @@ Supporting reports:
 
 | Check | Result |
 |---|---|
-| Backend Pest suite | 125 tests passed, 812 assertions |
-| Frontend Vitest suite | 45 tests passed across 11 files |
+| Backend Pest suite | 139 tests passed, 977 assertions |
+| Frontend Vitest suite | 53 tests passed |
 | Frontend TypeScript | `tsc --noEmit` passed |
-| Production frontend build | Passed; 2,431 modules transformed |
-| Git | Clean `main` worktree at documentation time |
+| PHPStan, Pint, `vp check resources` | Passed |
+| Production frontend build | Passed |
 
-Build or test output should be re-recorded after future changes.
+Recorded 2027-01-02. Build or test output should be re-recorded after future changes.
+
+### 2.4 Website and CMS QA (2027-01-02)
+
+Done in headless Chrome against an isolated copy of the app with its own database.
+
+| Area | Result |
+|---|---|
+| All 44 public pages, desktop and phone size | No errors, broken images, missing alt texts or sideways scroll |
+| 52 admin pages on desktop, 38 admin screens at phone size | No errors |
+| Project create, edit, photos, status change, delete | Passed |
+| Floor plans: upload, rectangles, shapes, links between plans, delete, public view | Passed |
+| Facilities, tags, banners, home text, statistics, About, MD message, services, directors, legal pages, SEO | Saved and seen on the website |
+| News, gallery photo and video, testimonials, pop-up on and off | Passed |
+| Enquiry form, Excel download, job post, application with CV, closing a job | Passed |
+| Settings, logos, profile name, password change followed by a new sign-in | Passed |
+| Property search, type filters, photo viewer, phone menu, sitemap, robots, 404 page | Passed |
+
+Found and fixed during this QA:
+
+- The home banners ignored the pictures uploaded in the CMS. They now show them, and the banner title links to its project.
+- The featured-project slider ignored the project photos.
+- Home service cards, the "why" heading, the last home text and the trade license were editable but never shown. They now appear.
+- The header showed the dark logo on the dark theme, and the menu wrapped on medium screens.
+- Picture fields did not say that only WebP is accepted.
+
+Known and still open:
+
+- **Price** is stored but not shown to visitors. Needs a client decision.
+- **Years of experience (12)** on the home page is a sample figure.
+- Project tags, testimonial rating and property type, and gallery descriptions are stored but not shown.
+- The round chat buttons can cover the full-screen button of a floor plan on a phone.
+- Not tested: the chatbot (needs an API key), real email delivery, other browsers, load and security testing.
 
 ---
 
@@ -547,7 +580,7 @@ For this project to remain maintainable:
 - [ ] P3.6 Test all admin workflows with real content
 - [x] P3.7 Add or adjust floor-plan workflow if approved
 - [x] P3.7.1 Add project floor-plan fields and upload/delete workflow
-- [ ] P3.8 Document admin operating procedure
+- [x] P3.8 Document admin operating procedure: the user manual, section 13
 
 ### P4 — Client data and assets
 
@@ -578,12 +611,12 @@ For this project to remain maintainable:
 - [x] P5.3 TypeScript validation
 - [x] P5.4 Production frontend build
 - [ ] P5.5 Cross-browser desktop QA
-- [ ] P5.6 Mobile QA
-- [ ] P5.7 Project CRUD end-to-end QA
-- [ ] P5.8 Enquiry/career end-to-end QA
-- [ ] P5.9 Search/filter QA with real projects
-- [ ] P5.10 Image upload/resize/delete QA
-- [ ] P5.11 SEO and sitemap QA
+- [x] P5.6 Mobile QA at phone size in Chrome (real devices still to do)
+- [x] P5.7 Project CRUD end-to-end QA
+- [x] P5.8 Enquiry/career end-to-end QA
+- [x] P5.9 Search/filter QA with real projects
+- [x] P5.10 Image upload/resize/delete QA
+- [x] P5.11 SEO and sitemap QA
 - [ ] P5.12 Security and authorization QA
 - [ ] P5.13 Performance QA
 - [ ] P5.14 Accessibility QA
@@ -619,6 +652,7 @@ For this project to remain maintainable:
 - Use WebP through `ImageOptimizer` for public uploads.
 - Run targeted tests for changed areas, then run the relevant project suite.
 - Record test/build results in this dossier after substantial milestones.
+- When an admin screen or a visible page changes, update the user manual in the same piece of work (section 13).
 - Do not present placeholder/demo content as final client content.
 
 ---
@@ -635,3 +669,71 @@ For this project to remain maintainable:
 8. Complete manual QA.
 9. Update P4 and P5 task checkboxes.
 10. Proceed only through P6 after client content approval.
+
+---
+
+## 13. User manual
+
+**State:** version of 2027-01-02, complete for every current CMS feature. Living document.
+**Readers:** the client's staff, with no computer training. Very easy words, short sentences, one action per step.
+
+| Item | Location |
+|---|---|
+| Manual to give to the client | `docs/user-manual/DHL-User-Manual.pdf` (127 pages, clickable contents, index and links) |
+| Same manual for a browser | `docs/user-manual/DHL-User-Manual.html` (keep it beside the `images` folder) |
+| Order of parts and chapters | `docs/user-manual/contents.txt` |
+| Text, one file per chapter | `docs/user-manual/content/` |
+| Screenshots, named `<capture script>-<name>.webp` | `docs/user-manual/images/` |
+| Builder and screenshot scripts | `docs/user-manual/tools/` |
+
+The PDF and the HTML are generated. Do not edit them by hand.
+
+### 13.1 Coverage
+
+| Part | Chapters |
+|---|---|
+| 1 Start here | Welcome, signing in, the admin screen, everyday actions, getting pictures ready |
+| 2 Your projects | Add a project, floor plans, change a project, facilities and tags |
+| 3 The home page | Banners, words, statistics |
+| 4 The other pages | About and MD message, services, directors, legal pages, SEO |
+| 5 News, photos and notices | Media coverage, gallery, testimonials, pop-up |
+| 6 Messages and jobs | Enquiries, career page, job posts, applications |
+| 7 Settings and help | Website settings, login, To confirm list, problems, "Where do I change…?" |
+
+Not covered: the chatbot (no admin screen) and server work such as email set-up and backups.
+
+### 13.2 Adding or changing something
+
+**Reorganise, do not append.** A new feature goes where a reader would look for it.
+
+1. Decide where it belongs: a new step or section in an existing chapter, or a new chapter in the right part. Move or split older sections when that reads better.
+2. Write it in `content/`. Every heading needs an `{#id}`. Keep existing ids, because links use them.
+3. Add `@index word; word` under the heading. These words make the A to Z index.
+4. For a new chapter, add its file name to `contents.txt` in the right place. Chapter, section and page numbers, the contents and the index follow by themselves.
+5. Also update "Where do I change…?" and, if needed, "Problems and answers" and the picture size table.
+6. Retake the screenshots that changed (13.3).
+7. Run `node docs/user-manual/tools/build.mjs`. It refuses to build when a link or picture is missing, a picture is unused, or a chapter is not in the order file.
+8. Record the change in 13.4.
+
+Writing format: `![admin](name) caption` shows a picture (`admin`, `web`, `tool`, with `-phone` for phone pictures). `> tip:`, `> careful:` and `> check:` make the coloured boxes. In steps, `Number **3**: click Save` prints a red circle 3, matching the circle in the picture.
+
+### 13.3 Retaking screenshots
+
+The scripts in `tools/capture/` use the admin like a person, draw the red boxes and save the pictures. A save that fails stops the script, so they also work as an end-to-end test.
+
+- **Never run them on the real website or a shared database.** They add and delete content.
+- Use a separate copy of the app with its own database and storage, and a demo admin called `admin@example.com`. The scripts refuse any other login.
+- Make the sample files with `tools/demo-files.py`, set `DEMO_URL`, `DEMO_EMAIL`, `DEMO_PASSWORD` and `DEMO_FILES`, then run `tools/run.sh` (all) or `tools/run.sh projects+plans` (some).
+- `pictures.mjs` uses the public website squoosh.app. Check chapter 5 when that website changes.
+
+### 13.4 Manual history
+
+| Date | Change |
+|---|---|
+| 2027-01-02 | First version: 7 parts, 30 chapters, 93 sections, 134 pictures, 245 index words |
+
+### 13.5 Ideas for later
+
+- A Bangla version.
+- If the CMS converts pictures to WebP by itself, chapter 5 becomes much shorter.
+- Replace the sample website address in "Sign in" when the real domain is known.

@@ -101,12 +101,18 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
     const [active, setActive] = useState(0);
     const heroRef = useRef<HTMLElement>(null);
     const current = slides[active];
-    const practiceImages = [
+    const references = [
         heroReference,
         livingReference,
         wellnessReference,
         interiorReference,
     ];
+    // One picture per banner; the built-in ones only stand in for a missing upload.
+    const pictures = (slides.length ? slides : references.slice(0, 1)).map(
+        (slide, index) =>
+            (typeof slide === 'string' ? null : slide.image?.url) ??
+            references[index % references.length],
+    );
     useEffect(() => {
         if (
             !heroRef.current ||
@@ -152,14 +158,14 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
     return (
         <section ref={heroRef} className="practice-hero practice-dark">
             <div className="practice-hero-images" aria-hidden="true">
-                {practiceImages.map((image, index) => (
+                {pictures.map((picture, index) => (
                     <div
-                        className={`practice-hero-image practice-parallax ${index === active % practiceImages.length ? 'is-active' : ''}`}
-                        key={image}
+                        className={`practice-hero-image practice-parallax ${index === active ? 'is-active' : ''}`}
+                        key={index}
                     >
                         <div
                             className="practice-hero-zoom"
-                            style={{ backgroundImage: `url(${image})` }}
+                            style={{ backgroundImage: `url("${picture}")` }}
                         />
                     </div>
                 ))}
@@ -175,7 +181,15 @@ function Hero({ headline, slides }: { headline: string; slides: Slide[] }) {
                         {current?.description ??
                             'Thoughtfully designed residences'}
                     </span>
-                    <span>Properties / Bangladesh</span>
+                    {current?.url ? (
+                        <SmartLink href={current.url}>
+                            {current.title} ↗
+                        </SmartLink>
+                    ) : (
+                        <span>
+                            {current?.title ?? 'Properties / Bangladesh'}
+                        </span>
+                    )}
                 </div>
             </div>
             <div className="practice-hero-bottom">
@@ -284,6 +298,7 @@ function ProjectsSlider({ projects }: { projects: ProjectCard[] }) {
                             <div className="practice-project-image">
                                 <img
                                     src={
+                                        item.cover_image?.url ??
                                         projectImages[
                                             index % projectImages.length
                                         ]
@@ -380,6 +395,9 @@ function TestimonialsSlider({
         <>
             <blockquote>“{testimonial.quote}”</blockquote>
             <figcaption>
+                {testimonial.photo && (
+                    <img src={testimonial.photo.url} alt="" loading="lazy" />
+                )}
                 <strong>{testimonial.author_name}</strong>
                 {testimonial.author_title && (
                     <span>{testimonial.author_title}</span>
@@ -655,7 +673,9 @@ export default function Home({
             </section>
             <section className="practice-section practice-vision">
                 <div className="practice-shell">
-                    <Label number="06">A way of living</Label>
+                    <Label number="06">
+                        {about.why_heading || 'A way of living'}
+                    </Label>
                     <div className="practice-vision-stage practice-vision-expand">
                         <Image
                             media={null}
@@ -692,10 +712,22 @@ export default function Home({
                                 <br />
                                 <em>every day.</em>
                             </Display>
-                            <p>
-                                {about.services?.[0]?.description ||
-                                    'A considered rhythm of spaces, materials, and service designed around the way you want to live.'}
-                            </p>
+                            {about.services?.length ? (
+                                <dl className="practice-service-list">
+                                    {about.services.map((service, index) => (
+                                        <div key={index}>
+                                            <dt>{service.title}</dt>
+                                            <dd>{service.description}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            ) : (
+                                <p>
+                                    A considered rhythm of spaces, materials,
+                                    and service designed around the way you want
+                                    to live.
+                                </p>
+                            )}
                             <Pill href="/properties">Explore properties</Pill>
                         </div>
                         <Image
@@ -734,6 +766,7 @@ export default function Home({
                 site={site}
                 eyebrow={about.cta_heading ? 'Let’s work together' : undefined}
                 heading={about.cta_heading}
+                text={about.cta_text}
             />
         </div>
     );

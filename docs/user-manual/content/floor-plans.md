@@ -1,0 +1,134 @@
+# Floor plans visitors can click {#floor-plans}
+A floor plan is a drawing of the rooms. On your website it can be **clickable**: when a visitor points at a room, the room lights up and shows its name and size.
+
+![web](plans-web-room) What we are going to make. 1: a lit-up room. 2: zoom in. 3: full screen
+
+You will do three things: upload the drawing, draw boxes on the rooms, and give each box a name.
+
+> tip: Do this on a computer with a mouse. The project must be [saved first](#project-save).
+
+## Step 1: Open the floor plan form {#plan-open}
+@index floor plan; add a floor plan
+1. Click **Projects** in the menu. Click the **pencil** of your project.
+2. Scroll down to **Floor plans**, near the end.
+
+![admin](plans-add-button) The Floor plans part of a project
+
+3. Number **1**: click **Add floor plan**.
+
+> careful: Did you change anything else on the project? Save it first, or those changes are lost.
+
+## Step 2: Write the details {#plan-details}
+@index unit type; floor range; position of a plan
+![admin](plans-details) About this drawing
+
+| Number | Box | Example |
+|---|---|---|
+| **1** | Title (must fill in) | `Type A` |
+| **2** | Unit type | `A` |
+| **3** | Floors | `1st to 9th floor` |
+| **4** | Size | `1,250 sft` |
+| **5** | Bedrooms | `3` |
+| **6** | Bathrooms | `2` |
+| **7** | Position | `1` shows first, `2` shows second |
+
+## Step 3: Upload the drawing {#plan-upload}
+@index upload a floor plan; pdf of a floor plan
+![admin](plans-files) Choosing the files
+
+1. Number **8**: choose the picture of the plan. It must be [WebP](#make-webp), up to 2048 KB.
+2. Number **9**: if you have a PDF, choose it here. Visitors can download it. You can skip this.
+3. Number **10**: click **Add floor plan**.
+
+> check: You see the message with a tick, and your drawing appears lower on the page.
+
+## Step 4: Draw a box on a room {#plan-rectangle}
+@index draw rectangle; clickable room; draw a room
+![admin](plans-ready) 1 and 2: the drawing tools. 3: your plan
+
+1. Number **1**: click **Draw rectangle**. The button turns black.
+2. Put the mouse on **one corner** of a room.
+3. Press the left mouse button and **keep it pressed**.
+4. Move to the **opposite corner**. A blue box grows.
+
+![admin](plans-drag) The blue box while you drag
+
+5. Let go of the button.
+
+Not good? Click the red bin beside its name and draw again.
+
+## Step 5: Give the room a name {#plan-name}
+@index name a room; room size
+![admin](plans-name) Naming the box
+
+1. Number **1**: type the room name, such as `Bed 1`.
+2. Number **2**: type the size, such as `12' x 14'`. You can leave it empty.
+3. Number **3**: this red bin removes the box.
+
+Now do **Step 4** and **Step 5** again for every room.
+
+## Rooms that are not a simple box {#plan-shape}
+@index draw shape; L-shaped room
+Some rooms are L-shaped. Use **Draw shape** for them.
+
+![admin](plans-shape) Drawing corner by corner
+
+1. Number **1**: click **Draw shape**.
+2. Number **2**: click on **each corner** of the room, one after another, going around it.
+3. Number **3**: click **Finish shape**. Then type the name.
+
+Made a mistake? Click **Cancel shape** and start again.
+
+## Make a box fit better {#plan-adjust}
+@index move a corner; fix a room box
+![admin](plans-corner) 1: a white dot on a corner
+
+1. Click the box. White dots appear on its corners.
+2. Number **1**: press a dot, drag it to the right place, and let go.
+
+## Step 6: Save and check {#plan-save}
+@index save a floor plan
+![admin](plans-saved) The buttons at the bottom of the page
+
+1. Number **1**: click **Save changes**.
+2. Number **3**: wait for this message.
+3. Number **2**: click **View on website**. Scroll down to **Floor plans**.
+4. Point at every room. Does the right room light up? Is the name right?
+
+On a phone, visitors tap a room instead.
+
+![web-phone](plans-web-phone) The same plan on a phone
+
+## A full-floor plan that opens each apartment {#plan-full-floor}
+@index full floor plan; typical floor; link two plans; opens another plan
+Many buildings have two or more apartments on one floor. You can show the **whole floor** first. A click on an apartment then opens its own plan.
+
+1. First add a plan for **each apartment** (Type A, Type B), as in the steps above. Give them positions `2` and `3`.
+2. Add one more plan with the title `Full floor` and position `1`. Upload the full-floor drawing.
+3. Draw one big box around the **whole** of apartment Type A.
+
+![admin](plans-link) Joining the full floor to the Type A plan
+
+4. Number **1**: the box around the apartment.
+5. Number **2**: type its name, `Type A`, and its size.
+6. Number **3**: open this list and choose **Opens Type A**.
+7. Do the same for Type B, and choose **Opens Type B**.
+8. Click **Save changes**.
+
+Now check the website.
+
+![web](plans-web-floor) 1: buttons for each plan. 2: the apartment lights up
+
+![web](plans-web-opened) 1: after the click, the Type A plan is open. 2: now each room lights up
+
+## Change or delete a floor plan {#plan-change}
+@index change a floor plan; delete a floor plan; replace a drawing
+![admin](plans-list) All the floor plans of one project
+
+1. Open the project and scroll to **Floor plans**.
+2. Click the plan you want. Change it and click **Save changes**.
+3. To remove it, click **Delete plan** at the bottom of its page.
+
+![admin](plans-delete) 1: click Delete if you are sure
+
+> tip: If you replace the drawing with a new one, check every box again. The rooms may not be in the same place.

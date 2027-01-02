@@ -12,10 +12,12 @@ export function SiteClosing({
     site,
     eyebrow,
     heading,
+    text,
 }: {
     site: SiteData;
     eyebrow?: string;
     heading?: ReactNode;
+    text?: string;
 }) {
     return (
         <section className="practice-closing practice-dark">
@@ -41,6 +43,7 @@ export function SiteClosing({
                         </>
                     )}
                 </Display>
+                {text && <p className="practice-closing-text">{text}</p>}
                 <Pill href="/contact">Contact us</Pill>
             </div>
             <footer className="practice-closing-footer">
@@ -82,7 +85,11 @@ export function SiteClosing({
                 </div>
             </footer>
             <div className="practice-closing-legal">
-                <span>{site.footer.copyright}</span>
+                <span>
+                    {site.footer.copyright}
+                    {site.footer.trade_license &&
+                        ` · Trade license ${site.footer.trade_license}`}
+                </span>
                 <span>
                     {(site.menus.footer_legal ?? []).map((link) => (
                         <SmartLink

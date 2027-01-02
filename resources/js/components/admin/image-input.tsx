@@ -5,6 +5,12 @@ import { Label } from '@/components/ui/label';
 import type { ImageSpec } from '@/lib/image-specs';
 import { recommendedText, useImageSizeCheck } from '@/lib/image-specs';
 
+const FORMAT_NAMES: Record<string, string> = {
+    'image/webp': 'WebP',
+    'image/jpeg': 'JPG',
+    'image/png': 'PNG',
+};
+
 /**
  * File input for one or more images. Files of the wrong format or over the size
  * limit are refused; a wrong shape only warns. The server checks the same limits.
@@ -43,13 +49,16 @@ export function ImageInput({
     );
 
     const formats = accept.split(',');
+    const formatNames = formats
+        .map((format) => FORMAT_NAMES[format] ?? format)
+        .join(', ');
 
     function pick(input: HTMLInputElement) {
         const picked = Array.from(input.files ?? []);
         const wrongFormat = picked.find((f) => !formats.includes(f.type));
         const tooBig = picked.find((f) => f.size > maxKb * 1024);
         const problem = wrongFormat
-            ? `Only ${formats.map((f) => f.replace('image/', '').toUpperCase()).join(', ')} images are allowed.`
+            ? `Only ${formatNames} images are allowed.`
             : tooBig
               ? `${tooBig.name} is ${Math.round(tooBig.size / 1024)} KB. The limit is ${maxKb} KB.`
               : undefined;
@@ -79,7 +88,8 @@ export function ImageInput({
                 onChange={(event) => pick(event.target)}
             />
             <p className="text-xs text-muted-foreground">
-                Max {maxKb} KB each · {recommendedText(spec)}
+                {formatNames} only · max {maxKb} KB each ·{' '}
+                {recommendedText(spec)}
             </p>
             {previews.length > 0 && (
                 <ul className="flex flex-wrap gap-3">

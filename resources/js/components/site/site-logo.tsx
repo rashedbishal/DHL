@@ -25,7 +25,7 @@ export function SiteLogo({
                     alt={site.name}
                     width={logo.width ?? undefined}
                     height={logo.height ?? undefined}
-                    className="h-9 w-auto md:h-10"
+                    className="h-9 w-auto max-w-36 object-contain object-left md:h-10"
                 />
             ) : (
                 <span

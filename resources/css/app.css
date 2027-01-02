@@ -507,10 +507,15 @@
     justify-content: flex-end;
     gap: 2.2rem;
     margin: 1.1rem 2.5rem 0 0;
-    color: var(--practice-muted);
-    font-size: 0.62rem;
-    letter-spacing: 0.13em;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-shadow: 0 1px 10px rgb(0 0 0 / 0.75);
     text-transform: uppercase;
+}
+.practice-hero-copy > div a {
+    flex-shrink: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
 }
 .practice-hero-bottom {
     position: absolute;
@@ -889,6 +894,22 @@
 .practice-wellness-copy .practice-display {
     margin-bottom: 2.5rem;
 }
+.practice-service-list {
+    margin: 0 0 2rem;
+}
+.practice-service-list > div {
+    padding-block: 0.9rem;
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+.practice-service-list dt {
+    font-size: 0.95rem;
+}
+.practice-service-list dd {
+    margin: 0.3rem 0 0;
+    color: var(--practice-muted);
+    font-size: 0.8rem;
+    line-height: 1.55;
+}
 .practice-wellness-grid > .practice-media {
     height: min(55vw, 670px);
 }
@@ -1041,6 +1062,13 @@
         transition: none;
     }
 }
+.practice-testimonial-card figcaption img {
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-bottom: 0.8rem;
+    border-radius: 999px;
+    object-fit: cover;
+}
 .practice-testimonial-card blockquote {
     max-width: 28rem;
     font-family: var(--practice-serif);
@@ -1115,8 +1143,10 @@
     }
     .practice-hero-copy > div {
         justify-content: space-between;
+        flex-direction: column;
+        gap: 0.6rem;
         margin: 1.4rem 0 0;
-        font-size: 0.56rem;
+        font-size: 0.68rem;
     }
     .practice-hero-bottom {
         right: auto;
@@ -1504,6 +1534,12 @@
 .practice-closing-copy {
     align-self: flex-start;
 }
+.practice-closing-text {
+    max-width: 32rem;
+    margin: -1.4rem 0 2rem;
+    font-size: 1rem;
+    line-height: 1.6;
+}
 .practice-closing-footer {
     position: relative;
     z-index: 2;
@@ -1696,7 +1732,6 @@ html:has(.public-editorial-shell) {
 @media (max-width: 800px) {
     .practice-statement-grid,
     .practice-vision-stage,
-    .practice-wellness-grid,
     .practice-mosaic-stage {
         width: calc(100% + 2.3rem);
         margin-left: -1.15rem;
