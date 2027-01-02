@@ -214,6 +214,58 @@ describe('detectRooms', () => {
         expect(at(85, 450)).not.toBe(at(500, 300));
     });
 
+    it.each(['a door and a window', 'a sliding door with faint lines'])(
+        'separates a bedroom from its veranda by %s',
+        (kind) => {
+            const [width, height] = [800, 600];
+            const data = new Uint8ClampedArray(width * height * 4).fill(255);
+            const fill = ([x, y, w, h]: number[], shade: number) => {
+                for (let row = y; row < y + h; row++) {
+                    for (let i = x; i < x + w; i++) {
+                        const p = (row * width + i) * 4;
+                        data.fill(shade, p, p + 3);
+                    }
+                }
+            };
+            /** A wall: grey with a black outline. */
+            const wall = ([x, y, w, h]: number[]) => {
+                fill([x, y, w, h], 20);
+                fill([x + 3, y + 3, w - 6, h - 6], 185);
+            };
+            fill([200, 50, 400, 500], 225);
+            wall([200, 50, 400, 16]);
+            wall([200, 534, 400, 16]);
+            wall([200, 50, 16, 500]);
+            wall([584, 50, 16, 500]);
+
+            if (kind.startsWith('a door')) {
+                // The door, a short piece of wall, the window and the wall again.
+                wall([310, 400, 22, 16]);
+                fill([332, 400, 200, 16], 255);
+                [401, 407, 413].forEach((y) => fill([332, y, 200, 2], 150));
+                wall([532, 400, 68, 16]);
+            } else {
+                wall([430, 400, 170, 16]);
+                fill([216, 400, 214, 12], 255);
+                fill([216, 402, 214, 2], 140);
+                // The second line is missing in places.
+                for (let x = 216; x < 430; x += 24) {
+                    fill([x, 409, 17, 2], 140);
+                }
+            }
+
+            const rooms = detectRooms({ data, width, height });
+            const at = (x: number, y: number) =>
+                rooms.findIndex((room) =>
+                    contains(room, [x / width, y / height]),
+                );
+
+            expect(at(400, 250)).toBeGreaterThanOrEqual(0);
+            expect(at(400, 480)).toBeGreaterThanOrEqual(0);
+            expect(at(400, 250)).not.toBe(at(400, 480));
+        },
+    );
+
     it('finds the same rooms in a picture that is too large', () => {
         const small = plan(true);
         const [width, height] = [small.width * 4, small.height * 4];

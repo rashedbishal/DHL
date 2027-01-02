@@ -406,15 +406,8 @@ function closeDoors(
     return doorways;
 }
 
-/** Closes windows and sliding doors: thin parallel lines that run from wall to wall. */
-function closeWindows(
-    shade: Uint8Array,
-    walls: Mask,
-    grid: Grid,
-    wall: number,
-    out: Mask,
-) {
-    const { w, h } = grid;
+/** How many thin level lines pass close to each pixel: one, or two and more. */
+function thinLines(shade: Uint8Array, { w, h }: Grid, wall: number): Mask {
     const thin = new Uint8Array(w * h);
 
     for (let y = 3; y < h - 3; y++) {
@@ -429,7 +422,7 @@ function closeWindows(
 
     // Two lines or more, closer together than a wall is thick.
     const reach = Math.ceil(wall / 2);
-    const paired = new Uint8Array(w * h);
+    const near = new Uint8Array(w * h);
 
     for (let x = 0; x < w; x++) {
         for (let y = reach; y < h - reach; y++) {
@@ -439,25 +432,118 @@ function closeWindows(
                 lines += +(thin[i * w + x] && !thin[(i - 1) * w + x]);
             }
 
-            paired[y * w + x] = +(lines >= 2);
+            near[y * w + x] = Math.min(lines, 2);
         }
     }
 
+    return near;
+}
+
+/**
+ * Short pieces of wall between a window and a door: a small outlined box, as
+ * thick as a wall, with the lines of a window at one of its ends.
+ */
+function findPiers(
+    shade: Uint8Array,
+    lines: Mask,
+    grid: Grid,
+    wall: number,
+): Segment[] {
+    const { w } = grid;
+    const black = shade.map((v) => +(v < 100));
+
+    return components(black, grid)
+        .map((pixels) => ({ ...box(pixels, w), pixels }))
+        .filter(({ from, to, low, high, pixels }) => {
+            const [across, deep] = [to - from + 1, high - low + 1];
+
+            if (
+                across < wall * 0.8 ||
+                across > wall * 4 ||
+                deep < wall * 0.6 ||
+                deep > wall * 1.5
+            ) {
+                return false;
+            }
+
+            // Its outline is closed on all four sides.
+            const sides = [new Set(), new Set(), new Set(), new Set()];
+            for (const p of pixels) {
+                const [x, y] = [p % w, Math.floor(p / w)];
+                if (y - low < 3) sides[0].add(x);
+                if (high - y < 3) sides[1].add(x);
+                if (x - from < 3) sides[2].add(y);
+                if (to - x < 3) sides[3].add(y);
+            }
+            if (
+                sides.some(
+                    (side, k) => side.size < (k < 2 ? across : deep) * 0.9,
+                )
+            ) {
+                return false;
+            }
+
+            // A window starts at one of its ends.
+            const middle = (low + high) >> 1;
+            return [
+                [from - 3, -1],
+                [to + 3, 1],
+            ].some(([start, step]) => {
+                const length = Math.round(wall * 2.5);
+                let seen = 0;
+                for (let i = 0; i < length; i++) {
+                    seen += +(lines[middle * w + start + i * step] === 2);
+                }
+                return seen > length * 0.85;
+            });
+        })
+        .map(({ from, to, low, high }) => ({ from, to, low, high }));
+}
+
+/** Closes windows and sliding doors: thin parallel lines that run from wall to wall. */
+function closeWindows(
+    shade: Uint8Array,
+    lines: Mask,
+    walls: Mask,
+    { w, h }: Grid,
+    wall: number,
+    out: Mask,
+) {
     const near = Math.round(wall * 0.8);
+    /** The white panel of a sliding door, on either side of its line. */
+    const isPanel = (x: number, y: number) => {
+        let white = 0;
+
+        for (let row = Math.max(0, y - 3); row <= Math.min(h - 1, y + 3); row++)
+            white += +(shade[row * w + x] >= 250);
+
+        return white >= 2;
+    };
 
     for (let y = 0; y < h; y++) {
         for (let x = 0; x < w;) {
-            if (!paired[y * w + x]) {
+            if (lines[y * w + x] < 2) {
                 x++;
                 continue;
             }
 
             const start = x;
             let last = x;
+            let paired = 0;
+            let isOneLine = true;
 
-            // Small breaks are allowed where the lines are faint.
-            while (x < w && x - last <= 3) {
-                if (paired[y * w + x]) last = x;
+            // Small breaks are allowed where the lines are faint, and longer ones
+            // where one of the lines goes on.
+            while (x < w && x - last <= (isOneLine ? wall : 3)) {
+                const here = lines[y * w + x];
+
+                if (here === 2) {
+                    last = x;
+                    paired++;
+                }
+
+                isOneLine =
+                    here === 2 || (isOneLine && here === 1 && isPanel(x, y));
                 x++;
             }
 
@@ -474,6 +560,7 @@ function closeWindows(
             if (
                 last - start >= wall * 2.5 &&
                 last - start <= wall * 24 &&
+                paired > (last - start) * 0.6 &&
                 left >= 0 &&
                 right >= 0
             ) {
@@ -849,6 +936,32 @@ export function analyse({ data, width: w, height: h }: Pixels) {
             ({ from, to, low, high }) =>
                 Math.max(to - from, high - low) < wall * 5,
         );
+    const lines = thinLines(shade, grid, wall);
+    const shadeT = transpose(shade, grid);
+    const linesT = thinLines(shadeT, turned, wall);
+    const piers = findPiers(shade, lines, grid, wall);
+    const piersT = findPiers(shadeT, linesT, turned, wall);
+    levels.push(...piers);
+    uprights.push(...piersT);
+
+    const mark = ({ from, to, low, high }: Segment, mask: Mask, g: Grid) => {
+        for (let y = low; y <= high; y++) {
+            mask.fill(1, y * g.w + from, y * g.w + to + 1);
+        }
+    };
+    const turn = ({ from, to, low, high }: Segment): Segment => ({
+        from: low,
+        to: high,
+        low: from,
+        high: to,
+    });
+
+    for (const pier of [...piers, ...piersT.map(turn)]) {
+        mark(pier, walls, grid);
+        mark(pier, closed, grid);
+        mark(turn(pier), wallsT, turned);
+    }
+
     const doorways = closeDoors(
         ink,
         levels,
@@ -859,24 +972,19 @@ export function analyse({ data, width: w, height: h }: Pixels) {
         wall,
         closed,
     );
-    closeWindows(shade, walls, grid, wall, closed);
+    closeWindows(shade, lines, walls, grid, wall, closed);
     const closedT = transpose(closed, grid);
     const turnedDoorways = closeDoors(
         transpose(ink, grid),
         uprights,
         levels,
-        posts.map(({ from, to, low, high }) => ({
-            from: low,
-            to: high,
-            low: from,
-            high: to,
-        })),
+        posts.map(turn),
         wallsT,
         turned,
         wall,
         closedT,
     );
-    closeWindows(transpose(shade, grid), wallsT, turned, wall, closedT);
+    closeWindows(shadeT, linesT, wallsT, turned, wall, closedT);
 
     return {
         grid,
